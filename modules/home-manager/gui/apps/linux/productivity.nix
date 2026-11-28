@@ -9,6 +9,10 @@ let
   cfg = config.myHome.gui.apps.productivity;
   guiCfg = config.myHome.gui;
 
+  # Obsidian 1.15.1 的官方安装器使用 Electron 43。在 Electron 45 上，
+  # onBeforeRequest 收到没有 frame 的请求时，读取 frame.origin 会抛出异常。
+  obsidian = pkgs.obsidian.override { electron = pkgs.electron_43; };
+
   # Obsidian 关闭内置更新器：它会把新版 asar 下到 ~/.config/obsidian/ 并优先
   # 加载，绕过 nixpkgs 的打包改动（上游 asar 没有 nixpkgs 修 PDF 阅读器的
   # corsEnabled 补丁）；2026-10-24 该外来 bundle 与用户目录里累积的 V8 code
@@ -16,7 +20,7 @@ let
   # 即恢复，已 A/B 复现）。三处改动：`disable` 初值与赋值都给真值（设置项
   # 也翻不回来），再关掉启动时「优先加载已下载 asar」的分支。升级改走 nixpkgs。
   # 根因与移除条件见 docs/quirks.md。
-  obsidianNoUpdater = pkgs.obsidian.overrideAttrs (
+  obsidianNoUpdater = obsidian.overrideAttrs (
     finalAttrs: previousAttrs: {
       postInstall = (previousAttrs.postInstall or "") + ''
         rm -rf obsidian-app
