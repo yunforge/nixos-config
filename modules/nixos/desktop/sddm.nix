@@ -32,15 +32,14 @@ in
       # 主题在 /run/current-system/sw/share/sddm/themes/WhiteSur-dark
       theme = sddmTheme;
 
-      # greeter 的鼠标指针不读 [Theme] CursorSize（SDDM 只对 breeze 主题补这个键），
-      # 而是 Qt Wayland 按 XCURSOR_SIZE / XCURSOR_THEME 选。用户会话已不再全局注入
-      # XCURSOR_*（见 modules/nixos/desktop/env.nix），所以这里给 greeter 的值不会被
-      # pam_env 的 `DEFAULT=` 覆盖。kwin greeter 仍需 layer-shell 集成。
-      settings.General.GreeterEnvironment =
-        "XCURSOR_SIZE=24 XCURSOR_THEME=${myLib.theme.cursor}"
-        + lib.optionalString (
+      # SDDM 从 [Theme] 导出 XCURSOR_THEME 和 XCURSOR_SIZE，并按逗号解析额外变量。
+      # 给 greeter 和它的 Wayland 合成器直接指定 Bibata 的搜索目录。
+      settings.General.GreeterEnvironment = lib.concatStringsSep "," (
+        [ "XCURSOR_PATH=${pkgs.bibata-cursors}/share/icons" ]
+        ++ lib.optional (
           config.services.displayManager.sddm.wayland.compositor == "kwin"
-        ) " QT_WAYLAND_SHELL_INTEGRATION=layer-shell";
+        ) "QT_WAYLAND_SHELL_INTEGRATION=layer-shell"
+      );
 
       # WhiteSur 主题的 QML 依赖（仿 KDE Breeze 登录主题）：
       #   org.kde.plasma.components / extras            → libplasma
