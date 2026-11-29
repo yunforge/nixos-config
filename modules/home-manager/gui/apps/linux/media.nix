@@ -56,6 +56,25 @@ let
         --prefix PATH : ${pkgs.wl-clipboard}/bin
     '';
   };
+
+  # 客户端已有 second-instance 窗口唤回逻辑，但 Linux 版启动时没有获取单实例锁。
+  bilibiliSingleInstance = pkgs.bilibili.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.asar ];
+    postInstall = (old.postInstall or "") + ''
+      asar extract "$out/opt/app.asar" bilibili-app
+      substituteInPlace bilibili-app/index.js \
+        --replace-fail '"use strict";const electron=require("electron"),' '"use strict";
+      {
+        const { app } = require("electron");
+        if (!app.requestSingleInstanceLock()) {
+          app.quit();
+          return;
+        }
+      }
+      const electron=require("electron"),'
+      asar pack bilibili-app "$out/opt/app.asar"
+    '';
+  });
 in
 {
   options.myHome.gui.apps.media.enable = lib.mkOption {
@@ -71,7 +90,7 @@ in
       picgo-clipboard-upload
       wl-clipboard
       flclash # 代理客户端（nixpkgs 已移除 flclash，本仓库自维护，见 pkgs/flclash/）
-      bilibili
+      bilibiliSingleInstance
     ];
 
     # 声明式管理 FlClash 自启：应用自带的「开机自启」开关（设置里的
