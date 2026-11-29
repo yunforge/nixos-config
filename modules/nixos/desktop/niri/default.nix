@@ -11,8 +11,7 @@ let
   desktopCfg = config.mySystem.desktop;
 in
 {
-  # 选项就近定义在实现模块（与 distrobox.nix / steam.nix 同构）；
-  # 域内默认值（mkDefault true）由聚合模块 ../default.nix 给出。
+  # 默认关闭，可按主机显式启用。
   options.mySystem.desktop.niri.enable = lib.mkEnableOption "Niri 窗口管理器";
 
   config = lib.mkIf (cfg.enable && desktopCfg.enable) {
@@ -40,6 +39,7 @@ in
     # startup.kdl 是 git 仓库内的纯文本（symlink 进 ~/.config/niri），
     # 无法插入 store 路径，只能依赖 PATH 解析。
     environment.systemPackages = [
+      pkgs.xwayland-satellite
       (pkgs.writeShellScriptBin "polkit-gnome-authentication-agent-1" ''exec ${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1 "$@"'')
     ];
 
@@ -59,7 +59,7 @@ in
     };
 
     # 注意：XDG_CURRENT_DESKTOP 由 niri-session 在会话启动时自动设置，不要在此处
-    # 全局写死（desktop 同时装 Plasma、laptop 只有 Niri，XWayland 应用也读这个变量）。
+    # 全局写死（会影响 Plasma 等其它会话，XWayland 应用也读这个变量）。
     # 远程桌面：不预放行 3389——仓库不启用任何 RDP 服务端（gnome-remote-desktop
     # 有意不开，WinApps 是出站连接），需要时随服务一并开。
   };

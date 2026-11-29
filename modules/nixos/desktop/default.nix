@@ -94,7 +94,8 @@ in
 
     # 桌面主机的默认开关集：本仓库两台桌面主机（desktop/laptop）验证过的组合，
     # 主机文件只写例外（与 ../hardware/default.nix 的聚合同构）。关单项用 lib.mkForce。
-    mySystem.desktop.niri.enable = lib.mkDefault true;
+    # 暂用 Plasma；需要恢复 Niri 时可在主机上显式启用。
+    mySystem.desktop.plasma.enable = lib.mkDefault true;
     mySystem.desktop.distrobox.enable = lib.mkDefault true;
     # 虚拟化与代理的域间联动默认值在角色层（profiles/workstation.nix）声明：
     # libvirtd 是 WinApps 的依赖（distrobox 走 podman、由 distrobox.nix 自管，
@@ -154,7 +155,6 @@ in
 
     # GTK/Qt 主题包（运行时按名字解析，必须在系统 profile 里）
     environment.systemPackages = with pkgs; [
-      xwayland-satellite
       gnome-themes-extra
       papirus-icon-theme
       bibata-cursors

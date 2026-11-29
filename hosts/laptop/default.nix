@@ -1,4 +1,4 @@
-# NixOS 笔记本（Niri 桌面）— workstation 角色
+# NixOS 笔记本（KDE Plasma 桌面）— workstation 角色
 #
 # 与 desktop 同为 workstation：系统能力与用户环境由角色模块给出默认值；
 # 本文件只声明笔记本的真实差异：内屏、电源管理与 libvirt 修复。

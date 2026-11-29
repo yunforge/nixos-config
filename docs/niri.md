@@ -1,5 +1,9 @@
 # Niri 快捷键
 
+desktop 和 laptop 目前使用 KDE Plasma。Niri 与 Noctalia 的配置保留在仓库中；
+显式开启主机的 `mySystem.desktop.niri.enable` 后，SDDM 会提供 Niri 会话，
+Home Manager 会重新部署对应配置，flake check 也会恢复该主机的 Niri 校验。
+
 Niri 配置分两半，`Mod` = `Super`（Windows 键）：
 
 - `~/.config/niri` 软链接到 `mySystem.configDir` 下的 `modules/home-manager/gui/desktop/linux/niri/config/`，多数快捷键、窗口规则、输入与视觉参数改完即可重载。

@@ -99,7 +99,7 @@ flake.nix / flake.lock      # 唯一入口：inputs + 各主机输出 + overlays
 | 设备 | 系统角色 | HM 角色 | 说明 |
 |------|----------|---------|------|
 | desktop | `nixos/profiles/workstation.nix` | `profiles/workstation.nix` | 完整工作站：硬件 + 桌面 + 虚拟化 + 代理 + tailnet + GUI 应用 + 桌面会话 |
-| laptop | `nixos/profiles/workstation.nix` | `profiles/workstation.nix` | 与 desktop 共用工作站角色，使用 Niri；具体差异见「主机差异」 |
+| laptop | `nixos/profiles/workstation.nix` | `profiles/workstation.nix` | 与 desktop 共用工作站角色，默认登录 KDE Plasma；具体差异见「主机差异」 |
 | server | `nixos/profiles/server.nix` | `profiles/server.nix` | 最小系统基础 + 服务器安全策略（SSH 密钥认证）；无桌面、无 GUI、无音视频 |
 | wsl | `nixos/profiles/wsl.nix` | `profiles/wsl.nix` | NixOS-WSL 集成 + 代理探测；无桌面、无 GUI |
 
@@ -141,13 +141,13 @@ HM 侧导入：common + dev + `gui/apps/shared`（跨平台 GUI 应用配置）+
 
 | Host | System | 相对其它主机的差异 |
 |------|--------|-------------------|
-| desktop | x86_64-linux | 多 `desktop.steam.enable` 与 `desktop.plasma.enable`（默认登录 Plasma）；i2c（DDC 调光）+ EDID 冷启动自愈补丁；RTX 3060Ti，4K@150Hz |
+| desktop | x86_64-linux | 多 `desktop.steam.enable`；i2c（DDC 调光）+ EDID 冷启动自愈补丁；RTX 3060Ti，4K@150Hz |
 | laptop | x86_64-linux | 内屏 1080p；额外 libvirt TPM2 凭证解密修复；MX150（legacy 驱动，PRIME offload），TLP |
 | server | x86_64-linux | 新主机（无桌面）：`hosts/server/default.nix` 只含主机名与占位文件系统；`hardware-configuration.nix` 需在目标机器生成后导入 |
 | wsl | x86_64-linux | CLI-only，`boot.isContainer`，额外 WSL2 代理地址探测（`hosts/wsl/proxy.nix`） |
 | macbook | aarch64-darwin | nix-darwin，Homebrew casks |
 
-desktop 与 laptop 共享 **workstation 角色**：桌面能力（niri / distrobox /
+desktop 与 laptop 共享 **workstation 角色**：桌面能力（Plasma / distrobox /
 virtualization / proxy）由角色与 `desktop.enable` 的聚合默认值给出，
 主机文件里只留硬件数据与真正的差异。
 

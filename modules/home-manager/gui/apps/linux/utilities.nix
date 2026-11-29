@@ -2,6 +2,7 @@
 {
   lib,
   config,
+  osConfig,
   pkgs,
   myLib,
   ...
@@ -62,9 +63,7 @@ in
       gnome-text-editor
       pulse # 系统活动监视器（进程 / CPU / 内存 / GPU / 磁盘 / 网络 / 能耗）
       foliate # eBook阅读器
-      # 终端（2026-11-14 起，替代已移除的 Ghostty）：只装包不写配置 —— laptop 无
-      # Plasma 会话，不能依赖 plasma6 模块带出 konsole；desktop 的 Plasma 侧也有
-      # 一份，同包不冲突
+      # 终端（替代 Ghostty）：显式装包，切换桌面会话后仍可使用。
       kdePackages.konsole
       misterdownloadmanager # 下载管理器（Rust，自维护包，见 pkgs/misterdownloadmanager）
       qview # 图片查看
@@ -93,16 +92,18 @@ in
             noDisplay = true;
           }
         )
-        {
-          niri = "${niri-icon}";
-          ".noctalia-wrapped" = "noctalia";
-          FlClashCore = "flclash"; # FlClash 内核，没有自己的条目
-          magpie-bun = "magpie"; # magpie 的 bun 插件宿主
-          ".clion-wrapped" = "clion";
-          zen = "zen-browser"; # 条目 Exec=zen-beta，运行时是 zen
-          Typora = "typora"; # 条目 Exec=typora，运行时大小写不同
-          wemeetapp = "wemeet"; # 条目 Exec=wemeet
-        };
+        (
+          {
+            FlClashCore = "flclash"; # FlClash 内核，没有自己的条目
+            magpie-bun = "magpie"; # magpie 的 bun 插件宿主
+            ".clion-wrapped" = "clion";
+            zen = "zen-browser"; # 条目 Exec=zen-beta，运行时是 zen
+            Typora = "typora"; # 条目 Exec=typora，运行时大小写不同
+            wemeetapp = "wemeet"; # 条目 Exec=wemeet
+          }
+          // lib.optionalAttrs osConfig.programs.niri.enable { niri = "${niri-icon}"; }
+          // lib.optionalAttrs config.programs.noctalia.enable { ".noctalia-wrapped" = "noctalia"; }
+        );
 
     # magpie 的桌面文件。上游 internal/gui/scheme_linux.go 的 registerScheme()
     # 首次运行时会往 ~/.local/share/applications/magpie.desktop 写一份，把当时

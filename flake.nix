@@ -1,5 +1,5 @@
 {
-  description = "NixOS + Niri(+Noctalia) 个人开发计算机";
+  description = "NixOS 个人开发计算机配置";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/master";
@@ -122,7 +122,7 @@
       # NixOS 配置
       # ==========================================
       nixosConfigurations = {
-        # 台式机（Niri 桌面）— workstation 角色
+        # 台式机（KDE Plasma 桌面）— workstation 角色
         desktop = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs myLib; };
@@ -133,7 +133,7 @@
           ];
         };
 
-        # 笔记本（Niri 桌面）— workstation 角色
+        # 笔记本（KDE Plasma 桌面）— workstation 角色
         laptop = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs myLib; };

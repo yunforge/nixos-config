@@ -1,4 +1,4 @@
-# NixOS 台式机（Niri 桌面）— workstation 角色
+# NixOS 台式机（KDE Plasma 桌面）— workstation 角色
 #
 # 系统能力（硬件 / 桌面 / 虚拟化 / 代理）与用户环境（CLI/TUI / 工具链 /
 # GUI 应用 / 桌面会话）都由 workstation 角色模块给出默认值；
@@ -50,9 +50,6 @@
         bar = false;
       }
     ];
-    # 与 laptop 的真实差异：这台额外提供 KDE Plasma 6 会话（与 niri 并存，
-    # 登录默认进入 Plasma），见 modules/nixos/desktop/plasma.nix。laptop 保持纯 niri。
-    desktop.plasma.enable = true;
     # 与 laptop 的真实差异：这台是游戏机，开 Steam
     desktop.steam.enable = true;
     # NVIDIA 由主机显式开启（hardware 域的聚合默认值不含它）
