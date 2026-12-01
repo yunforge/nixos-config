@@ -168,6 +168,12 @@ in
       # 放系统 profile 而非 HM 的 common/tools：后者门控是 myHome.cli.enable，
       # workstation / server / wsl / macbook 四个角色全都开，会把桌面专属依赖带到无 GUI 的主机上。
       bubblewrap
+
+      # SMB/CIFS 局域网共享客户端：samba 提供 smbclient（交互式访问 NAS 共享，
+      # 如 //192.168.1.10/home），cifs-utils 提供 mount -t cifs（持久挂载）。
+      # 属桌面文件共享能力，与上方 services.gvfs 网络共享配套，不下发无 GUI 主机。
+      samba
+      cifs-utils
     ];
   };
 }
