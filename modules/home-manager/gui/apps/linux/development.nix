@@ -28,16 +28,19 @@ let
       '';
     });
 
-  # nixpkgs 以 CVE-2026-111497（上游 2026.2.4.1 内置的 .NET runtime 带漏洞 Brotli）
-  # 把 clion 标记为 insecure，纯求值即失败。但 Linux 打包已把 clion-radler 的
-  # dotnet 换成 nixpkgs 的 dotnet（runtime 10.0.15），且所有原生库链接 nixpkgs
-  # brotli 1.2.1（修复版），本构建实际不受该 CVE 影响，故只从 meta 剔除这一条。
-  # 待 nixpkgs 收录 2026.3.0.1+ 并撤销标记后删除（NixOS/nixpkgs#590447）。
+  # nixpkgs 因两个 CVE（#590447）把 clion 标记为 insecure，纯求值即失败：
+  # CVE-2026-111497 是上游 2026.2.4.1 内置 .NET runtime 的漏洞；
+  # CVE-2026-114938（Java4Shell）是自带 JDK 的漏洞。但 Linux 打包已把
+  # clion-radler 的 dotnet 换成 nixpkgs 的 dotnet（runtime 10.0.15），并把自带
+  # JDK 换成 nixpkgs 的 jetbrains.jdk-no-jcef（25.0.5.1，已修复 114938；仅有
+  # Darwin 用自带 JDK），且所有原生库链接 nixpkgs brotli 1.2.1（修复版）。
+  # 本构建实际不受这两个 CVE 影响，故只从 meta 剔除这两条。
+  # 待 nixpkgs 收录 2026.3.0.2+ 并撤销标记后删除（NixOS/nixpkgs#590447）。
   clion = pkgs.jetbrains.clion.overrideAttrs (old: {
     meta = old.meta // {
-      knownVulnerabilities = builtins.filter (v: !(lib.hasInfix "CVE-2026-111497" v)) (
-        old.meta.knownVulnerabilities or [ ]
-      );
+      knownVulnerabilities = builtins.filter (
+        v: !(lib.hasInfix "CVE-2026-111497" v) && !(lib.hasInfix "CVE-2026-114938" v)
+      ) (old.meta.knownVulnerabilities or [ ]);
     };
   });
 in

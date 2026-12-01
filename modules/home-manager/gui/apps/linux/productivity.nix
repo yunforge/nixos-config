@@ -11,7 +11,9 @@ let
 
   # Obsidian 1.15.1 的官方安装器使用 Electron 43。在 Electron 45 上，
   # onBeforeRequest 收到没有 frame 的请求时，读取 frame.origin 会抛出异常。
-  obsidian = pkgs.obsidian.override { electron = pkgs.electron_43; };
+  # nixpkgs 现已直接在包内固定 electron_43，原先的
+  # `override { electron = pkgs.electron_43; }` 不再适用且已无必要。
+  obsidian = pkgs.obsidian;
 
   # Obsidian 关闭内置更新器：它会把新版 asar 下到 ~/.config/obsidian/ 并优先
   # 加载，绕过 nixpkgs 的打包改动（上游 asar 没有 nixpkgs 修 PDF 阅读器的
