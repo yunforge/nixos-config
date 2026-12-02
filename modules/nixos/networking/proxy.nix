@@ -24,6 +24,11 @@ let
     "100.64.0.0/10"
     "fd7a:115c:a1e0::/48"
     "ts.net"
+    # 国内代码托管：直连快于代理（等价于手工 git 配置里把这几站排除出代理）
+    "gitee.com"
+    "gitee.io"
+    "gitcode.com"
+    "gitcode.net"
     # 国内 Nix 镜像：直连快于代理
     "mirrors.ustc.edu.cn"
   ];
