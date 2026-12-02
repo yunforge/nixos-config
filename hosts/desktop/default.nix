@@ -35,16 +35,16 @@
         ddc = true;
       }
       {
-        # 24" 1080p（92 PPI），scale 1.5 而非 1.0：**必须与 DP-2 同值**。
-        # xwayland-satellite 在混合缩放时按最小 scale 给所有 X11 应用
-        # （日志原文 "choosing to give apps the smallest detected scale"），
-        # DP-3 若留 1.0 会把 Xft.dpi 压到 96，微信/Logisim 在 4K 屏上
-        # 全按 1x 渲染（字号 UI 明显偏小）。代价是这块屏有效空间 1280x720，
-        # 观感上字比 1.0 大不少——这是换来 X11 应用正确的取舍。
+        # 24" 1080p（92 PPI），scale 1.2 而非 1.0：xwayland-satellite 在混合
+        # 缩放时按最小 scale 给所有 X11 应用（日志原文 "choosing to give apps
+        # the smallest detected scale"），DP-3 若留 1.0 会把 Xft.dpi 压到 96，
+        # 微信/Logisim 在 4K 屏上全按 1x 渲染（字号 UI 明显偏小）。取 1.2 是
+        # 有意的折中：比 1.5 多出可用空间（本屏 1600x900），4K 屏上的 X11
+        # 应用按 1.2 渲染，字号略小于 1.5 但仍远大于 1.0。
         # EDID 首选即 1920x1080@60，无需钉模式（另有 75Hz 模式可用，未钉）。
         # 本屏同样会冷上电读不到真 EDID（stub → 只剩 640x480），自愈见 edid-reprobe.nix
         name = "DP-3";
-        scale = 1.5;
+        scale = 1.2;
         ddc = true;
         # 这块屏不显示状态栏：Noctalia 的 bar 默认每块连着的屏都生成一份，
         # 这里关掉它，状态栏只留在 4K 主力屏（DP-2）。
