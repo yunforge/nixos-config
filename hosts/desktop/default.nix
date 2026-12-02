@@ -52,6 +52,10 @@
         bar = false;
       }
     ];
+    # 额外注册 niri 会话到 SDDM（programs.niri 会把 niri 加进
+    # sessionPackages）。默认会话仍是 Plasma：plasma.nix 用普通赋值
+    # 覆盖了 niri 模块与自己各自的 mkDefault "niri"/"plasma"。
+    desktop.niri.enable = true;
     # 与 laptop 的真实差异：这台是游戏机，开 Steam
     desktop.steam.enable = true;
     # NVIDIA 由主机显式开启（hardware 域的聚合默认值不含它）
