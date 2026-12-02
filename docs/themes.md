@@ -419,17 +419,17 @@ audio 那组里 `sound_volume` / `volume_change_sound` / `notification_sound` �
 **Noctalia 的 bar 默认每块连着的屏都生成一份实例**（上游 Bar 文档原文："Each bar is
 spawned on every connected monitor"），逐屏的唯一开关是 `[bar.<name>.monitor.<match>]`
 的 `enabled = false`。desktop 换屏后两块外接屏上各有一条 bar，而状态栏只需要留在
-4K 主力屏（DP-3）——24" 的 DP-2 要没有。
+4K 主力屏（DP-2）——24" 的 DP-3 要没有。
 
 做法与仓库其它“主机事实”一致：**主机声明，共享模块只做生成器**。
 
 | 位置 | 内容 |
 |---|---|
-| `hosts/desktop/default.nix` | DP-2 那条写 `bar = false`（选项定义在 `modules/nixos/desktop/default.nix` 的 `mySystem.desktop.monitors` 子模块，默认 `true`） |
+| `hosts/desktop/default.nix` | DP-3 那条写 `bar = false`（选项定义在 `modules/nixos/desktop/default.nix` 的 `mySystem.desktop.monitors` 子模块，默认 `true`） |
 | `modules/home-manager/gui/desktop/linux/niri/noctalia.nix` | 由 `mySystem.desktop.monitors` 里 `bar = false` 的输出生成 `[bar.default.monitor.<输出名>] match = "<输出名>" enabled = false` |
 
 `match` 用输出连接名原样匹配（上游 `outputMatchesSelector` 先比 connector name，
-再在描述/make/model/serial 里做整词匹配），所以 `DP-2` 精确命中自己，不会被 DP-3
+再在描述/make/model/serial 里做整词匹配），所以 `DP-3` 精确命中自己，不会被 DP-2
 的描述误伤。
 
 **为什么这张表没被运行时 state 遮蔽**：Noctalia 合并 `~/.config/noctalia/config.toml`

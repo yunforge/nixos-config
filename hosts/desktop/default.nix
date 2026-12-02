@@ -20,32 +20,34 @@
   hardware.i2c.enable = true;
 
   mySystem = {
-    # 两台外接屏（2026-10-26 起新增华为 SSN-24，原 4K ICD GX288UR 挪到 DP-3）。
-    # niri 对未配位置的输出按输出名排序自动左右排布，DP-2 在左、DP-3 在右。
+    # 两台外接屏：4K 的 ICD GX288UR 接在 DP-2，24" 1080p 的华为 SSN-24 接在 DP-3。
+    # 接口名以 `niri msg outputs` / `kwinoutputconfig.json` 实测为准（2026-12-03 校正：
+    # 此前声明把两块屏的接口写反了，150Hz 模式因此钉在不支持它的 1080p 屏上、4K 实际
+    # 只跑 60Hz）。niri 对未配位置的输出自动排布，这里不钉 position。
     desktop.monitors = [
       {
         # 4K@150Hz 主力屏，分数缩放 1.5（desktop.scale 由此派生，无需重复声明）。
         # EDID 首选模式是 4K60，须显式钉 150Hz。冷启动 EDID 自愈见 edid-reprobe.nix
-        name = "DP-3";
+        name = "DP-2";
         mode = "3840x2160@150.000";
         scale = 1.5;
         # 外接显示器走 DDC/CI 调亮度（本机 hardware.i2c.enable = true）
         ddc = true;
       }
       {
-        # 24" 1080p（92 PPI），scale 1.5 而非 1.0：**必须与 DP-3 同值**。
+        # 24" 1080p（92 PPI），scale 1.5 而非 1.0：**必须与 DP-2 同值**。
         # xwayland-satellite 在混合缩放时按最小 scale 给所有 X11 应用
         # （日志原文 "choosing to give apps the smallest detected scale"），
-        # DP-2 若留 1.0 会把 Xft.dpi 压到 96，微信/Logisim 在 4K 屏上
+        # DP-3 若留 1.0 会把 Xft.dpi 压到 96，微信/Logisim 在 4K 屏上
         # 全按 1x 渲染（字号 UI 明显偏小）。代价是这块屏有效空间 1280x720，
         # 观感上字比 1.0 大不少——这是换来 X11 应用正确的取舍。
         # EDID 首选即 1920x1080@60，无需钉模式（另有 75Hz 模式可用，未钉）。
         # 本屏同样会冷上电读不到真 EDID（stub → 只剩 640x480），自愈见 edid-reprobe.nix
-        name = "DP-2";
+        name = "DP-3";
         scale = 1.5;
         ddc = true;
         # 这块屏不显示状态栏：Noctalia 的 bar 默认每块连着的屏都生成一份，
-        # 这里关掉它，状态栏只留在 4K 主力屏（DP-3）。
+        # 这里关掉它，状态栏只留在 4K 主力屏（DP-2）。
         # 派生见 modules/home-manager/gui/desktop/linux/niri/noctalia.nix
         bar = false;
       }

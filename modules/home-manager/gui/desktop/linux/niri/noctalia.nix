@@ -29,7 +29,7 @@ let
   #
   # match 走"连接名精确匹配"（上游 outputMatchesSelector：先比 connector name，
   # 再在描述/make/model/serial 里做整词匹配），故直接用 m.name 原样作 match：
-  # DP-2 精确命中自己，不会被 DP-3 的描述误伤。
+  # DP-3 精确命中自己，不会被 DP-2 的描述误伤。
   #
   # 这段是 Nix 侧独有的表：运行时 state 的 [bar.default] 只有标量键，
   # 不会遮蔽它（Noctalia 合并 config.toml 与 state 时表是逐键深合并）。
@@ -116,7 +116,7 @@ in
             "session"
           ];
           # 逐屏覆盖：主机声明 bar = false 的输出在这里被关掉状态栏
-          # （desktop 的 24" DP-2）。表名为输出名，match 同名。
+          # （desktop 的 24" DP-3）。表名为输出名，match 同名。
           monitor = lib.mkIf (barlessMonitors != [ ]) (
             lib.listToAttrs (
               map (

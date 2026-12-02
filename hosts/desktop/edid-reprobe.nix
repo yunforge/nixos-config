@@ -35,7 +35,7 @@
 #
 # hosts/desktop/edid/*.bin = 各屏健康时的完整 EDID。显示器换机或换固件后需要重新生成：
 #   - 内核侧 EDID 正常时直接抄：
-#       cat /sys/class/drm/card1-DP-3/edid > hosts/desktop/edid/icd-gx288ur.bin
+#       cat /sys/class/drm/card1-DP-2/edid > hosts/desktop/edid/icd-gx288ur.bin
 #   - 已塌陷成 stub 时 sysfs 里没有真 EDID，但 I2C 仍能读（总线号见 ddcutil detect；
 #     E-DDC 从 0x50 起、偏移 0 读 128 字节，扩展块用偏移 128 再读）：
 #       python3 -c 'import fcntl,os;f=os.open("/dev/i2c-8",os.O_RDWR);fcntl.ioctl(f,0x0703,0x50);os.write(f,b"\0");open("/tmp/e.bin","wb").write(os.read(f,128))'
@@ -43,35 +43,40 @@
 #     （base block + CTA-861 扩展块，两段校验和均有效）。
 #
 # 已排除：drm.edid_firmware（开机即生效 → 冷启动早期就把原生模式塞给未就绪面板，且 override
-# 不再复位 → 黑屏）、video=DP-3:...（NVIDIA 拒绝 user-defined 模式 → 黑屏）。
+# 不再复位 → 黑屏）、video=DP-2:...（NVIDIA 拒绝 user-defined 模式 → 黑屏）。
 {
   pkgs,
   lib,
   ...
 }:
 let
-  # 两块屏都会首读失败，2026-10-31 起统一处理：此前自愈只认 DP-3，24" 屏早上开机后
-  # 停在 640x480 直到手动重插线。connector 是 sysfs 名（card1-DP-2），drm 是 debugfs
-  # 目录名（connector->name，即 DP-2），expectedPanel 是 ddcutil detect --brief 报的
-  # "mfg:model" 身份串——换屏保护：对不上就不注入。
+  # 两块屏都会首读失败，2026-10-31 起统一处理：此前自愈只认当时接 4K 屏的 DP-3，
+  # 24" 屏早上开机后停在 640x480 直到手动重插线。
+  # 接口映射必须与 hosts/desktop/default.nix 的 desktop.monitors 保持一致；2026-12-03
+  # 按 `niri msg outputs` 实测校正（DP-2 = 4K ICD，DP-3 = 24" HWV）。connector 是
+  # sysfs 名（card1-DP-2），drm 是 debugfs 目录名（connector->name，即 DP-2），
+  # expectedPanel 是 ddcutil detect --brief 报的 "mfg:model" 身份串——换屏保护。
+  #
+  # 注意：detect 列出的是总线上所有屏、不区分连接器，所以这个判据挡不住映射写反——
+  # 写反时它仍会通过，并把 A 屏的 EDID 覆盖到 B 屏的连接器上。映射变更务必两边同步改。
   panels = [
     {
-      # 24" 1080p（华为 SSN-24）：EDID 首选即 1920x1080@60，无需钉模式
+      # 4K 150Hz（ICD GX288UR），接在 DP-2：150Hz 只写在 DisplayID 块里，须钉模式
       connector = "card1-DP-2";
       drm = "DP-2";
-      card = "card1";
-      expectedMode = "1920x1080";
-      expectedPanel = "HWV:SSN-24";
-      panelEdid = ./edid/hwv-ssn-24.bin;
-    }
-    {
-      # 4K 150Hz（ICD GX288UR）：150Hz 只写在 DisplayID 块里，须钉模式
-      connector = "card1-DP-3";
-      drm = "DP-3";
       card = "card1";
       expectedMode = "3840x2160";
       expectedPanel = "ICD:ICD GX288UR";
       panelEdid = ./edid/icd-gx288ur.bin;
+    }
+    {
+      # 24" 1080p（华为 SSN-24），接在 DP-3：EDID 首选即 1920x1080@60，无需钉模式
+      connector = "card1-DP-3";
+      drm = "DP-3";
+      card = "card1";
+      expectedMode = "1920x1080";
+      expectedPanel = "HWV:SSN-24";
+      panelEdid = ./edid/hwv-ssn-24.bin;
     }
   ];
 

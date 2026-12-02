@@ -203,7 +203,7 @@ window-rule {
 // open-floating + 尺寸预设整条盖掉。
 //
 // 客户端并没有真的要全屏，是 xwayland-satellite 判错了：微信在 X11 侧
-// 请求 1920×1080（= DP-2 的物理尺寸），而 satellite 有一条启发式 ——
+// 请求 1920×1080（= DP-3 的物理尺寸），而 satellite 有一条启发式 ——
 // 窗口尺寸与某块输出完全相等就当作全屏（日志原文：
 // 「creating toplevel for Window { res_id: … } fullscreen: true」），
 // 并在首个 commit 之前就发出 set_fullscreen。
