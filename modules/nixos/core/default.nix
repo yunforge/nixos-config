@@ -160,9 +160,10 @@ in
     nixpkgs.config.allowUnfree = true;
 
     # xunlei-uos（nixpkgs 的 FHS 包装）仍依赖 GTK2，而 nixpkgs master 已给
-    # gtk+ 标记 broken（计划 NixOS 27.05 移除）。只放行 gtk+ 本身并保留警告，
-    # 不用 allowBroken 全局放行其它被标记的包。
-    nixpkgs.config.problems.handlers."gtk+".broken = "warn";
+    # gtk+ 标记 broken（计划 NixOS 27.05 移除）。只放行 gtk+ 本身并静默其
+    # broken 警告，不用 allowBroken 全局放行其它被标记的包。
+    # 风险已记录在 docs/quirks.md：gtk+ 被彻底移除时 xunlei-uos 会直接构建失败。
+    nixpkgs.config.problems.handlers."gtk+".broken = "ignore";
 
     # 允许不安全的包（每条须写明被哪个包需要，并定期复核是否仍有效）
     nixpkgs.config.permittedInsecurePackages = [

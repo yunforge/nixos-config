@@ -22,8 +22,11 @@
       "https://mirrors.ustc.edu.cn/nix-channels/store"
       "https://nix-community.cachix.org"
     ];
+    # 公钥以 Cachix 缓存的 publicSigningKeys 为准：
+    # https://nix-community.cachix.org/api/v1/cache/nix-community
+    # 此前填的末尾几个字符有误，导致缓存内所有 narinfo 被判为未签名而被忽略。
     trusted-public-keys = [
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkj5bg+wLbWLCTCfOj2Wc="
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
     ];
   };
 

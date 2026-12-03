@@ -160,17 +160,17 @@ let
       libdrm
       mesa
       libGL
-      xorg.libX11
-      xorg.libXcomposite
-      xorg.libXdamage
-      xorg.libXrandr
-      xorg.libXfixes
-      xorg.libxcb
-      xorg.libXext
-      xorg.libXcursor
-      xorg.libXi
-      xorg.libXtst
-      xorg.libXrender
+      libx11
+      libxcomposite
+      libxdamage
+      libxrandr
+      libxfixes
+      libxcb
+      libxext
+      libxcursor
+      libxi
+      libxtst
+      libxrender
       dbus
       at-spi2-atk
       at-spi2-core
