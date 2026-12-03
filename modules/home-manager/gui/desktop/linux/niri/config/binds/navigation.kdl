@@ -44,7 +44,7 @@ binds {
     Mod+Ctrl+T  hotkey-overlay-title="切换浮动/平铺焦点" repeat=false   { switch-focus-between-floating-and-tiling; }
     Mod+Shift+C hotkey-overlay-title="居中列"                           { center-column; }
     Mod+W       hotkey-overlay-title="标签页切换"                       { toggle-column-tabbed-display; }
-    Mod+O       hotkey-overlay-title="窗口总览"                         { toggle-overview; }
+    Mod+O       hotkey-overlay-title="窗口总览" allow-inhibiting=false repeat=false { toggle-overview; }
     Mod+Ctrl+O  hotkey-overlay-title="不透明度恢复"                      { toggle-window-rule-opacity; }
     Mod+Minus   hotkey-overlay-title="窗口列宽--"                       { set-column-width "-5%"; }
     Mod+Equal   hotkey-overlay-title="窗口列宽++"                       { set-column-width "+5%"; }

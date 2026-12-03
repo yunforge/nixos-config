@@ -1,5 +1,7 @@
 // 输入设备
 input {
+    // 焦点跟随鼠标：鼠标进入窗口即聚焦，且聚焦不触发滚动
+    focus-follows-mouse max-scroll-amount="0%"
     // 键盘
     keyboard {
         xkb {
