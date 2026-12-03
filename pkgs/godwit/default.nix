@@ -8,10 +8,11 @@
 # 必须给它一套完整的 FHS 运行时。
 #
 # ⚠️ 正文空白修复：Godwit 1.43.0 的 go.mod 仍锁 mygo v0.10.0，而 GDK 在 NixOS
-# 下可能报告非法屏幕 DPI（0/1/2），WebKitGTK 据此算出负的 deviceScaleFactor，
+# 下可能报告非法屏幕 DPI（-1/0/1/2），WebKitGTK 2.50+ 据此算出负的页面缩放，
 # 邮件正文页从不布局。mygo v0.11.0 已修复但尚未进入 Godwit 发布版。这里用
-# LD_PRELOAD 把 gdk_screen_get_resolution() 固定为 96：mygo 与 WebKitGTK 拿到的
-# 都是正常值，效果等同升级 mygo，且升级 Godwit 只需改 deb 版本与哈希。
+# LD_PRELOAD 把非法分辨率改成 96：mygo 与 WebKitGTK 拿到的都是正常值，效果等同
+# 升级 mygo，且升级 Godwit 只需改 deb 版本与哈希。注意返回类型必须是 gdouble
+# （见 gdk-res-shim.c），写成 int 的话调用方读 xmm0 只会拿到垃圾值。
 # 上游修复进入 Godwit 后可以删除这个 shim（见 docs/quirks.md）。
 #
 # ⚠️ 窗口首次 configure 可能拿到非法尺寸，mygo 的 WebKit surface 画不出来，
@@ -124,7 +125,7 @@ let
     dontUnpack = true;
     buildPhase = ''
       runHook preBuild
-      $CC -shared -fPIC -O2 -o gdk-res-shim.so ${./gdk-res-shim.c}
+      $CC -shared -fPIC -O2 -o gdk-res-shim.so ${./gdk-res-shim.c} -ldl
       runHook postBuild
     '';
     installPhase = ''

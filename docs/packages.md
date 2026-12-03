@@ -306,6 +306,7 @@ nix store prefetch-file --json --hash-type sha256 https://dl.godwit.email/godwit
 
 改 `pkgs/godwit/default.nix` 的 version + hash。**不要删 `gdk-res-shim.c`**：Godwit 1.43.0
 仍锁 mygo v0.10.0，正文空白问题靠这个 LD_PRELOAD 修复；上游升级 mygo 到 v0.11+ 后才可移除。
+改 shim 时注意 `gdk_screen_get_resolution()` 返回 `gdouble`，实现必须返回 `double`。
 
 ### 预编译 nightly（`tty7`）
 
