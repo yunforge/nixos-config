@@ -95,6 +95,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | MangoHud | 性能监控（游戏启动项：`mangohud %command%`） |
 | GameMode | 提频（`gamemoderun %command%`） |
 | Gamescope | 独立合成器（`gamescope -- <app>`） |
+| Moonlight | `desktop` 主机的远程串流客户端，使用视频区域键盘捕获补丁 |
 | steamguard-cli | Steam 2FA 验证码 |
 
 ## 系统工具（CLI）

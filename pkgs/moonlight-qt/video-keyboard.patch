@@ -1,0 +1,91 @@
+diff --git a/app/streaming/input/input.cpp b/app/streaming/input/input.cpp
+index 2597f99..2c89dd4 100644
+--- a/app/streaming/input/input.cpp
++++ b/app/streaming/input/input.cpp
+@@ -287,6 +287,7 @@ void SdlInputHandler::notifyFocusLost()
+
+ void SdlInputHandler::notifyFocusGained()
+ {
++    updateKeyboardGrabState();
+ }
+
+ bool SdlInputHandler::isCaptureActive()
+@@ -301,7 +302,19 @@ bool SdlInputHandler::isCaptureActive()
+
+ void SdlInputHandler::updateKeyboardGrabState()
+ {
+-    bool shouldGrab = m_CaptureSystemKeysMode != StreamingPreferences::CSK_OFF && isCaptureActive();
++    bool keyboardInVideoRegion = false;
++    if (m_AbsoluteMouseMode && isCaptureActive() && SDL_GetMouseFocus() == m_Window) {
++        int x, y;
++        SDL_GetMouseState(&x, &y);
++        keyboardInVideoRegion = isMouseInVideoRegion(x, y);
++    }
++    if (m_AbsoluteMouseMode && m_KeyboardInVideoRegion && !keyboardInVideoRegion) {
++        raiseAllKeys();
++    }
++    m_KeyboardInVideoRegion = keyboardInVideoRegion;
++
++    bool shouldGrab = m_CaptureSystemKeysMode != StreamingPreferences::CSK_OFF && isCaptureActive() &&
++                      (!m_AbsoluteMouseMode || m_KeyboardInVideoRegion);
+     if (shouldGrab) {
+         Uint32 windowFlags = SDL_GetWindowFlags(m_Window);
+         if (m_CaptureSystemKeysMode == StreamingPreferences::CSK_FULLSCREEN &&
+diff --git a/app/streaming/input/input.h b/app/streaming/input/input.h
+index 151c69c..3bad448 100644
+--- a/app/streaming/input/input.h
++++ b/app/streaming/input/input.h
+@@ -221,6 +221,7 @@ private:
+     QSet<uint32_t> m_KeysDown;
+     bool m_FakeMouseCaptureActive;
+     bool m_KeyboardCaptureActive;
++    bool m_KeyboardInVideoRegion = false;
+     QString m_OldIgnoreDevices;
+     QString m_OldIgnoreDevicesExcept;
+     QStringList m_IgnoreDeviceGuids;
+diff --git a/app/streaming/input/keyboard.cpp b/app/streaming/input/keyboard.cpp
+index 29e218d..fb1e029 100644
+--- a/app/streaming/input/keyboard.cpp
++++ b/app/streaming/input/keyboard.cpp
+@@ -226,6 +226,11 @@ void SdlInputHandler::handleKeyEvent(SDL_KeyboardEvent* event)
+         }
+     }
+
++    // Letterboxing is inside the SDL window but outside the remote desktop.
++    if (m_AbsoluteMouseMode && !m_KeyboardInVideoRegion) {
++        return;
++    }
++
+     // Set modifier flags
+     modifiers = 0;
+     if (event->keysym.mod & KMOD_CTRL) {
+diff --git a/app/streaming/input/mouse.cpp b/app/streaming/input/mouse.cpp
+index c5bd1fd..4672565 100644
+--- a/app/streaming/input/mouse.cpp
++++ b/app/streaming/input/mouse.cpp
+@@ -161,6 +161,10 @@ void SdlInputHandler::handleMouseMotionEvent(SDL_MouseMotionEvent* event)
+             LiSendMousePositionEvent((short)x, (short)y, dst.w, dst.h);
+         }
+
++        if (mouseInVideoRegion != m_KeyboardInVideoRegion) {
++            updateKeyboardGrabState();
++        }
++
+         // Adjust the cursor visibility if applicable
+         if (mouseInVideoRegion ^ m_MouseWasInVideoRegion) {
+             SDL_ShowCursor((mouseInVideoRegion && m_MouseCursorCapturedVisibilityState == SDL_DISABLE) ? SDL_DISABLE : SDL_ENABLE);
+diff --git a/app/streaming/session.cpp b/app/streaming/session.cpp
+index 40c1e59..57edfc2 100644
+--- a/app/streaming/session.cpp
++++ b/app/streaming/session.cpp
+@@ -2058,5 +2058,10 @@ void Session::exec()
+                 break;
+             case SDL_WINDOWEVENT_LEAVE:
+                 m_InputHandler->notifyMouseLeave();
++                m_InputHandler->updateKeyboardGrabState();
++                break;
++            case SDL_WINDOWEVENT_ENTER:
++            case SDL_WINDOWEVENT_SIZE_CHANGED:
++                m_InputHandler->updateKeyboardGrabState();
+                 break;
+             }

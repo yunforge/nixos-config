@@ -9,6 +9,7 @@
     ./browsers.nix
     ./communication.nix
     ./media.nix
+    ./moonlight.nix
     ./mpv.nix
     ./productivity.nix
     ./steam.nix

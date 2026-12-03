@@ -10,7 +10,8 @@
 #   windows-vm-media 需要按 flake.lock 的 winapps 输入 rev 固定抓取 oem 脚本，
 #   overlay 本身拿不到 flake inputs，只能由调用方注入。
 { inputs }:
-final: prev: {
+final: prev:
+{
   # Bibata 光标补齐 36px 档位（KDE 1.5× 缩放下 24 逻辑 × 1.5 = 36 物理）
   # ------------------------------------------------------------
   # 上游 x11_sizes 只有 [16 20 22 24 28 32 40 48 56 64 72 80 88 96]，**没有 36**。
@@ -139,4 +140,29 @@ final: prev: {
   windows-vm-media = prev.callPackage ../pkgs/windows-vm-media {
     winappsRev = inputs.winapps.rev;
   };
+}
+
+# Linux 专属：Moonlight 的「只在视频区域内抓键盘」补丁变体
+#
+# 上游在绝对鼠标模式下只要鼠标位于窗口内就抓系统键（含 letterbox 黑边），
+# 导致鼠标在黑边上时键盘输入仍被远端吞掉。补丁把抓取/转发限制在视频区域，
+# 源码见 pkgs/moonlight-qt/video-keyboard.patch。
+// prev.lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {
+  # 属性名保持与当前已安装变体一致；pname 只影响 store 路径/名字，
+  # .desktop 的可见名称来自桌面文件里的 Name 字段，不随 pname 改变。
+  # postPatch 只改 QSettings 的读取默认值，不写用户配置：已有显式偏好与
+  # 主机凭据（certificate/key/uniqueid）仍由 Moonlight 自己读写。
+  moonlight-qt-video-input = prev.moonlight-qt.overrideAttrs (previous: {
+    pname = "moonlight-qt-video-input";
+    patches = (previous.patches or [ ]) ++ [ ../pkgs/moonlight-qt/video-keyboard.patch ];
+    postPatch = (previous.postPatch or "") + ''
+      substituteInPlace app/settings/streamingpreferences.cpp \
+        --replace-fail 'settings.value(SER_ABSMOUSEMODE, false)' 'settings.value(SER_ABSMOUSEMODE, true)' \
+        --replace-fail 'static_cast<int>(CaptureSysKeysMode::CSK_OFF)' 'static_cast<int>(CaptureSysKeysMode::CSK_ALWAYS)' \
+        --replace-fail 'settings.value(SER_WIDTH, 1920)' 'settings.value(SER_WIDTH, 3840)' \
+        --replace-fail 'settings.value(SER_HEIGHT, 1080)' 'settings.value(SER_HEIGHT, 2160)' \
+        --replace-fail 'getDefaultBitrate(width, height, fps, enableYUV444)' '80000' \
+        --replace-fail 'settings.value(SER_FULLSCREEN, true)' 'settings.value(SER_FULLSCREEN, false)'
+    '';
+  });
 }
