@@ -23,12 +23,18 @@ let
   # 分数缩放统一按 2×」（desktop 1.5× 与 laptop 1.25× 都得到 48），不是按 scale
   # 精确换算（niri 的 cursor.kdl 仍是 24 逻辑像素）。
   xcursorSize = 24 * (if osConfig.mySystem.desktop.scale > 1 then 2 else 1);
+  # Qt 平台主题用 qtbase 自带的 gtk3（platformthemes/libqgtk3.so）：它从 GTK 的
+  # settings.ini 读 PingFang SC 12pt 与 WhiteSur-GTK 图标/配色，KDE/Qt 应用的
+  # 字体与控件尺寸因此与 GTK 应用一致。不要改成 adwaita——nixpkgs 的 adwaita-qt
+  # 只提供 QStyle（plugins/styles/adwaita.so），没有 platformthemes/libqadwaita.so，
+  # Qt 找不到平台主题时会静默回退内置默认主题（Sans Serif 9pt），表现为 niri 下
+  # KDE/Qt 应用字体和 UI 整体偏小（分数缩放协议本身是正常的）。
   environmentKdl = ''
     // niri 会话专有的环境变量（由 HM 生成；KDE 会话不读，见 modules/nixos/desktop/env.nix）
     environment {
         XCURSOR_THEME "${myLib.theme.cursor}"
         XCURSOR_SIZE "${toString xcursorSize}"
-        QT_QPA_PLATFORMTHEME "adwaita"
+        QT_QPA_PLATFORMTHEME "gtk3"
     }
   '';
 

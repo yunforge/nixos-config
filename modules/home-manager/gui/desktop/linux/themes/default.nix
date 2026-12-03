@@ -109,6 +109,14 @@ in
       # 是为了不把该变量写进 HM 的全局 environment.d —— 否则 Plasma 里的 Qt 应用
       # 会绕开 KDE 的「应用程序风格」，等于由 NixOS 改写 KDE 设置。
       # 依赖包仍显式装上，等价于原先 name = "adwaita" 自动带的平台包。
+      #
+      # 注意：qadwaitadecorations(-qt6) 是**窗口装饰**插件
+      # （wayland-decoration-client/），不是平台主题。平台主题由 niri 的
+      # environment.kdl 注入 QT_QPA_PLATFORMTHEME=gtk3，使用 qtbase 自带的
+      # platformthemes/libqgtk3.so（读取 GTK 的 12pt 字体与 WhiteSur-GTK）。
+      # 不要改成 adwaita：nixpkgs 的 adwaita-qt 只提供 QStyle
+      # （plugins/styles/adwaita.so），没有 platformthemes/libqadwaita.so，
+      # Qt 找不到时会静默回退默认主题（Sans Serif 9pt），字体与 UI 偏小。
       platformTheme = {
         name = null;
         package = with pkgs; [
