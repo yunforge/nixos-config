@@ -125,7 +125,7 @@ final: prev: {
   # 这里覆盖成上游 1.5.0 的源码构建。
   disktree = prev.callPackage ../pkgs/disktree { };
 
-  # flclash：基于 ClashMeta 的代理客户端（上游 chen08209/FlClash）。
+  # flclash：基于 ClashMeta 的代理客户端（上游 concord-net/FlClash，原 chen08209/FlClash）。
   # nixpkgs 2026-08-17 以「用户少 + 无人维护」为由把它从 master 移除
   # （26.05 分支里还留着 0.8.92），本仓库的 nixpkgs 跟 master，故自维护一份。
   # 打包理由与升级步骤见 pkgs/flclash/default.nix 顶部。

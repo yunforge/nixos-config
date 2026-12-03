@@ -1,10 +1,10 @@
-# flclash —— 基于 ClashMeta 的多平台代理客户端（上游 chen08209/FlClash）
+# flclash —— 基于 ClashMeta 的多平台代理客户端（上游 concord-net/FlClash，原 chen08209/FlClash）
 #
 # 为什么自己打包：nixpkgs 在 26.05 分支收录过 flclash（0.8.92），2026-08-17 以
 # 「用户少 + 无人维护」为由从 master 移除，pkgs/top-level/aliases.nix 里留了
 # throw 的墓碑。本仓库的 nixpkgs 输入跟 master，故 `pkgs.flclash` 一度不存在。
-# 烂掉的是 nixpkgs 那份打包，不是软件本身——上游活得好好的（现为 v0.9.4，5.9 万
-# star，GPL-3.0；本包因 0.9.4 渲染回归暂时回退到 0.9.3，见 docs/packages.md）。
+# 烂掉的是 nixpkgs 那份打包，不是软件本身——上游活得好好的（现为 v0.9.5，5.9 万
+# star，GPL-3.0；0.9.4 的 NVIDIA 渲染回归已在 0.9.5 修复，见 docs/packages.md）。
 #
 # 为什么用上游预编译 deb 而不是源码构建：nixpkgs 那份走
 # flutter335.buildFlutterApplication 从源码编，每个上游版本要同步三份钉子——
@@ -54,17 +54,17 @@
   pango,
 }:
 let
-  version = "0.9.3";
+  version = "0.9.5";
 
   # 上游每个版本只发这两个平台的 deb，资产名见 release 页
   sources = {
     x86_64-linux = {
       asset = "amd64";
-      hash = "sha256-QGQlQym7OcYonHQ+FuVyauVrWFPobZ+I4BReKvAyNRs=";
+      hash = "sha256-Ng/ujhLTQ00Znnc/o0lNBkaVu7a2bz0QvsUDAXMj/9g=";
     };
     aarch64-linux = {
       asset = "arm64";
-      hash = "sha256-hnieeEeG59U9zkSFj/m9zY9DCjvRNmvJ0HG/aGIr56c=";
+      hash = "sha256-292D2F0VDUT77Yzh65RumXTctdC4Tq061P5hZG3Dsw8=";
     };
   };
 
@@ -72,7 +72,7 @@ let
     sources.${stdenvNoCC.hostPlatform.system} or (throw ''
       flclash: 上游未发布 ${stdenvNoCC.hostPlatform.system} 的预编译包
       可用平台：linux-x86_64 / linux-aarch64
-      见 https://github.com/chen08209/FlClash/releases
+      见 https://github.com/concord-net/FlClash/releases
     '');
 in
 stdenvNoCC.mkDerivation {
@@ -80,7 +80,7 @@ stdenvNoCC.mkDerivation {
   version = version;
 
   src = fetchurl {
-    url = "https://github.com/chen08209/FlClash/releases/download/v${version}/FlClash-${version}-linux-${source.asset}.deb";
+    url = "https://github.com/concord-net/FlClash/releases/download/v${version}/FlClash-${version}-linux-${source.asset}.deb";
     hash = source.hash;
   };
 
@@ -176,8 +176,8 @@ stdenvNoCC.mkDerivation {
 
   meta = {
     description = "Proxy client based on ClashMeta, simple and easy to use";
-    homepage = "https://github.com/chen08209/FlClash";
-    changelog = "https://github.com/chen08209/FlClash/releases/tag/v${version}";
+    homepage = "https://github.com/concord-net/FlClash";
+    changelog = "https://github.com/concord-net/FlClash/releases/tag/v${version}";
     license = lib.licenses.gpl3Plus;
     mainProgram = "FlClash";
     platforms = [

@@ -8,13 +8,13 @@
 
 ## 清单
 
-版本核对于 2026-11-29（其余包升到上游最新；FlClash 故意钉在 0.9.3，原因见 `docs/quirks.md`）。
+版本核对于 2026-12-03（全部包与上游最新一致）。
 
 | 属性名 | 上游 | 钉法 | 当前钉住 | 上游最新 | 状态 |
 |--------|------|------|----------|----------|------|
-| `magpie` / `magpie-cli` | [yetone/magpie](https://github.com/yetone/magpie) | tag | `v0.1.5057` | `v0.1.5057` | 最新 |
+| `magpie` / `magpie-cli` | [yetone/magpie](https://github.com/yetone/magpie) | tag | `v0.1.5478` | `v0.1.5478` | 最新 |
 | `mcpp-m` | [mcpp-community/mcpp](https://github.com/mcpp-community/mcpp) | release 资产 | `2026.11.27.1` | `2026.11.27.1` | 最新 |
-| `flclash` | [chen08209/FlClash](https://github.com/chen08209/FlClash) | release 资产（deb） | `0.9.3` | `0.9.4` | 回退（0.9.4 渲染回归，见 `docs/quirks.md`） |
+| `flclash` | [concord-net/FlClash](https://github.com/concord-net/FlClash) | release 资产（deb） | `0.9.5` | `0.9.5` | 最新（0.9.4 渲染回归已在 0.9.5 修复） |
 | `dalibre` | [djyde/dalibre](https://github.com/djyde/dalibre) | release 资产（tar.gz） | `0.8.0` | `0.8.0` | 最新（unfree：上游无 LICENSE 文件） |
 | `pulse` | [egoist/pulse-feedback](https://github.com/egoist/pulse-feedback) | release 资产（tar.gz） | `0.1.31` | `0.1.31` | 最新（unfree：只有反馈仓库、无 LICENSE 文件） |
 | `misterdownloadmanager` | [anefzaoui/misterdownloadmanager](https://github.com/anefzaoui/misterdownloadmanager) | release 资产（deb） | `0.5.2` | `0.5.2` | 最新（上游仅发 x86_64-linux 的 Linux 资产） |
@@ -165,10 +165,10 @@ sources = {
 ### release 资产（deb，`flclash`）
 
 上游每个版本发一组预编译产物（deb / AppImage / rpm / dmg / exe）与一份
-`SHA256SUMS`，本包只取 Linux 的两个 deb：
+`FlClash-<版本>-SHA256SUMS`，本包只取 Linux 的两个 deb：
 
 ```nix
-version = "0.9.3";
+version = "0.9.5";
 
 sources = {
   x86_64-linux  = { asset = "amd64"; hash = "sha256-…"; };
@@ -178,7 +178,7 @@ sources = {
 
 ```bash
 # ① 上游 SHA256SUMS（十六进制）转 SRI
-curl -sL https://github.com/chen08209/FlClash/releases/download/v<版本>/SHA256SUMS \
+curl -sL https://github.com/concord-net/FlClash/releases/download/v<版本>/FlClash-<版本>-SHA256SUMS \
   | grep 'linux-\(amd64\|arm64\)\.deb'
 nix hash convert --hash-algo sha256 --to sri <hex>
 ```
