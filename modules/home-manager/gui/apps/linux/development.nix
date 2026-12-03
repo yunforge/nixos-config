@@ -55,6 +55,7 @@ in
     home.packages = with pkgs; [
       (wrapJb "clion" clion)
       zed-editor
+      geetree # Git 客户端（闭源 GPUI，自维护包见 pkgs/geetree）
       qtcreator # QT
       heidisql # 数据库
     ];

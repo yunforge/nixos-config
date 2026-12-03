@@ -26,7 +26,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 
 | 组件 | 软件 |
 |------|------|
-| 终端模拟器 | Konsole（`utilities.nix` 装包）、tty7（`~/Apps/tty7` 本地 Nix 打包） |
+| 终端模拟器 | Konsole（`utilities.nix` 装包）、tty7（`pkgs/tty7` 自维护包） |
 | Shell | Fish（含大量自定义别名） |
 | 终端复用器 | tmux（Omarchy 按键布局，见 `docs/tmux.md`） |
 | 终端文件管理器 | Yazi（`y`） |
@@ -35,8 +35,8 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 
 | 类别 | 软件 |
 |------|------|
-| 浏览器 | Zen Browser（`Mod`+`Shift`+`Return`，仓库声明）、Brave（`~/Apps` 自维护，非仓库声明） |
-| 通讯 | Discord、Telegram、微信（XWayland 适配）、QQ、腾讯会议（wemeet） |
+| 浏览器 | Zen Browser（`Mod`+`Shift`+`Return`，仓库声明）、Brave（`pkgs/brave` 自维护包） |
+| 通讯 | Discord、Telegram、微信（XWayland 适配）、QQ、腾讯会议（wemeet）、Godwit（AI 邮件客户端，`pkgs/godwit`） |
 
 ## 开发工具
 
@@ -45,7 +45,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | 编辑器 | Neovim、VSCode（**只装本体**，扩展由 VSCode 自带的 Settings Sync 管理，不再由 Nix 声明）、Zed |
 | IDE | JetBrains CLion（打包时补 skiko 渲染库）、Qt Creator |
 | AI 编程 | Claude Code、pi-coding-agent、CodeX、herdr |
-| Git | git、lazygit |
+| Git | git、lazygit、GeeTree（大型仓库 Git 客户端，`pkgs/geetree`） |
 | 容器 | Distrobox + Podman、lazydocker |
 | 嵌入式 | PlatformIO（STM32 / ESP32 / AVR / RP2040 工程框架）、gcc-arm-embedded、pyocd、probe-rs、esptool / espflash、avrdude（配 avr-gcc 交叉链）、picotool、stlink |
 | 数据库 | HeidiSQL |
@@ -56,7 +56,8 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 |------|------|
 | Obsidian / 思源笔记 | 笔记 |
 | Typora | Markdown 写作 |
-| Zotero | 文献管理 |
+| Zotero | 文献管理（nixpkgs 包，数据目录沿用 `~/Apps/Zotero`） |
+| Folo | RSS 阅读器（`pkgs/folo`） |
 | Dalibre | calibre 书库管理器（原生 Go 程序，直接读写 calibre 库；自维护包见 `pkgs/dalibre`。书内网页预览 Glance 依赖 WebKitGTK 4.0，nixpkgs 已移除该版本，故不可用） |
 | Anki | 记忆卡片 |
 | XMind | 思维导图 |
@@ -79,7 +80,9 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | Logisim Evolution | 数字电路模拟 |
 | FlClash | 代理客户端（`media.nix`，取代 clash-verge-rev；仅系统代理模式） |
 | bilibili | B 站桌面客户端 |
-| disktree | 磁盘占用树状图 |
+| disktree | 磁盘占用树状图（`pkgs/disktree`） |
+| Transel | 划词翻译、截图 OCR 与多接口对照（`pkgs/transel`） |
+| 迅雷 UOS | 下载管理器（nixpkgs `xunlei-uos`，FHS 包装） |
 | gnome-text-editor | 轻量文本编辑器（`note` 别名打开便签） |
 | file-roller | 压缩包管理 |
 | Magpie | 各 AI agent 的模型选择器（带托盘的桌面版，链接 WebKitGTK；自维护包见 `pkgs/magpie`） |

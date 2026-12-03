@@ -68,6 +68,7 @@ in
     home.packages = with pkgs; [
       discord
       telegram-desktop
+      godwit # AI 邮件客户端（自维护包，见 pkgs/godwit）
       wechat-scaled # 微信
       wemeet # 腾讯会议
       qq

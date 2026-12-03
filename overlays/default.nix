@@ -99,6 +99,32 @@ final: prev: {
   # （懒加载，缺了不影响主界面）。自更新在 store 里必然失败，升级改包的 version。
   pulse = prev.callPackage ../pkgs/pulse { };
 
+  # brave：Chromium 基座的隐私浏览器（上游 brave/brave-browser）。
+  # nixpkgs 2026-11-03 把它改成硬 throw，故自维护一份 apt deb 打包。
+  # 字体桥接用的是同一 overlay 里的 pingfang-sc，必须经 final 取，
+  # prev 里还没有这个属性。
+  brave = final.callPackage ../pkgs/brave { };
+
+  # folo：AI RSS 阅读器（上游 RSSNext/Folo）。从 ~/Apps 迁入本仓库维护，
+  # 直接跟官方 release deb，不依赖 nixpkgs 的更新节奏。
+  folo = prev.callPackage ../pkgs/folo { };
+
+  # geetree：闭源 GPUI Git 客户端（上游 cmzy/geetree），只发预编译 deb。
+  geetree = prev.callPackage ../pkgs/geetree { };
+
+  # godwit：AI 原生邮件客户端（上游 godwit-email/godwit），官方只发 deb。
+  godwit = prev.callPackage ../pkgs/godwit { };
+
+  # tty7：终端工作台（上游 l0ng-ai/tty7），取官方预编译 Linux 产物。
+  tty7 = prev.callPackage ../pkgs/tty7 { };
+
+  # transel：划词翻译 / 截图 OCR（上游 pannanxu/transel），官方只发 AppImage。
+  transel = prev.callPackage ../pkgs/transel { };
+
+  # disktree：磁盘占用树状图（上游 tobi/disktree）。nixpkgs master 仍是 0.11.0，
+  # 这里覆盖成上游 1.5.0 的源码构建。
+  disktree = prev.callPackage ../pkgs/disktree { };
+
   # flclash：基于 ClashMeta 的代理客户端（上游 chen08209/FlClash）。
   # nixpkgs 2026-08-17 以「用户少 + 无人维护」为由把它从 master 移除
   # （26.05 分支里还留着 0.8.92），本仓库的 nixpkgs 跟 master，故自维护一份。

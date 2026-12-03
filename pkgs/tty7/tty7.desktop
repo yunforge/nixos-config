@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=tty7
+GenericName=Terminal
+Comment=Terminal workbench: persistent sessions, remote work, agents
+Exec=tty7-app
+Icon=tty7
+Terminal=false
+Categories=System;TerminalEmulator;Development;
+Keywords=terminal;shell;ssh;agent;
+StartupWMClass=tty7

@@ -47,6 +47,7 @@ in
   config = lib.mkIf (cfg.enable && guiCfg.enable) {
     home.packages = with pkgs; [
       zotero
+      folo # AI RSS 阅读器（自维护包，见 pkgs/folo）
       anki
       dalibre # calibre 书库管理器（自维护包，见 pkgs/dalibre）
       xmind

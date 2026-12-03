@@ -97,7 +97,7 @@ nix store optimise
 ## 我的配置
 
 - Shell：[Fish](https://github.com/fish-shell/fish-shell)
-- 终端：[Konsole](https://konsole.kde.org/)、[tty7](https://github.com/l0ng-ai/tty7)（`~/Apps/tty7` 本地 flake）
+- 终端：[Konsole](https://konsole.kde.org/)、[tty7](https://github.com/l0ng-ai/tty7)（`pkgs/tty7` 自维护包）
 - 终端复用：[tmux](https://github.com/tmux/tmux)
 - 终端文件管理：[Yazi](https://github.com/sxyazi/yazi)（`y`）
 - 编辑器：[Neovim](https://github.com/neovim/neovim)、[VSCode](https://code.visualstudio.com/)、
@@ -106,7 +106,7 @@ nix store optimise
 - 输入法：水杉输入法（[MSIME](https://msime.app/)，Fcitx5 插件）
 - 窗口管理器：[Niri](https://github.com/YaLTeR/niri)（Wayland 平铺合成器）
 - 桌面外壳：[Noctalia](https://github.com/noctalia-dev/noctalia-shell)（启动器 / 控制中心 / 壁纸 / 锁屏）
-- 浏览器：[Zen Browser](https://zen-browser.app/)、[Brave](https://brave.com/)（`~/Apps` 自行维护，非仓库声明）；默认浏览器由桌面设置自管，仓库不声明
+- 浏览器：[Zen Browser](https://zen-browser.app/)、[Brave](https://brave.com/)（`pkgs/brave` 自维护包）；默认浏览器由桌面设置自管，仓库不声明
 - 主题：壳层 WhiteSur（macOS 风格，GTK / Qt / 图标，单一强调色 `#0088FF`）+ 工作区 Catppuccin
   （终端 / 编辑器 / shell / 文件管理器，Frappe / Latte 跟随亮暗）
 - 字体：Maple Mono NF CN（代码）、PingFang SC（界面，Noto Sans CJK SC 为缺字兜底）、LXGW WenKai（等宽 CJK 回退）、Noto Serif CJK SC（中文衬线）

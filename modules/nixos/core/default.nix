@@ -159,6 +159,11 @@ in
     # 允许非自由软件
     nixpkgs.config.allowUnfree = true;
 
+    # xunlei-uos（nixpkgs 的 FHS 包装）仍依赖 GTK2，而 nixpkgs master 已给
+    # gtk+ 标记 broken（计划 NixOS 27.05 移除）。只放行 gtk+ 本身并保留警告，
+    # 不用 allowBroken 全局放行其它被标记的包。
+    nixpkgs.config.problems.handlers."gtk+".broken = "warn";
+
     # 允许不安全的包（每条须写明被哪个包需要，并定期复核是否仍有效）
     nixpkgs.config.permittedInsecurePackages = [
       # zotero 10 的运行时 Firefox ESR 140 已于 2026-10-13 EOL（nixpkgs 标记 insecure）

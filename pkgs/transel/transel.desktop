@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Transel
+GenericName=Translator
+GenericName[zh_CN]=划词翻译
+Comment=Translate selected text and screenshots
+Comment[zh_CN]=划词翻译、截图 OCR 与多接口对照
+Exec=transel
+TryExec=transel
+Icon=transel
+Terminal=false
+Categories=Utility;
+Keywords=translate;translation;ocr;翻译;划词;
+StartupNotify=true
+StartupWMClass=transel

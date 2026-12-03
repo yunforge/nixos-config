@@ -67,7 +67,10 @@ in
       kdePackages.konsole
       misterdownloadmanager # 下载管理器（Rust，自维护包，见 pkgs/misterdownloadmanager）
       qview # 图片查看
-      disktree # 磁盘使用情况树状图
+      disktree # 磁盘使用情况树状图（自维护 1.5.0，见 pkgs/disktree）
+      tty7 # 终端工作台（自维护预编译包，见 pkgs/tty7）
+      transel # 划词翻译 / 截图 OCR（自维护包，见 pkgs/transel）
+      xunlei-uos # 迅雷 UOS 版（nixpkgs 包）
       logisim-evolution
       localsend
       eudic-fixed

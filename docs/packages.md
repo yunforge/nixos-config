@@ -26,6 +26,13 @@
 | `mactahoe-kvantum` | [vinceliuice/MacTahoe-kde](https://github.com/vinceliuice/MacTahoe-kde) | commit（main，无 tag） | `cbf6a1f` | 同一 commit | 惰性保留：同上 |
 | `mactahoe-sddm-theme` | [vinceliuice/MacTahoe-kde](https://github.com/vinceliuice/MacTahoe-kde)（子目录 `sddm/`） | commit（main，无 tag） | `cbf6a1f` | 同一 commit | 惰性保留：同上 |
 | `pingfang-sc` | [yunforge/Font-PingFang](https://github.com/yunforge/Font-PingFang)（本人 fork 的 macOS 苹方镜像，只取 `SC/*.otf`） | commit（静态镜像，不打 tag） | `497d8df`（2019-10-07） | 同一 commit | 最新（unfree：苹果字体不可再分发，自用） |
+| `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | release 资产（apt deb） | `1.100.62` | `1.100.62` | 最新 |
+| `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.18.0` | `1.18.0` | 最新（与 nixpkgs 同版；改为仓库内跟官方 deb） |
+| `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.8.3` | `0.8.3` | 最新（闭源，无源码） |
+| `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | release 资产（官网 deb） | `1.43.0` | `1.43.0` | 最新（叠 LD_PRELOAD 修 GDK 分辨率） |
+| `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202611202336` | 同左 | 最新 |
+| `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | release 资产（AppImage） | `0.3.1` | `0.3.1` | 最新 |
+| `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `1.5.0` | 最新（覆盖 nixpkgs 的 0.11.0） |
 | `windows-vm-media` | virtio-win（nixpkgs）+ WinApps `oem/` | 跟随 flake 输入 | — | — | 不手工升级 |
 
 各包的**为什么这么打包**写在 `pkgs/<包名>/default.nix` 文件头，这里不重复。
@@ -55,10 +62,21 @@ v0.9.2，5.9 万 star，仍在活跃开发。故本包改走上游预编译 deb�
 | `whitesur-sddm-theme` | `modules/nixos/desktop/sddm.nix`（SDDM 主题 `WhiteSur-dark`） |
 | `mactahoe-*` | 2026-11-22 起无消费方；定义与 overlay 惰性保留，便于回退 |
 | `pingfang-sc` | `modules/nixos/core/locale.nix`（`fonts.packages`，所有 Linux 主机的界面主字体；家族名常量 `myLib.theme.fontSans`）；`modules/home-manager/gui/apps/linux/communication.nix` 的微信 fontconfig 也引用该包 |
+| `brave` | `modules/home-manager/gui/apps/linux/browsers.nix`（desktop/laptop 浏览器） |
+| `folo` | `modules/home-manager/gui/apps/linux/productivity.nix`（AI RSS 阅读器） |
+| `geetree` | `modules/home-manager/gui/apps/linux/development.nix`（Git 客户端） |
+| `godwit` | `modules/home-manager/gui/apps/linux/communication.nix`（AI 邮件客户端） |
+| `tty7` | `modules/home-manager/gui/apps/linux/utilities.nix`（终端工作台） |
+| `transel` | `modules/home-manager/gui/apps/linux/utilities.nix`（划词翻译 / 截图 OCR） |
+| `disktree` | `modules/home-manager/gui/apps/linux/utilities.nix`（覆盖 nixpkgs 的 0.11.0） |
 | `windows-vm-media` | `modules/nixos/virtualization`（`mySystem.virtualization`） |
 
 不在本清单里的东西：nixpkgs 里的一切（跟着 `nix flake update` 走）、flake inputs
 （nixpkgs / nur / winapps / home-manager / noctalia / msime / zen-browser / nixos-wsl / nix-darwin）。
+
+其中 `xunlei-uos` 与 `zotero` 明确不经本仓库打包：前者直接用 nixpkgs 的 FHS 包
+（GTK2 依赖被 nixpkgs 标 broken，放行方式见 `docs/quirks.md`）；后者是 nixpkgs 包，
+数据目录沿用 `~/Apps/Zotero`（这是用户数据，不是旧安装目录，清理 `~/Apps` 时不要动）。
 
 ## 「更新系统」时的固定动作
 
@@ -76,7 +94,8 @@ nix flake check
 nix build --dry-run .#magpie .#magpie-cli .#mcpp-m .#flclash .#dalibre .#pulse \
   .#misterdownloadmanager .#whitesur-kde .#whitesur-plasma-splash .#whitesur-sddm-theme \
   .#mactahoe-gtk-theme .#mactahoe-icon-theme .#mactahoe-kvantum .#mactahoe-sddm-theme \
-  .#pingfang-sc .#windows-vm-media
+  .#pingfang-sc .#windows-vm-media \
+  .#brave .#folo .#geetree .#godwit .#tty7 .#transel .#disktree
 nix build --dry-run .#nixosConfigurations.desktop.config.system.build.toplevel
 ```
 
@@ -242,6 +261,74 @@ nix hash convert --hash-algo sha256 --to sri <hex>
   Native Messaging Host，挪到 libexec 会让扩展连不上。
 - **不要**用应用内的「检查更新 / 登录时启动」：两者都把绝对 store 路径写回
   可执行文件/自启目录，升级被 GC 后失效（与 magpie / dalibre 同一个坑）。
+
+### apt deb（`brave`）
+
+Brave 的 Linux 官方渠道就是 apt 仓库，**stable 以仓库为准**（GitHub tag 含 beta/nightly）：
+
+```bash
+# ① 取最大 stable 版本（Packages 里有全部历史版本，必须 sort -V）
+curl -fsSL https://brave-browser-apt-release.s3.brave.com/dists/stable/main/binary-amd64/Packages |
+  awk '/^Version:/{print $2}' | sort -V | tail -1
+
+# ② 对目标版本取 Filename 与 SHA256（十六进制），转 SRI
+curl -fsSL https://brave-browser-apt-release.s3.brave.com/dists/stable/main/binary-amd64/Packages |
+  awk 'BEGIN{RS=""} /^Version: <版本>$/ {print}'  # 看 Filename / SHA256
+nix hash convert --hash-algo sha256 --to sri <hex>
+```
+
+只改 `pkgs/brave/default.nix` 的 `version` 与 `hash`。字体桥接与 FHS 定义不用动。
+
+### GitHub release 资产（`folo` / `geetree` / `transel`）
+
+三者都从 GitHub release 取预编译产物。GitHub API 需要 `User-Agent`（裸 curl 会 403），
+asset 的 `digest` 字段就是 sha256：
+
+```bash
+curl -sS -H 'User-Agent: nixos-config-maintainer' \
+  https://api.github.com/repos/<owner>/<repo>/releases/latest |
+  jq -r '.tag_name, (.assets[] | [.name, .digest] | @tsv)'
+nix hash convert --hash-algo sha256 --to sri <digest 去掉 sha256:>
+```
+
+- `folo`：资产 `Folo-<版本>-linux-x64.deb`，改 version + hash。
+- `geetree`：资产 `GeeTree_amd64.deb`，另用 `SHA256SUMS` 交叉核对。
+- `transel`：资产 `Transel-<版本>-x86_64.AppImage`，改 version + hash。
+
+### 官网 deb（`godwit`）
+
+GitHub Releases 没有二进制附件，Linux 包只在官网 CDN：
+
+```bash
+curl -sIL https://godwit.email/download/linux-amd64 | grep -i '^location:' | tail -1
+nix store prefetch-file --json --hash-type sha256 https://dl.godwit.email/godwit_<版本>_amd64.deb
+```
+
+改 `pkgs/godwit/default.nix` 的 version + hash。**不要删 `gdk-res-shim.c`**：Godwit 1.43.0
+仍锁 mygo v0.10.0，正文空白问题靠这个 LD_PRELOAD 修复；上游升级 mygo 到 v0.11+ 后才可移除。
+
+### 预编译 nightly（`tty7`）
+
+```bash
+curl -fsSL https://github.com/l0ng-ai/tty7/releases/download/nightly/nightly.json | jq -r '.version'
+# 版本 V 的两个资产：
+#   tty7-${V}-linux-x86_64.tar.gz
+#   tty7-server-linux-x86_64-musl
+nix store prefetch-file --json --hash-type sha256 <asset-url>
+```
+
+改 `version`、`appHash`、`serverHash` 三处。stable 通道同理，只把 tag 换成版本 tag。
+
+### tag 源码（`disktree`）
+
+```bash
+nix flake prefetch --json github:tobi/disktree/v<版本> | jq -r .hash   # src 哈希
+# cargoHash：把 lib.fakeHash 填进 pkgs/disktree/default.nix 后跑
+nix build --no-link .#disktree    # 报错里的 got: 就是正确 cargoHash
+```
+
+nixpkgs master 的 `disktree` 仍是 0.11.0；本仓库 overlay 覆盖成上游 1.5.0，因此
+`pkgs.disktree` 在所有主机上都是自维护版本。
 
 ### commit 钉法（`mactahoe-*` / `whitesur-kde`）
 
