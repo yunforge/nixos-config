@@ -7,7 +7,7 @@ Home Manager 会重新部署对应配置，flake check 也会恢复该主机的 
 Niri 配置分两半，`Mod` = `Super`（Windows 键）：
 
 - `~/.config/niri` 软链接到 `mySystem.configDir` 下的 `modules/home-manager/gui/desktop/linux/niri/config/`，多数快捷键、窗口规则、输入与视觉参数改完即可重载。
-- `modules/home-manager/gui/desktop/linux/niri/default.nix` 中以 KDL 字符串生成、部署到 `~/.config/niri-colors/{layout,overview,environment}.kdl` 与 `~/.config/niri-outputs/outputs.kdl`：壳层配色、概览背景、显示器配置、niri 会话专有环境变量（光标 / Qt 平台主题），以及 **`Mod` + `Tab` 系列窗口切换绑定**（在 `overview.kdl` 的 `recent-windows.binds` 里，**不在 `config/binds/`**）
+- `modules/home-manager/gui/desktop/linux/niri/default.nix` 中以 KDL 字符串生成、部署到 `~/.config/niri-colors/{layout,overview,environment}.kdl` 与 `~/.config/niri-outputs/outputs.kdl`：壳层配色、概览背景、显示器配置、niri 会话的 Qt 平台主题，以及 **`Mod` + `Tab` 系列窗口切换绑定**（在 `overview.kdl` 的 `recent-windows.binds` 里，**不在 `config/binds/`**）。Niri 从 `config/visual/cursor.kdl` 导出光标主题和逻辑尺寸。
 
 按 `Mod` + `/` 可随时呼出快捷键查看器（Noctalia 的 keymap 面板）。
 

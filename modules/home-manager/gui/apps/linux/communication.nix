@@ -15,8 +15,8 @@ let
   # 与欧陆(Qt/QtWebEngine)都是 36px。此前 Bibata 主题没有 36 档，微信请求 36 只能拿到
   # 最接近的 32px → 比桌面小一截，故“样式对不齐”。我们在 overlays 里给 Bibata 补了 36px
   # 档位后，只要让微信拿到 `XCURSOR_SIZE=36` 就会选到真正的 36px 位图，与桌面/欧陆一致。
-  # 故此处显式钉 36（KDE 1.5× 会话下与桌面一致；niri 会话的 XCURSOR_SIZE 是 48，
-  # laptop 的纯 niri 会话里微信会比桌面略小）。只覆盖微信自身环境。
+  # Plasma 会话沿用 36px。Niri 会对 satellite 转发的光标 surface 按输出缩放，
+  # 微信继承 Niri 从 cursor.kdl 导出的 24，和其它 X11 应用一致。
   # 相关根因/验证见 docs/quirks.md（KDE 光标尺寸条）。
   #
   # 字体：微信主进程（Qt 5.15 静态链接，自绘输入框等控件）对两类字体都渲染偏细，
@@ -52,7 +52,7 @@ let
     inherit pkgs;
     pkg = pkgs.wechat;
     extraWrapArgs = ''
-      --set XCURSOR_SIZE "36" \
+      --run 'if [ "''${XDG_CURRENT_DESKTOP:-}" != niri ]; then export XCURSOR_SIZE=36; fi' \
       --set FONTCONFIG_FILE "${wechat-fonts-conf}"
     '';
   };

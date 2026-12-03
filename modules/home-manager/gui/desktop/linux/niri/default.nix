@@ -5,24 +5,14 @@
   osConfig,
   pkgs,
   inputs,
-  myLib,
   ...
 }:
 let
   desktopCfg = config.myHome.desktop;
   niriConfigPath = "${osConfig.mySystem.configDir}/modules/home-manager/gui/desktop/linux/niri/config";
 
-  # niri 会话专有的环境变量：光标与 Qt 平台主题都属于「niri 的外观」。
-  # 不能放进系统级 environment.sessionVariables —— KWin 在 XCURSOR_THEME 非空时
-  # 会把 XCURSOR_SIZE 当作光标逻辑尺寸，Qt 也会拿 QT_QPA_PLATFORMTHEME 绕开
-  # KDE 的「应用程序风格」，等于由 NixOS 改写 Plasma 的设置。
-  # niri 的 environment 段只作用于它启动的进程（Noctalia 及其应用启动器派生的
-  # 应用、xwayland-satellite 都在其中）；KDE 会话不读这份配置。
-  #
-  # XCURSOR_SIZE 取物理像素：libXcursor 不认逻辑像素。当前实现是「任何 >1 的
-  # 分数缩放统一按 2×」（desktop 1.5× 与 laptop 1.25× 都得到 48），不是按 scale
-  # 精确换算（niri 的 cursor.kdl 仍是 24 逻辑像素）。
-  xcursorSize = 24 * (if osConfig.mySystem.desktop.scale > 1 then 2 else 1);
+  # Niri 从 cursor.kdl 导出 XCURSOR_THEME / XCURSOR_SIZE。Qt Wayland 把尺寸
+  # 当逻辑像素，satellite 转发的 X11 光标也由 Niri 按输出缩放。
   # Qt 平台主题用 qtbase 自带的 gtk3（platformthemes/libqgtk3.so）：它从 GTK 的
   # settings.ini 读 PingFang SC 12pt 与 WhiteSur-GTK 图标/配色，KDE/Qt 应用的
   # 字体与控件尺寸因此与 GTK 应用一致。不要改成 adwaita——nixpkgs 的 adwaita-qt
@@ -32,8 +22,6 @@ let
   environmentKdl = ''
     // niri 会话专有的环境变量（由 HM 生成；KDE 会话不读，见 modules/nixos/desktop/env.nix）
     environment {
-        XCURSOR_THEME "${myLib.theme.cursor}"
-        XCURSOR_SIZE "${toString xcursorSize}"
         QT_QPA_PLATFORMTHEME "gtk3"
     }
   '';
