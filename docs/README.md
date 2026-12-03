@@ -19,4 +19,5 @@
 | 角色组合（workstation / server / wsl / macbook） | `docs/architecture.md` 的「角色组合」 | `modules/*/profiles/`、`flake.nix` |
 | tmux（含会话持久化） | `docs/tmux.md` | `modules/home-manager/common/tools/tmux.nix` + `tests/tmux-persistence.sh` |
 | WinApps / Windows 虚拟机 / 探针直通 | `docs/winapps.md` | `modules/home-manager/gui/desktop/linux/winapps.nix`、`pkgs/windows-vm-media`、`modules/nixos/virtualization` |
+| Sunshine / Moonlight 串流（DP-1 虚拟输出、端口、配对） | `docs/sunshine.md` | `hosts/desktop/sunshine.nix`、`hosts/desktop/sunshine-edid.py` |
 | 部署、升级、垃圾回收 | `docs/manager.md` | 部署 / 升级 / GC 命令速查 |

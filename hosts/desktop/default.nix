@@ -14,6 +14,7 @@
     ./hardware.nix
     ./nvidia.nix
     ./edid-reprobe.nix
+    ./sunshine.nix
   ];
 
   networking.hostName = "desktop";
@@ -35,6 +36,19 @@
         scale = 1.5;
         # 外接显示器走 DDC/CI 调亮度（本机 hardware.i2c.enable = true）
         ddc = true;
+      }
+      {
+        # Sunshine/Moonlight 的虚拟平板输出：DP-1 没有物理面板，由
+        # sunshine.nix 用合成 EDID + video=DP-1:e 强制连接。EDID 首选模式
+        # 即 2800x1752@120，这里显式钉住以免 niri 自动挑到别的模式。
+        # scale 1.2 与 DP-3 一致：xwayland-satellite 按所有输出里的最小 scale
+        # 给 X11 应用，DP-1 若留 1.0 会把全局最小缩放压回 1.0。wlr 捕获的是
+        # 输出缓冲的完整 2800x1752 物理像素，niri 的逻辑缩放不影响串流分辨率。
+        # 流屏不显示状态栏。
+        name = "DP-1";
+        mode = "2800x1752@120.000";
+        scale = 1.5;
+        bar = false;
       }
       {
         # 24" 1080p（92 PPI），scale 1.2 而非 1.0：xwayland-satellite 在混合
