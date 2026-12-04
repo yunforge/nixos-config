@@ -22,9 +22,8 @@ EDID 在 initrd 中加载，不是内核启动参数；`video=DP-1:e` 强制连�
 ## 会话与输出
 
 - DP-1 的 EDID 首选模式是 2800x1752@120；niri 的 `outputs.kdl` 再显式钉住模式，
-  并把逻辑缩放设为 1.2（与 DP-3 相同，避免 xwayland-satellite 把全局最小缩放
-  压到 1.0）。wlr 捕获的是输出缓冲的完整物理像素，1.2 只影响窗口布局，不影响
-  串流分辨率。
+  并把逻辑缩放设为 2.0（2800x1752 按 2x 缩放，逻辑面积约 1400x876）。wlr 捕获
+  的是输出缓冲的完整物理像素，逻辑缩放只影响窗口布局，不影响串流分辨率。
 - Sunshine 固定 `capture=wlr`、`encoder=nvenc`、`output_name=DP-1`。wlr 捕获走
   Niri 的 Wayland 会话，不需要 CAP_SYS_ADMIN；NVENC 需要 `libcuda.so.1`，由
   用户服务注入 `LD_LIBRARY_PATH=/run/opengl-driver/lib`。
