@@ -123,7 +123,7 @@ windows-vm-media.iso
 | 步骤 | 选择 |
 | --- | --- |
 | 安装来源 | 本地安装介质 → 选 Windows 11 ISO（勾选「自动从安装介质检测」） |
-| 内存 / CPU | 建议 ≥ 8192 MiB / 4 vCPU（本机配了 16 GiB / 8 vCPU，拓扑 `sockets=1 cores=8 threads=1`） |
+| 内存 / CPU | 建议 ≥ 8192 MiB / 4 vCPU（本机配了 16 GiB / 8 vCPU，拓扑 `sockets=1 cores=4 threads=2`，见 §4.2） |
 | 存储 | 建议 ≥ 64 GB（本机 128 GB 级即可；qcow2 稀疏分配，按需增长） |
 | 名称 | **必须与 `myHome.gui.winapps.vmName` 一致**，默认 `RDPWindows` |
 | 勾选 | 「在安装前自定义配置」 |
@@ -179,6 +179,44 @@ virsh detach-disk  RDPWindows sdc --live --config            # 拔盘
    `Red Hat VirtIO Ethernet Adapter`，`virsh domifaddr RDPWindows` 仍拿到
    `192.168.122.x`，宿主机 `virsh qemu-agent-command RDPWindows '{"execute":"guest-ping"}'`
    返回 `{"return":{}}`。
+
+### 4.2 CPU 绑核与 SMT 拓扑（本机调优）
+
+宿主 `i5-13600KF` 是混合架构：`0-11` 为 6 个 P 核的 12 个超线程（最高 5.1 GHz），
+`12-19` 为 8 个 E 核（最高 3.9 GHz）。VM 采用 1:1 绑核，并把 QEMU 模拟器线程放到 E 核：
+
+```xml
+<cputune>
+  <vcpupin vcpu='0' cpuset='0'/>
+  <vcpupin vcpu='1' cpuset='1'/>
+  <vcpupin vcpu='2' cpuset='2'/>
+  <vcpupin vcpu='3' cpuset='3'/>
+  <vcpupin vcpu='4' cpuset='4'/>
+  <vcpupin vcpu='5' cpuset='5'/>
+  <vcpupin vcpu='6' cpuset='6'/>
+  <vcpupin vcpu='7' cpuset='7'/>
+  <emulatorpin cpuset='12-19'/>
+</cputune>
+```
+
+拓扑同时改为 `sockets='1' dies='1' clusters='1' cores='4' threads='2'`（8 vCPU、暴露
+SMT），客户机看到 4 核 8 线程。改拓扑后需重启 VM，Windows 首次启动会重新枚举处理器。
+
+注意：
+
+- `emulatorpin` 只约束 QEMU 的模拟器线程，**不会**把宿主桌面（niri/brave 等）赶到 E 核；
+  `vcpupin` 的 `cpuset` 也只是允许范围，宿主进程仍可跑在这些核上。
+- 1:1 绑核让 VM 独占 0-3 号物理核的 8 个线程，宿主至少保留 4-5 号 P 核；代价是不能突发到
+  全部 6 个 P 核。若更看重突发性能，可把 8 条 `vcpupin` 都改成 `cpuset='0-11'`。
+- 该配置不在 Nix 仓库内（VM 由 virt-manager 手工创建），重建 VM 后需重新应用：
+
+```bash
+virsh dumpxml RDPWindows > /tmp/rdpw.xml   # 编辑后
+virsh define /tmp/rdpw.xml
+virsh vcpupin RDPWindows --config          # 核对持久配置
+```
+
+运行中的实例不会热更新绑核/拓扑，重启 VM 后生效。
 
 ---
 
