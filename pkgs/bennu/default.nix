@@ -17,6 +17,22 @@
 #   2. nix store prefetch-file --json --hash-type sha256 \
 #        https://github.com/nsjsv/Bennu/releases/download/<tag>/bennu_<version>-1_amd64.deb
 #   3. 用 GitHub Release 资产的 sha256 摘要核对（与 prefetch 结果一致再写入）。
+#
+# 运行时说明（迁移自 ~/Apps/bennu/local/README.md）：
+#   - 索引搜索是 opt-in，上游预编译包也不自动启用：
+#     systemctl --user enable --now bennu-search.service
+#   - 接管系统文件选择窗口：在 ~/.config/xdg-desktop-portal/portals.conf 里为
+#     org.freedesktop.impl.portal.FileChooser 选 bennu。bennu.portal 没写 UseIn=，
+#     不选就不生效；改完须重启 xdg-desktop-portal。
+#   - 预览所需的外部工具（poppler、ffmpeg、7zip、LibreOffice、git、gvfs、udisks2）
+#     不随包安装，需要时自行加入系统环境。
+#   - 数据目录：配置 ~/.config/bennu/config.toml，数据 ~/.local/share/bennu/
+#     （state.sqlite 存标签/会话，localsend-identity.pem 用于 LocalSend）。
+#     从旧包 file-manager 升级时，首次启动会迁移 ~/.local/share/file-manager
+#     与 ~/.config/file-manager 到 bennu/。
+#   - 排查：报 cannot open shared object 时把对应 nixpkgs 包加进 libraries
+#     （同一列表用于 autoPatchelfHook 与 RUNPATH）；白屏/建不出渲染上下文先确认
+#     Vulkan ICD 可用，必要时把 mesa 加进 runtimeLibraries 走 EGL/GLES 回退。
 {
   lib,
   stdenv,
@@ -148,10 +164,13 @@ stdenv.mkDerivation {
   '';
 
   # 用 PATH 而非 LD_LIBRARY_PATH，避免把库路径泄漏给 Bennu 启动的外部程序。
+  # runtimeTools 装的是可执行文件（notify-send / secret-tool / wl-copy / xdg-open），
+  # 必须用 makeBinPath 指向各包的 bin 输出：makeLibraryPath 给的是 lib 目录，
+  # 里面没有这些命令，应用会找不到它们（上游 packaging/nix/package.nix 同）。
   postFixup = ''
     for program in bennu bennu-portal; do
       wrapProgram $out/bin/$program \
-        --suffix PATH : ${lib.makeLibraryPath runtimeTools}
+        --suffix PATH : ${lib.makeBinPath runtimeTools}
     done
   '';
 
