@@ -93,30 +93,54 @@ in
       bilibiliSingleInstance
     ];
 
-    # 声明式管理 FlClash 自启：应用自带的「开机自启」开关（设置里的
-    # autoLaunch）会把当时的**绝对 store 路径**写进 ~/.config/autostart/
-    # FlClash.desktop，升级被 GC 后开机不自启（与 magpie / clash-verge 同一个坑，
-    # 见 docs/quirks.md）。故用 xdg.autostart.entries 自制 desktop 文件，Exec 用
-    # 稳定的 FlClash 命令名（meta.mainProgram），恒指向当前版本；应用内那个
-    # 开关要保持关闭，否则两个自启条目会各拉起一个实例。
-    xdg.autostart = {
-      enable = true;
-      entries = [
-        (pkgs.writeTextFile {
-          name = "flclash.desktop";
-          text = ''
-            [Desktop Entry]
-            Type=Application
-            Name=FlClash
-            Comment=FlClash 开机自启
-            Exec=FlClash
-            Icon=flclash
-            StartupWMClass=com.follow.clash
-            Terminal=false
-            X-GNOME-Autostart-enabled=true
-          '';
-        })
-      ];
+    # FlClash 由 systemd 用户服务托管，而不是 xdg-autostart：generator 生成的
+    # 单元固定 Restart=no，进程一旦退出（niri 重启、core 失联、SIGKILL）代理
+    # 就永久消失，只能重启系统（2026-12-05 定位，见 docs/quirks.md）。应用内的
+    # 「开机自启」开关（autoLaunch）仍须保持关闭，否则会多拉起一个实例。
+    systemd.user.services.flclash = {
+      Unit = {
+        Description = "FlClash 代理客户端";
+        After = [ "graphical-session.target" ];
+        PartOf = [ "graphical-session.target" ];
+        # 连续崩溃时不进入 failed 永久停止，交给 RestartSec 退避重试
+        StartLimitIntervalSec = 0;
+      };
+      Service = {
+        ExecStart = "${lib.getExe pkgs.flclash}";
+        # 正常退出（用户主动退出）不拉起；崩溃 / SIGKILL / 显示断开才恢复
+        Restart = "on-failure";
+        RestartSec = 3;
+        # FlClash 对 SIGTERM 响应慢，默认 5s 会被 SIGKILL 留下 core/socket
+        TimeoutStopSec = "15s";
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
+    # GUI 在、但 core 或 7897 端口消失 = 半死状态（日志里的
+    # transport_disconnected），看门狗负责重启；用户主动退出时不干预。
+    systemd.user.services.flclash-healthcheck = {
+      Unit.Description = "FlClash 代理内核健康检查";
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.writeShellScript "flclash-healthcheck" ''
+          set -eu
+          ${pkgs.procps}/bin/pgrep -x FlClash >/dev/null || exit 0
+          if ! ${pkgs.procps}/bin/pgrep -x FlClashCore >/dev/null \
+             || [ -z "$(${pkgs.iproute2}/bin/ss -ltnH 'sport = :7897')" ]; then
+            ${pkgs.systemd}/bin/systemctl --user restart flclash.service
+          fi
+        ''}";
+      };
+    };
+
+    systemd.user.timers.flclash-healthcheck = {
+      Unit.Description = "每 30 秒检查 FlClash 代理端口";
+      Timer = {
+        OnBootSec = "2min";
+        OnUnitActiveSec = "30s";
+        Unit = "flclash-healthcheck.service";
+      };
+      Install.WantedBy = [ "timers.target" ];
     };
 
     # bilibili 上游 bug: ~/.config/bilibili/bilibili-flags.conf 中
