@@ -11,6 +11,11 @@ binds {
     Mod+8   hotkey-overlay-title="切换工作区8"      { focus-workspace 8; }
     Mod+9   hotkey-overlay-title="切换工作区9"      { focus-workspace 9; }
 
+    // 滚轮切换工作区：focus-workspace-down/up 只在聚焦显示器内生效，
+    // 不会跨显示器；滚轮向下 = 工作区下移，向上 = 上移。
+    Mod+WheelScrollDown   hotkey-overlay-title="下一个工作区"   { focus-workspace-down; }
+    Mod+WheelScrollUp     hotkey-overlay-title="上一个工作区"   { focus-workspace-up; }
+
     // === 移动到指定工作区 ===
     Mod+Ctrl+1   hotkey-overlay-title="移动至工作区1"   { move-column-to-workspace 1; }
     Mod+Ctrl+2   hotkey-overlay-title="移动至工作区2"   { move-column-to-workspace 2; }
@@ -29,33 +34,42 @@ binds {
     Mod+Shift+I            hotkey-overlay-title="工作区上移"        { move-workspace-up; }
 
     // === 窗口管理 ===
-    Mod+Q       hotkey-overlay-title="关闭窗口" repeat=false            { close-window; }
-    Ctrl+Alt+Delete hotkey-overlay-title="关闭所有窗口"                  { spawn "niri-close-all"; }
-    Mod+F       hotkey-overlay-title="全屏"                             { fullscreen-window; }
-    Mod+Alt+F   hotkey-overlay-title="全宽"                             { maximize-column; }
-    Mod+Ctrl+F  hotkey-overlay-title="窗口内全屏"                       { toggle-windowed-fullscreen; }
-    Mod+M       hotkey-overlay-title="窗口最大化"                       { maximize-window-to-edges; }
-    Mod+T       hotkey-overlay-title="平铺/浮动"                        { toggle-window-floating; }
-    Mod+Ctrl+T  hotkey-overlay-title="切换平铺/浮动焦点" repeat=false   { switch-focus-between-floating-and-tiling; }
-    Mod+Shift+C hotkey-overlay-title="居中列"                           { center-column; }
-    Mod+W       hotkey-overlay-title="标签页切换"                       { toggle-column-tabbed-display; }
-    Mod+O       hotkey-overlay-title="窗口总览" allow-inhibiting=false repeat=false { toggle-overview; }
-    Mod+BackSpace hotkey-overlay-title="不透明度恢复"                    { toggle-window-rule-opacity; }
-    Mod+Minus   hotkey-overlay-title="窗口列宽--"                       { set-column-width "-5%"; }
-    Mod+Equal   hotkey-overlay-title="窗口列宽++"                       { set-column-width "+5%"; }
-    Mod+Shift+Minus     hotkey-overlay-title="窗口高度--"               { set-window-height "-5%"; }
-    Mod+Shift+Equal     hotkey-overlay-title="窗口高度++"               { set-window-height "+5%"; }
-    Mod+BracketLeft     hotkey-overlay-title="窗口靠左" repeat=false    { consume-or-expel-window-left; }
-    Mod+BracketRight    hotkey-overlay-title="窗口靠右" repeat=false    { consume-or-expel-window-right; }
+    Mod+Q           hotkey-overlay-title="关闭窗口" repeat=false            { close-window; }
+    Ctrl+Alt+Delete hotkey-overlay-title="关闭所有窗口"                     { spawn "niri-close-all"; }
+    Mod+F           hotkey-overlay-title="全屏"                             { fullscreen-window; }
+    Mod+Alt+F       hotkey-overlay-title="全宽"                             { maximize-column; }
+    Mod+Ctrl+F      hotkey-overlay-title="窗口内全屏"                       { toggle-windowed-fullscreen; }
+    Mod+M           hotkey-overlay-title="窗口最大化"                       { maximize-window-to-edges; }
+    Mod+T           hotkey-overlay-title="平铺/浮动"                        { toggle-window-floating; }
+    Mod+Ctrl+T      hotkey-overlay-title="切换平铺/浮动焦点" repeat=false   { switch-focus-between-floating-and-tiling; }
+    Mod+Shift+C     hotkey-overlay-title="居中列"                           { center-column; }
+    Mod+W           hotkey-overlay-title="标签页切换"                       { toggle-column-tabbed-display; }
+    Mod+O           hotkey-overlay-title="窗口总览" allow-inhibiting=false repeat=false { toggle-overview; }
+    Mod+BackSpace   hotkey-overlay-title="不透明度恢复"                     { toggle-window-rule-opacity; }
+    Mod+Minus       hotkey-overlay-title="窗口列宽--"                       { set-column-width "-5%"; }
+    Mod+Equal       hotkey-overlay-title="窗口列宽++"                       { set-column-width "+5%"; }
+    Mod+Shift+Minus hotkey-overlay-title="窗口高度--"                       { set-window-height "-5%"; }
+    Mod+Shift+Equal hotkey-overlay-title="窗口高度++"                       { set-window-height "+5%"; }
 
     // 切换窗口聚焦
-    Mod+Up      hotkey-overlay-title="窗口焦点上移"   { focus-window-up; }
-    Mod+Down    hotkey-overlay-title="窗口焦点下移"   { focus-window-down; }
-    Mod+Left    hotkey-overlay-title="窗口焦点左移"   { focus-column-left; }
-    Mod+Right   hotkey-overlay-title="窗口焦点右移"   { focus-column-right; }
+    Mod+Up           hotkey-overlay-title="窗口焦点上移"   { focus-window-up; }
+    Mod+Down         hotkey-overlay-title="窗口焦点下移"   { focus-window-down; }
+    Mod+Left         hotkey-overlay-title="窗口焦点左移"   { focus-column-left; }
+    Mod+Right        hotkey-overlay-title="窗口焦点右移"   { focus-column-right; }
+
+    // 显示器间循环切换焦点
+    Ctrl+Alt+Tab     hotkey-overlay-title="下一个显示器"   { focus-monitor-next; }
+
+    // 与方向上的窗口交换：左右跨列交换，上下在列内交换（niri 无 swap-window-up/down）
+    Mod+Shift+Left   hotkey-overlay-title="与左窗口交换"   { swap-window-left; }
+    Mod+Shift+Right  hotkey-overlay-title="与右窗口交换"   { swap-window-right; }
+    Mod+Shift+Up     hotkey-overlay-title="与上窗口交换"   { move-window-up; }
+    Mod+Shift+Down   hotkey-overlay-title="与下窗口交换"   { move-window-down; }
+    Mod+BracketLeft  hotkey-overlay-title="窗口靠左" repeat=false    { consume-or-expel-window-left; }
+    Mod+BracketRight hotkey-overlay-title="窗口靠右" repeat=false    { consume-or-expel-window-right; }
 
     // 窗口添加/移除
-    Mod+Period  hotkey-overlay-title="移除窗口"         { expel-window-from-column; }
-    Mod+Shift+A hotkey-overlay-title="添加窗口"         { consume-window-into-column; }
-    Mod+Shift+D hotkey-overlay-title="移除窗口"         { expel-window-from-column; }
+    Mod+Period       hotkey-overlay-title="移除窗口"       { expel-window-from-column; }
+    Mod+Shift+A      hotkey-overlay-title="添加窗口"       { consume-window-into-column; }
+    Mod+Shift+D      hotkey-overlay-title="移除窗口"       { expel-window-from-column; }
 }

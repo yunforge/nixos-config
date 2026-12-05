@@ -1,36 +1,25 @@
 // 系统级快捷键：截图、会话、快捷键查看器
 binds {
-    // 截图 —— 走 Noctalia 自带截图：Mod+P 交互式区域截图，Mod+Shift+P 截当前窗口。
-    // 两者都会先打开内置标注器，Done 后按
-    // ~/.config/noctalia/config.toml 的 [shell.screenshot] 同时存盘
-    // （~/Pictures/screenshots）并复制到剪贴板；标注器内 Ctrl+C 只复制、
-    // Ctrl+S 只存盘。配置声明见 niri/noctalia.nix。
-    //
-    // 窗口截图走 `niri-screenshot-window` 而不是 `noctalia msg screenshot-window`：
-    // Noctalia 的窗口截图要求 ext-image-copy-capture-v1，niri 26.04 未实现。
-    // 脚本里先用 niri 截到临时文件，再交给 Noctalia 标注器，详见 niri/default.nix。
-    Mod+P        hotkey-overlay-title="区域截图"  { spawn-sh "noctalia msg screenshot-region"; }
-    Mod+Shift+P  hotkey-overlay-title="窗口截图"  { spawn "niri-screenshot-window"; }
+    // 截图
+    Mod+P           hotkey-overlay-title="区域截图"     { spawn-sh "noctalia msg screenshot-region"; }
+    Mod+Shift+P     hotkey-overlay-title="窗口截图"     { spawn "niri-screenshot-window"; }
 
     // 快捷键查看器
-    Mod+K       hotkey-overlay-title="快捷键"           { spawn-sh "noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet"; }
+    Mod+K           hotkey-overlay-title="快捷键"       { spawn-sh "noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet"; }
 
     // 锁屏与会话
-    // 命令名照 CLI schema 写：锁屏是 `session lock`，本版本没有 `screen-lock`
-    // （名单：noctalia msg session --help）。写错会静默失败：spawn-sh 报错但没人看。
-    Mod+Alt+L   hotkey-overlay-title="锁屏"             { spawn-sh "noctalia msg session lock"; }
-    Mod+Escape   hotkey-overlay-title="会话菜单"        { spawn-sh "noctalia msg panel-toggle session"; }
-    Mod+Comma   hotkey-overlay-title="设置"             { spawn-sh "noctalia msg settings-toggle"; }
-    Mod+S       hotkey-overlay-title="控制中心"         { spawn-sh "noctalia msg panel-toggle control-center"; }
-    // 控制中心面板直达（第二个参数是对应标签页的 context id）
-    Mod+Ctrl+A  hotkey-overlay-title="音频面板"         { spawn-sh "noctalia msg panel-toggle control-center audio"; }
-    Mod+Ctrl+B  hotkey-overlay-title="蓝牙面板"         { spawn-sh "noctalia msg panel-toggle control-center bluetooth"; }
-    Mod+Ctrl+N  hotkey-overlay-title="网络面板"         { spawn-sh "noctalia msg panel-toggle control-center network"; }
-    Mod+Ctrl+D  hotkey-overlay-title="显示面板"         { spawn-sh "noctalia msg panel-toggle control-center monitor"; }
-    Mod+Ctrl+P  hotkey-overlay-title="电源面板"         { spawn-sh "noctalia msg panel-toggle control-center power"; }
-    Mod+Ctrl+W   hotkey-overlay-title="壁纸切换"         { spawn-sh "noctalia msg panel-toggle wallpaper"; }
-    // 剪贴板历史：Noctalia 内置面板，条目点击后写回系统剪贴板
-    Mod+Ctrl+V  hotkey-overlay-title="剪贴板历史"       { spawn-sh "noctalia msg panel-toggle clipboard"; }
-    // 顶栏显示/隐藏：省略参数即切换所有显示器上的 bar（只改运行态，不改配置）
-    Mod+Shift+Space  hotkey-overlay-title="切换顶栏"     { spawn-sh "noctalia msg bar-toggle"; }
+    Mod+Alt+L       hotkey-overlay-title="锁屏"         { spawn-sh "noctalia msg session lock"; }
+    Mod+Escape      hotkey-overlay-title="会话菜单"     { spawn-sh "noctalia msg panel-toggle session"; }
+    Mod+Comma       hotkey-overlay-title="设置"         { spawn-sh "noctalia msg settings-toggle"; }
+    Mod+S           hotkey-overlay-title="控制中心"     { spawn-sh "noctalia msg panel-toggle control-center"; }
+    
+    // 控制中心面板
+    Mod+Ctrl+A      hotkey-overlay-title="音频面板"     { spawn-sh "noctalia msg panel-toggle control-center audio"; }
+    Mod+Ctrl+B      hotkey-overlay-title="蓝牙面板"     { spawn-sh "noctalia msg panel-toggle control-center bluetooth"; }
+    Mod+Ctrl+N      hotkey-overlay-title="网络面板"     { spawn-sh "noctalia msg panel-toggle control-center network"; }
+    Mod+Ctrl+D      hotkey-overlay-title="显示面板"     { spawn-sh "noctalia msg panel-toggle control-center monitor"; }
+    Mod+Ctrl+P      hotkey-overlay-title="电源面板"     { spawn-sh "noctalia msg panel-toggle control-center power"; }
+    Mod+Ctrl+W      hotkey-overlay-title="壁纸切换"     { spawn-sh "noctalia msg panel-toggle wallpaper"; }
+    Mod+Ctrl+V      hotkey-overlay-title="剪贴板历史"   { spawn-sh "noctalia msg panel-toggle clipboard"; }
+    Mod+Shift+Space hotkey-overlay-title="切换顶栏"     { spawn-sh "noctalia msg bar-toggle"; }
 }
