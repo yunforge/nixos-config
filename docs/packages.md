@@ -8,7 +8,7 @@
 
 ## 清单
 
-版本核对于 2026-12-03（全部包与上游最新一致）。
+版本核对于 2026-12-03；`winc` 于 2026-12-05 从 `~/Apps` 迁入并核对（全部包与上游最新一致）。
 
 | 属性名 | 上游 | 钉法 | 当前钉住 | 上游最新 | 状态 |
 |--------|------|------|----------|----------|------|
@@ -30,6 +30,7 @@
 | `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.18.0` | `1.18.0` | 最新（与 nixpkgs 同版；改为仓库内跟官方 deb） |
 | `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.8.3` | `0.8.3` | 最新（闭源，无源码） |
 | `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | release 资产（官网 deb） | `1.43.0` | `1.43.0` | 最新（叠 LD_PRELOAD 修 GDK 分辨率） |
+| `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | release 资产（官网 deb） | `0.2.441` | `0.2.441` | 最新（原生 Rust，static-pie 服务器需特殊处理） |
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202611202336` | 同左 | 最新 |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | release 资产（AppImage） | `0.3.1` | `0.3.1` | 最新 |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `1.5.0` | 最新（覆盖 nixpkgs 的 0.11.0） |
@@ -66,6 +67,7 @@ v0.9.2，5.9 万 star，仍在活跃开发。故本包改走上游预编译 deb�
 | `folo` | `modules/home-manager/gui/apps/linux/productivity.nix`（AI RSS 阅读器） |
 | `geetree` | `modules/home-manager/gui/apps/linux/development.nix`（Git 客户端） |
 | `godwit` | `modules/home-manager/gui/apps/linux/communication.nix`（AI 邮件客户端） |
+| `winc` | `modules/home-manager/gui/apps/linux/development.nix`（代码编辑器） |
 | `tty7` | `modules/home-manager/gui/apps/linux/utilities.nix`（终端工作台） |
 | `transel` | `modules/home-manager/gui/apps/linux/utilities.nix`（划词翻译 / 截图 OCR） |
 | `disktree` | `modules/home-manager/gui/apps/linux/utilities.nix`（覆盖 nixpkgs 的 0.11.0） |
@@ -95,7 +97,7 @@ nix build --dry-run .#magpie .#magpie-cli .#mcpp-m .#flclash .#dalibre .#pulse \
   .#misterdownloadmanager .#whitesur-kde .#whitesur-plasma-splash .#whitesur-sddm-theme \
   .#mactahoe-gtk-theme .#mactahoe-icon-theme .#mactahoe-kvantum .#mactahoe-sddm-theme \
   .#pingfang-sc .#windows-vm-media \
-  .#brave .#folo .#geetree .#godwit .#tty7 .#transel .#disktree
+  .#brave .#folo .#geetree .#godwit .#winc .#tty7 .#transel .#disktree
 nix build --dry-run .#nixosConfigurations.desktop.config.system.build.toplevel
 ```
 
@@ -307,6 +309,24 @@ nix store prefetch-file --json --hash-type sha256 https://dl.godwit.email/godwit
 改 `pkgs/godwit/default.nix` 的 version + hash。**不要删 `gdk-res-shim.c`**：Godwit 1.43.0
 仍锁 mygo v0.10.0，正文空白问题靠这个 LD_PRELOAD 修复；上游升级 mygo 到 v0.11+ 后才可移除。
 改 shim 时注意 `gdk_screen_get_resolution()` 返回 `gdouble`，实现必须返回 `double`。
+
+### 官网 deb（`winc`）
+
+上游官网 <https://winc.si/releases/> 提供 Linux 的 deb / rpm / AppImage 与一份
+`SHA256SUMS`，本包只取 x86_64 deb：
+
+```bash
+# ① 最新版本与十六进制哈希
+curl -fsSL https://winc.si/releases/SHA256SUMS | grep 'linux-x64\.deb'
+
+# ② 转 SRI
+nix hash convert --hash-algo sha256 --to sri <hex>
+```
+
+改 `pkgs/winc/default.nix` 的 version + hash，然后 `nix build .#winc`。
+**不要**对整个 `$out` 跑 `autoPatchelfHook`：`lib/winc/winc-server-*` 是 static-pie，
+`patchelf --set-rpath` 会破坏其自重定位；包内已设 `dontAutoPatchelf`，只在
+`postFixup` 里 patch `$out/bin`。`dontStrip` 也必须保留，否则服务器与 deb 不再逐字节一致。
 
 ### 预编译 nightly（`tty7`）
 

@@ -113,6 +113,10 @@ final: prev:
   # geetree：闭源 GPUI Git 客户端（上游 cmzy/geetree），只发预编译 deb。
   geetree = prev.callPackage ../pkgs/geetree { };
 
+  # winc：原生 Rust 代码编辑器（上游 DEEIX-AI/Winc），官方只发预编译 deb。
+  # 2026-12-05 从 ~/Apps 迁入本仓库维护。
+  winc = prev.callPackage ../pkgs/winc { };
+
   # godwit：AI 原生邮件客户端（上游 godwit-email/godwit），官方只发 deb。
   godwit = prev.callPackage ../pkgs/godwit { };
 
