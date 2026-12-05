@@ -18,7 +18,7 @@ Niri 配置分两半，`Mod` = `Super`（Windows 键）：
 | `Mod` + `Space` | Noctalia 应用启动器 |
 | `Mod` + `Return` | 终端（Ghostty） |
 | `Mod` + `Shift` + `B` | 浏览器（Brave） |
-| `Mod` + `Shift` + `F` | 文件管理器（Dolphin） |
+| `Mod` + `Shift` + `F` | 文件管理器（Bennu） |
 | `Mod` + `Shift` + `O` | Obsidian |
 | `Mod` + `Shift` + `S` | 思源笔记 |
 | `Mod` + `Shift` + `W` | Typora |
