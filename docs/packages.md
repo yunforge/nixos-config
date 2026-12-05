@@ -29,6 +29,7 @@
 | `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | release 资产（apt deb） | `1.100.62` | `1.100.62` | 最新 |
 | `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.18.0` | `1.18.0` | 最新（与 nixpkgs 同版；改为仓库内跟官方 deb） |
 | `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.8.3` | `0.8.3` | 最新（闭源，无源码） |
+| `bennu` | [nsjsv/Bennu](https://github.com/nsjsv/Bennu) | release 资产（deb） | `0.6.1` | `0.6.1` | 最新（Rust + Iced，2026-12-05 从 `~/Apps` 迁入） |
 | `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | release 资产（官网 deb） | `1.44.0` | `1.44.0` | 最新（仍锁 mygo v0.10.0，叠 LD_PRELOAD 修 GDK 分辨率） |
 | `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | release 资产（官网 deb） | `0.2.441` | `0.2.441` | 最新（原生 Rust，static-pie 服务器需特殊处理） |
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202611202336` | 同左 | 最新 |
@@ -66,6 +67,7 @@ v0.9.2，5.9 万 star，仍在活跃开发。故本包改走上游预编译 deb�
 | `brave` | `modules/home-manager/gui/apps/linux/browsers.nix`（desktop/laptop 浏览器） |
 | `folo` | `modules/home-manager/gui/apps/linux/productivity.nix`（AI RSS 阅读器） |
 | `geetree` | `modules/home-manager/gui/apps/linux/development.nix`（Git 客户端） |
+| `bennu` | `modules/nixos/desktop/default.nix`（系统级文件管理器：桌面项 + D-Bus 唤起 + 可选 systemd 用户单元；默认 `inode/directory`，取代 Dolphin） |
 | `godwit` | `modules/home-manager/gui/apps/linux/communication.nix`（AI 邮件客户端） |
 | `winc` | `modules/home-manager/gui/apps/linux/development.nix`（代码编辑器） |
 | `tty7` | `modules/home-manager/gui/apps/linux/utilities.nix`（终端工作台） |
@@ -97,7 +99,7 @@ nix build --dry-run .#magpie .#magpie-cli .#mcpp-m .#flclash .#dalibre .#pulse \
   .#misterdownloadmanager .#whitesur-kde .#whitesur-plasma-splash .#whitesur-sddm-theme \
   .#mactahoe-gtk-theme .#mactahoe-icon-theme .#mactahoe-kvantum .#mactahoe-sddm-theme \
   .#pingfang-sc .#windows-vm-media \
-  .#brave .#folo .#geetree .#godwit .#winc .#tty7 .#transel .#disktree
+  .#brave .#folo .#geetree .#bennu .#godwit .#winc .#tty7 .#transel .#disktree
 nix build --dry-run .#nixosConfigurations.desktop.config.system.build.toplevel
 ```
 

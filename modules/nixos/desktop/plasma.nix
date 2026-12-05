@@ -33,6 +33,8 @@ in
     # 只保留 Plasma 桌面本体与必要的集成组件（机制：plasma6 模块把这些放在
     # optionalPackages，用 environment.plasma6.excludePackages 按包名剔除）。
     environment.plasma6.excludePackages = with pkgs.kdePackages; [
+      dolphin # 文件管理器 → Bennu（见 desktop/default.nix）
+      dolphin-plugins # 随 Dolphin 一并移除
       baloo-widgets
       gwenview # 图片查看 → qView
       okular # 文档/PDF → Papers

@@ -105,6 +105,16 @@ in
     # gvfs：文件管理、回收站、网络共享（mkDefault：主机可普通赋值关闭）
     services.gvfs.enable = lib.mkDefault true;
 
+    # 文件管理器：Bennu（自维护包，见 pkgs/bennu）。包内同时提供桌面项、
+    # D-Bus 唤起文件与两个可选用户单元；systemd.packages 让单元进入
+    # /etc/systemd/user，services.dbus.packages 注册会话总线唤起。
+    # 索引搜索仍为 opt-in：systemctl --user enable --now bennu-search.service。
+    # 默认接管 inode/directory，取代 Plasma 自带的 Dolphin（后者在 plasma.nix
+    # 的 excludePackages 中移除）。
+    systemd.packages = [ pkgs.bennu ];
+    services.dbus.packages = [ pkgs.bennu ];
+    xdg.mime.defaultApplications."inode/directory" = "bennu.desktop";
+
     # 以下三项原先由 GNOME 会话模块顺带打开（mkDefault），本仓库不再装 GNOME 会话后
     # 显式声明——它们与 GNOME 无关，而是桌面/音视频栈真正需要的：
     services.upower.enable = lib.mkDefault true; # 电源/电量状态（Noctalia 电量控件、笔记本）
@@ -155,6 +165,8 @@ in
 
     # GTK/Qt 主题包（运行时按名字解析，必须在系统 profile 里）
     environment.systemPackages = with pkgs; [
+      # 文件管理器（自维护包，见 pkgs/bennu；Dolphin 已在 plasma.nix 排除）
+      bennu
       gnome-themes-extra
       papirus-icon-theme
       bibata-cursors
