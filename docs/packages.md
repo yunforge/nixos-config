@@ -8,11 +8,11 @@
 
 ## 清单
 
-版本核对于 2026-12-03；`winc` 于 2026-12-05 从 `~/Apps` 迁入并核对（全部包与上游最新一致）。
+版本核对于 2026-12-05；`winc` 于 2026-12-05 从 `~/Apps` 迁入并核对（全部包与上游最新一致）。
 
 | 属性名 | 上游 | 钉法 | 当前钉住 | 上游最新 | 状态 |
 |--------|------|------|----------|----------|------|
-| `magpie` / `magpie-cli` | [yetone/magpie](https://github.com/yetone/magpie) | tag | `v0.1.5478` | `v0.1.5478` | 最新 |
+| `magpie` / `magpie-cli` | [yetone/magpie](https://github.com/yetone/magpie) | tag | `v0.1.5692` | `v0.1.5692` | 最新 |
 | `mcpp-m` | [mcpp-community/mcpp](https://github.com/mcpp-community/mcpp) | release 资产 | `2026.11.27.1` | `2026.11.27.1` | 最新 |
 | `flclash` | [concord-net/FlClash](https://github.com/concord-net/FlClash) | release 资产（deb） | `0.9.5` | `0.9.5` | 最新（0.9.4 渲染回归已在 0.9.5 修复） |
 | `dalibre` | [djyde/dalibre](https://github.com/djyde/dalibre) | release 资产（tar.gz） | `0.8.0` | `0.8.0` | 最新（unfree：上游无 LICENSE 文件） |
@@ -29,7 +29,7 @@
 | `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | release 资产（apt deb） | `1.100.62` | `1.100.62` | 最新 |
 | `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.18.0` | `1.18.0` | 最新（与 nixpkgs 同版；改为仓库内跟官方 deb） |
 | `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.8.3` | `0.8.3` | 最新（闭源，无源码） |
-| `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | release 资产（官网 deb） | `1.43.0` | `1.43.0` | 最新（叠 LD_PRELOAD 修 GDK 分辨率） |
+| `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | release 资产（官网 deb） | `1.44.0` | `1.44.0` | 最新（仍锁 mygo v0.10.0，叠 LD_PRELOAD 修 GDK 分辨率） |
 | `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | release 资产（官网 deb） | `0.2.441` | `0.2.441` | 最新（原生 Rust，static-pie 服务器需特殊处理） |
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202611202336` | 同左 | 最新 |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | release 资产（AppImage） | `0.3.1` | `0.3.1` | 最新 |
@@ -306,7 +306,7 @@ curl -sIL https://godwit.email/download/linux-amd64 | grep -i '^location:' | tai
 nix store prefetch-file --json --hash-type sha256 https://dl.godwit.email/godwit_<版本>_amd64.deb
 ```
 
-改 `pkgs/godwit/default.nix` 的 version + hash。**不要删 `gdk-res-shim.c`**：Godwit 1.43.0
+改 `pkgs/godwit/default.nix` 的 version + hash。**不要删 `gdk-res-shim.c`**：Godwit 1.44.0
 仍锁 mygo v0.10.0，正文空白问题靠这个 LD_PRELOAD 修复；上游升级 mygo 到 v0.11+ 后才可移除。
 改 shim 时注意 `gdk_screen_get_resolution()` 返回 `gdouble`，实现必须返回 `double`。
 

@@ -7,7 +7,7 @@
 # soup / libsecret / GStreamer 全部在运行时 dlopen，DT_NEEDED 只有 libc，
 # 必须给它一套完整的 FHS 运行时。
 #
-# ⚠️ 正文空白修复：Godwit 1.43.0 的 go.mod 仍锁 mygo v0.10.0，而 GDK 在 NixOS
+# ⚠️ 正文空白修复：Godwit 1.44.0 的 go.mod 仍锁 mygo v0.10.0，而 GDK 在 NixOS
 # 下可能报告非法屏幕 DPI（-1/0/1/2），WebKitGTK 2.50+ 据此算出负的页面缩放，
 # 邮件正文页从不布局。mygo v0.11.0 已修复但尚未进入 Godwit 发布版。这里用
 # LD_PRELOAD 把非法分辨率改成 96：mygo 与 WebKitGTK 拿到的都是正常值，效果等同
@@ -79,11 +79,11 @@
   wayland,
 }:
 let
-  version = "1.43.0";
+  version = "1.44.0";
 
   src = fetchurl {
     url = "https://dl.godwit.email/godwit_${version}_amd64.deb";
-    hash = "sha256-89lnd4/8J9dxPAFc/+K71MqXn8KKKMnKTjikLO5fhsY=";
+    hash = "sha256-PjdmoopIiJ70IdM3jphS658pdBY8E7E8/+H1RrMu7zc=";
   };
 
   app = stdenvNoCC.mkDerivation {
