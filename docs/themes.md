@@ -33,6 +33,7 @@ niri 用内置默认色，见「Noctalia 不再渲染应用主题」一节）。
 | btop | 自带 `Default` 主题（`color_theme = "Default"`） | 下次启动生效 |
 | yazi | 自带默认 flavor（未配置 `theme.flavor`） | — |
 | eza / fish | 跟随终端 ANSI 16 色（删除 Noctalia 生成文件后） | fish 新开 shell 生效 |
+| ghostty | **不跟随**：固定内置暗色主题 `Catppuccin Frappe`（见 `docs/ghostty.md`） | 改主题要 `ctrl+shift+,` 或新开窗口 |
 | fastfetch config | 登记进 `myHome.appearance.switchTargets`，翻软链（logo 用内置字符图，不区分亮/暗） | 下次启动生效 |
 | nvim | 翻一份 `mode.lua`，`theme.lua` 据此设 `vim.o.background`，catppuccin `flavour="auto"` | 要重进（或 `:colorscheme catppuccin`） |
 | tmux | 颜色全用 ANSI 名称，配色由终端提供 | 随终端自动跟 |
@@ -109,7 +110,7 @@ Nix 里的空列表。停用时必须把运行时那段删一次，再 `noctalia
 - 标签指示器在列右侧，圆角 2px（3px 宽的条，半径 ≥ 半宽就是胶囊，不超过窗口圆角）；**仅当列进入 tabbed 显示模式（`Mod+W`）时出现**
 - 概览缩放 0.50，背景暗 `#242424` / 亮 `#FFFFFF`
 - `recent-windows` 高亮框圆角 8px（与窗口圆角同档；Omarchy 无对应项）
-- 模糊 `passes 4 / offset 5.0 / saturation 1.10`；终端 `opacity 0.80`，取值按亮壁纸下的文字对比定，见 `frosted-glass.kdl`
+- 模糊 `passes 4 / offset 5.0 / saturation 1.10`；终端（Ghostty）`opacity 0.80`，取值按亮壁纸下的文字对比定，见 `frosted-glass.kdl`
 - 窗口阴影由合成器提供（`shadow { on }`，参数由 MacTahoe 自己的 CSD 阴影反推，见下）
 - 窗口开/关动画 220ms / 180ms（退场比入场快；scale 0.96→1.0 + 淡入，不用自定义波纹 shader）
 
@@ -338,6 +339,8 @@ GTK 主题因此渲染成 黄-绿-红（红=关闭仍在最右），Chromium/Qt 
 > 工作区一族的终端配色仍由 Noctalia 的 `terminal` 色槽同源供给：暗色块 Frappe、亮色块 Latte，
 > 亮暗切换时随之切换。Noctalia 模板渲染已于 2026-11-17 停用，色槽现只供终端调色板与终端相关配色；
 > btop/yazi 各自用自带默认主题，eza/fish 跟随终端 ANSI 16 色，nvim/tmux/fastfetch 随终端或自行跟随。
+> **ghostty 是例外**：固定用内置的 `Catppuccin Frappe`（值就是 `dark.terminal` 那份），
+> 不参与亮暗切换 —— 见 `docs/ghostty.md`。
 > **亮色块必须显式填 `terminal`**：Noctalia 在色块缺 `terminal` 时自行推导，实测推导把绿色槽给成了蓝色
 > （`mactahoe` 只填 `dark.terminal` 时，亮色渲染出 `palette2 = #0076df`）。
 

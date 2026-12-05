@@ -31,7 +31,7 @@ in
   config = lib.mkIf (cfg.enable && guiCfg.enable) {
     programs.vscode = {
       enable = true;
-      # macOS 由 Homebrew cask 安装，HM 只保留启用与平台包选择。
+      # macOS 由 Homebrew cask 安装，HM 只保留启用与平台包选择（与 ghostty 同一模式）。
       #
       # Linux：override package，在启动参数里禁用内置 Copilot 扩展
       # （GitHub.copilot-chat）。背景见 docs/quirks.md：VSCode 1.148 内置的

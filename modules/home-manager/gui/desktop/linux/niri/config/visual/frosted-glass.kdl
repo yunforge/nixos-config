@@ -23,8 +23,8 @@ window-rule {
 //
 // opacity 取 0.80：这是「玻璃好看」与「文字可读」的取舍，而它是可量化的。opacity 作用在
 // **整个窗口**上（niri 文档：“applied to every surface of the window”），所以窗口背后永远
-// 是“0.8×底色 + 0.2×模糊后的壁纸”。推导时终端底色取 Catppuccin Frappe base #303446、主文字
-// Frappe text #C6D0F5（Ghostty 时代；终端换 Konsole 后底色随其配色方案，数值未重推）；
+// 是“0.8×底色 + 0.2×模糊后的壁纸”。终端底色取 Catppuccin Frappe base #303446、主文字
+// Frappe text #C6D0F5（Ghostty 内置主题，与 Noctalia 的 terminal 色槽同源）；
 // 取**当前壁纸**最亮 5% 区域（模糊 + saturation 1.10 只会更亮，即
 // 最坏情况）实测 #DFD0CD，据此算：
 //
@@ -42,9 +42,9 @@ window-rule {
 // （差一点），而换成暗调壁纸时 0.70 乃至 0.65 都还很安全、玻璃感明显得多——想要“一眼看得出
 // 是玻璃”，正确做法是配暗壁纸（见 docs/themes.md）。
 window-rule {
-    // Konsole 的 Wayland app_id 取自其 desktopFileName（org.kde.konsole）；
+    // Ghostty 的 Wayland app_id 取自其 desktopFileName（com.mitchellh.ghostty）；
     // 兜底写上裸名。rebuild 后用 `niri msg windows` 实测，不一致就照实测改。
-    match app-id=r#"^(org\.kde\.konsole|konsole)$"#
+    match app-id=r#"^(ghostty|com\.mitchellh\.ghostty)$"#
     opacity 0.80
     background-effect {
         blur true

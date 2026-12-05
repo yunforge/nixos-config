@@ -159,6 +159,11 @@ let
     ${kwriteconfig} --file "$HOME/.config/kdeglobals" \
       --group WM --key activeFont "${font},12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"
 
+    # 默认终端：Konsole 已从 Plasma 组件排除（见 modules/nixos/desktop/plasma.nix），
+    # 改用 HM 安装的 Ghostty，KRunner / 系统设置的「打开终端」才不会落空。
+    ${kwriteconfig} --file "$HOME/.config/kdeglobals" \
+      --group General --key TerminalApplication ghostty
+
     # 启动画面：ksplashqml 按 ksplashrc 的 Theme 找 LookAndFeel 包
     # （内容由系统级 whitesur-plasma-splash 装进 system profile）。
     ${kwriteconfig} --file "$HOME/.config/ksplashrc" \

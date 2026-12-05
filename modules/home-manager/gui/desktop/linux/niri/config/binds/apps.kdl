@@ -4,7 +4,7 @@ binds {
     Mod+Space       hotkey-overlay-title="应用启动器"               { spawn-sh "noctalia msg panel-toggle launcher"; }
 
     // 应用快捷方式
-    Mod+Return      hotkey-overlay-title="终端（Konsole）"          { spawn "konsole"; }
+    Mod+Return      hotkey-overlay-title="终端（Ghostty）"          { spawn "ghostty"; }
     Mod+Shift+B     hotkey-overlay-title="浏览器"                   { spawn "brave"; }
     Mod+Shift+F     hotkey-overlay-title="文件管理器（Dolphin）"    { spawn "dolphin"; }
 

@@ -16,17 +16,18 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | 输入法 | 水杉输入法（`msime-fcitx5`，基于 Fcitx5；见 `docs/input.md`） |
 
 > **KDE 自带应用已裁剪**：`modules/nixos/desktop/plasma.nix` 用 `environment.plasma6.excludePackages`
-> 剔除了与下方应用功能重复的 KDE 自带程序（baloo-widgets、gwenview、okular、elisa、ark、
+> 剔除了与下方应用功能重复的 KDE 自带程序（konsole、baloo-widgets、gwenview、okular、elisa、ark、
 > ffmpegthumbs、khelpcenter、krdp、qrca、discover、plasma-workspace-wallpapers、union），
 > 只保留 KWin / plasmashell / systemsettings 等桌面本体，以及 fcitx5 依赖的虚拟键盘组件。
-> Dolphin 与 Kate 保留；Konsole 由 `modules/home-manager/gui/apps/linux/utilities.nix` 显式安装。
+> Dolphin 与 Kate 保留；Konsole 已从 Plasma 组件中排除，终端改用 Ghostty
+> （`modules/home-manager/gui/apps/shared/ghostty.nix`，Linux 走 HM 装包）。
 > 要恢复某个 KDE 应用，从该列表里删掉即可。
 
 ## 终端
 
 | 组件 | 软件 |
 |------|------|
-| 终端模拟器 | Konsole（`utilities.nix` 装包）、tty7（`pkgs/tty7` 自维护包） |
+| 终端模拟器 | Ghostty（Catppuccin Frappe，见 `docs/ghostty.md`）、tty7（`pkgs/tty7` 自维护包） |
 | Shell | Fish（含大量自定义别名） |
 | 终端复用器 | tmux（Omarchy 按键布局，见 `docs/tmux.md`） |
 | 终端文件管理器 | Yazi（`y`） |
@@ -117,6 +118,6 @@ darwin 上是 launchd agent）定期 `tldr --update`。缓存缺失时首次调�
 | PingFang SC（苹方） | 界面主字体（`pkgs/pingfang-sc`，自维护 unfree 包，6 个字重；家族名常量 `myLib.theme.fontSans`） |
 | Noto Sans CJK SC | PingFang 之外的全量 CJK 兜底（谚文、罕用汉字）；等宽场景走 Noto Sans Mono CJK SC（`fonts.packages` 显式安装，不依赖默认包集） |
 | CupertinoIcons | mpv 的 uosc 界面图标（随 `gui/apps/mpv` 落到 `~/.local/share/fonts`，名字在 uosc 的 Lua 里写死、字形是 Flutter Cupertino Icons 的私有区码位，故必须自带；同目录还有一支上游的 `uosc_textures.ttf` 在本 fork 里已无调用点，不安装） |
-| LXGW WenKai（霞鹜文楷） | 等宽上下文的 CJK 回退（localConf 逐名兜底）与显式文楷请求 |
+| LXGW WenKai（霞鹜文楷） | 等宽上下文的 CJK 回退（ghostty 配 Mono 变体；localConf 逐名兜底）与显式文楷请求 |
 | Noto Serif CJK SC | 衬线链主字体（对位 macOS Songti SC；拉丁字形即 Source Serif 血统，故不单装 Source Serif Pro） |
 | Noto Color Emoji | Emoji |

@@ -34,11 +34,12 @@ let
   #   FlClash  exe=FlClashCore（内核子进程）无应用条目
   #   magpie   exe=magpie-bun（插件宿主）  无应用条目
   #   Zen / CLion / Typora / 腾讯会议    exe 与条目 Exec 的 basename 不同
+  #   Ghostty  exe=.ghostty-wrapped     条目 Exec=ghostty
   #
   # 修法：给每个这样的应用补一条 NoDisplay 别名条目，Exec 写成运行时的 exe
   # basename、Icon 指向它自己的图标。别名条目不会出现在启动器里、也不会被执行，
   # 只是给 Pulse 查表用（实测 niri / FlClashCore / magpie-bun
-  # / noctalia 四项均从齿轮变成真图标）。见 docs/quirks.md 的 Pulse 条目。
+  # / noctalia / ghostty 五项均从齿轮变成真图标）。见 docs/quirks.md 的 Pulse 条目。
   #
   # 注意：exe basename 由 nixpkgs 的包装方式决定，升级后若包装改名，这里会静默
   # 失配（退回齿轮），照 `readlink -f /proc/<pid>/exe` 的结果改即可。
@@ -63,8 +64,6 @@ in
       gnome-text-editor
       pulse # 系统活动监视器（进程 / CPU / 内存 / GPU / 磁盘 / 网络 / 能耗）
       foliate # eBook阅读器
-      # 终端（替代 Ghostty）：显式装包，切换桌面会话后仍可使用。
-      kdePackages.konsole
       misterdownloadmanager # 下载管理器（Rust，自维护包，见 pkgs/misterdownloadmanager）
       qview # 图片查看
       disktree # 磁盘使用情况树状图（自维护 1.5.0，见 pkgs/disktree）
@@ -103,6 +102,7 @@ in
             zen = "zen-browser"; # 条目 Exec=zen-beta，运行时是 zen
             Typora = "typora"; # 条目 Exec=typora，运行时大小写不同
             wemeetapp = "wemeet"; # 条目 Exec=wemeet
+            ".ghostty-wrapped" = "com.mitchellh.ghostty";
           }
           // lib.optionalAttrs osConfig.programs.niri.enable { niri = "${niri-icon}"; }
           // lib.optionalAttrs config.programs.noctalia.enable { ".noctalia-wrapped" = "noctalia"; }
