@@ -123,7 +123,7 @@ final: prev:
   # tty7：终端工作台（上游 l0ng-ai/tty7），取官方预编译 Linux 产物。
   tty7 = prev.callPackage ../pkgs/tty7 { };
 
-  # transel：划词翻译 / 截图 OCR（上游 pannanxu/transel），官方只发 AppImage。
+  # transel：划词翻译 / 截图 OCR，从源码构建以支持 Niri 快捷键。
   transel = prev.callPackage ../pkgs/transel { };
 
   # disktree：磁盘占用树状图（上游 tobi/disktree）。nixpkgs master 仍是 0.11.0，

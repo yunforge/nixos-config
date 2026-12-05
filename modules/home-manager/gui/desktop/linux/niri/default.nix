@@ -24,6 +24,15 @@ let
     environment {
         QT_QPA_PLATFORMTHEME "gtk3"
     }
+  ''
+  + lib.optionalString (config.myHome.gui.enable && config.myHome.gui.apps.utilities.enable) ''
+    // Transel 0.3.1 的内置全局热键只支持 X11，故走本地动作接口（wayland-actions.patch）。
+    spawn-at-startup "${lib.getExe pkgs.transel}"
+    binds {
+        Mod+Alt+T repeat=false hotkey-overlay-title="Transel 划词翻译" { spawn "${lib.getExe pkgs.transel}" "--action" "translate"; }
+        Mod+Alt+Shift+T repeat=false hotkey-overlay-title="Transel 输入翻译" { spawn "${lib.getExe pkgs.transel}" "--action" "input"; }
+        Mod+Alt+S repeat=false hotkey-overlay-title="Transel 设置" { spawn "${lib.getExe pkgs.transel}" "--action" "settings"; }
+    }
   '';
 
   # ── 概览底色 ────────────────────────────────────────────────────────────

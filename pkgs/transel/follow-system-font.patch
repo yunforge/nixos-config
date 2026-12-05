@@ -1,0 +1,279 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index dcde08d..28a45fa 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -8156,6 +8156,7 @@ dependencies = [
+  "whatlang",
+  "windows 0.61.3",
+  "x11rb",
++ "yeslogic-fontconfig-sys",
+  "zip",
+ ]
+ 
+diff --git a/Cargo.toml b/Cargo.toml
+index 25e0e46..c9e5fdc 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -42,6 +42,8 @@ raw-window-handle = "0.6"
+ png = "0.17"
+ image = { version = "0.25", default-features = false, features = ["png"] }
+ ab_glyph = "0.2"
++# 读取系统默认 sans-serif 家族名（直接问 fontconfig，与 `fc-match sans-serif` 一致）。
++fontconfig = { package = "yeslogic-fontconfig-sys", version = "6" }
+ # 新增基础设施
+ keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
+ dirs = "5"
+diff --git a/src/features/favorites/view.rs b/src/features/favorites/view.rs
+index d49e310..f28b19f 100644
+--- a/src/features/favorites/view.rs
++++ b/src/features/favorites/view.rs
+@@ -207,7 +207,7 @@ impl Render for FavoritesView {
+             .size_full()
+             .overflow_hidden()
+             .bg(opaque_panel(window.appearance()))
+-            .font_family(".SystemUIFont")
++            .font_family(crate::shared::system_font::ui_font_family())
+             .text_color(theme.foreground)
+             .child(
+                 v_flex()
+diff --git a/src/features/history/view.rs b/src/features/history/view.rs
+index 69cb8f5..b1aad30 100644
+--- a/src/features/history/view.rs
++++ b/src/features/history/view.rs
+@@ -167,7 +167,7 @@ impl Render for HistoryView {
+             .size_full()
+             .overflow_hidden()
+             .bg(opaque_panel(window.appearance()))
+-            .font_family(".SystemUIFont")
++            .font_family(crate::shared::system_font::ui_font_family())
+             .text_color(theme.foreground)
+             .child(
+                 v_flex()
+diff --git a/src/features/ocr/view.rs b/src/features/ocr/view.rs
+index e56cad2..8a2ed3f 100644
+--- a/src/features/ocr/view.rs
++++ b/src/features/ocr/view.rs
+@@ -373,7 +373,7 @@ impl Render for OcrView {
+                     inset: false,
+                 }])
+             })
+-            .font_family(".SystemUIFont")
++            .font_family(crate::shared::system_font::ui_font_family())
+             .cursor_default()
+             .child(header)
+             .when_some(idle_status.filter(|_| !self.text.is_empty()), |el, s| {
+diff --git a/src/features/overlay/view.rs b/src/features/overlay/view.rs
+index 9828a6d..558603f 100644
+--- a/src/features/overlay/view.rs
++++ b/src/features/overlay/view.rs
+@@ -324,7 +324,7 @@ impl Render for OverlayView {
+                     inset: false,
+                 }])
+             })
+-            .font_family(".SystemUIFont")
++            .font_family(crate::shared::system_font::ui_font_family())
+             .child(header)
+             .child(div().h(px(1.)).w_full().bg(p.divider))
+             .child(canvas);
+diff --git a/src/features/popup/lang_direction.rs b/src/features/popup/lang_direction.rs
+index 19e198b..50c9a55 100644
+--- a/src/features/popup/lang_direction.rs
++++ b/src/features/popup/lang_direction.rs
+@@ -551,7 +551,7 @@ impl Render for LangMenuView {
+             .on_action(cx.listener(Self::close_menu))
+             .size_full()
+             .p(px(SHADOW_MARGIN))
+-            .font_family(".SystemUIFont")
++            .font_family(crate::shared::system_font::ui_font_family())
+             .child(card)
+     }
+ }
+diff --git a/src/features/popup/view.rs b/src/features/popup/view.rs
+index 9080577..12bfbaa 100644
+--- a/src/features/popup/view.rs
++++ b/src/features/popup/view.rs
+@@ -1026,7 +1026,7 @@ impl Render for TranslatePopup {
+                     inset: false,
+                 }])
+             })
+-            .font_family(".SystemUIFont")
++            .font_family(crate::shared::system_font::ui_font_family())
+             .cursor_default()
+             .child(header)
+             .child(body);
+@@ -1218,7 +1218,7 @@ impl TranslatePopup {
+                         .text_size(px(11.))
+                         .line_height(px(CHANNEL_HEADER_H))
+                         .font_weight(FontWeight::MEDIUM)
+-                        .font_family(".SystemUIFont")
++                        .font_family(crate::shared::system_font::ui_font_family())
+                         .text_color(name_color)
+                         .map(|el| {
+                             if r.pending {
+@@ -1228,7 +1228,7 @@ impl TranslatePopup {
+                                         .text_size(px(11.))
+                                         .line_height(px(CHANNEL_HEADER_H))
+                                         .font_weight(FontWeight::MEDIUM)
+-                                        .font_family(".SystemUIFont")
++                                        .font_family(crate::shared::system_font::ui_font_family())
+                                         .text_color(name_color)
+                                         .highlight_color(p.accent),
+                                 )
+diff --git a/src/features/settings/view.rs b/src/features/settings/view.rs
+index 19f0621..b94dced 100644
+--- a/src/features/settings/view.rs
++++ b/src/features/settings/view.rs
+@@ -2725,7 +2725,7 @@ impl Render for SettingsView {
+             .relative()
+             .overflow_hidden()
+             .bg(opaque_panel(window.appearance()))
+-            .font_family(".SystemUIFont")
++            .font_family(crate::shared::system_font::ui_font_family())
+             .child(
+                 v_flex()
+                     .id("settings_card")
+diff --git a/src/shared/mod.rs b/src/shared/mod.rs
+index 48a75e7..61ab0c2 100644
+--- a/src/shared/mod.rs
++++ b/src/shared/mod.rs
+@@ -5,6 +5,7 @@ pub mod chrome;
+ pub mod icons;
+ pub mod loading;
+ pub mod text_select;
++pub mod system_font;
+ pub mod theme;
+ pub mod tokens;
+ pub mod tooltip;
+diff --git a/src/shared/system_font.rs b/src/shared/system_font.rs
+new file mode 100644
+index 0000000..9d9fd4b
+--- /dev/null
++++ b/src/shared/system_font.rs
+@@ -0,0 +1,79 @@
++//! 让界面跟随系统的默认 sans-serif 字体。
++//!
++//! 上游把 Kit 主题与自绘视图的 `font_family` 写死为虚拟族 `.SystemUIFont`：
++//! 在 Linux 上该族映射到多数桌面未安装的字面，只能落进 GPUI 内置回退栈，
++//! 于是设置窗口等界面用的不是系统的默认 sans-serif 字体。
++//!
++//! 本补丁改为：直接问 fontconfig 的 `sans-serif` 首选族（与 `fc-match
++//! sans-serif` 一致），取系统默认 sans-serif 家族；匹配不到再退回
++//! `.SystemUIFont` 的原解析结果。
++//!
++//! 注意：不能用 fontdb 的 `Family::SansSerif` 查询——它按 CSS 通用族自行
++//! 挑选（本机挑到 FreeSans），并不遵守 fontconfig 的 `sans-serif` 偏好。
++
++/// 上游写死的虚拟族名，作为最终兜底。
++pub const SYSTEM_UI_FONT: &str = ".SystemUIFont";
++
++/// 返回界面应使用的字体家族名。
++///
++/// 优先级：`TRANSEL_FONT_FAMILY` 环境变量 → 系统默认 sans-serif → `.SystemUIFont`。
++pub fn ui_font_family() -> String {
++    if let Ok(v) = std::env::var("TRANSEL_FONT_FAMILY") {
++        let v = v.trim();
++        if !v.is_empty() {
++            return v.to_string();
++        }
++    }
++    system_ui_font().unwrap_or_else(|| SYSTEM_UI_FONT.to_string())
++}
++
++/// 用 fontconfig 解析 `sans-serif` 的首选族，取第一个家族名。
++#[cfg(target_os = "linux")]
++fn system_ui_font() -> Option<String> {
++    use std::ffi::CStr;
++    use std::ptr;
++
++    unsafe {
++        fontconfig::FcInit();
++        let pat = fontconfig::FcNameParse(b"sans-serif\0".as_ptr());
++        if pat.is_null() {
++            return None;
++        }
++        let config = fontconfig::FcConfigGetCurrent();
++        fontconfig::FcConfigSubstitute(config, pat, fontconfig::FcMatchPattern);
++        fontconfig::FcDefaultSubstitute(pat);
++
++        let mut result = 0u32;
++        let matched = fontconfig::FcFontMatch(config, pat, &mut result);
++        fontconfig::FcPatternDestroy(pat);
++        if matched.is_null() {
++            return None;
++        }
++
++        let mut family_ptr: *mut fontconfig::FcChar8 = ptr::null_mut();
++        let mut name = None;
++        if fontconfig::FcPatternGetString(
++            matched,
++            b"family\0".as_ptr() as *const _,
++            0,
++            &mut family_ptr,
++        ) == fontconfig::FcResultMatch
++            && !family_ptr.is_null()
++        {
++            let raw = CStr::from_ptr(family_ptr as *const _).to_string_lossy();
++            // fontconfig 返回逗号分隔的本地化别名列表，取第一个。
++            let first = raw.split(',').next().unwrap_or("").trim();
++            if !first.is_empty() {
++                name = Some(first.to_string());
++            }
++        }
++        fontconfig::FcPatternDestroy(matched);
++        name
++    }
++}
++
++/// 非 Linux 平台沿用上游的 `.SystemUIFont` 解析（macOS/Windows 上该族有效）。
++#[cfg(not(target_os = "linux"))]
++fn system_ui_font() -> Option<String> {
++    None
++}
+diff --git a/src/shared/theme.rs b/src/shared/theme.rs
+index 5f305b1..1ec30d9 100644
+--- a/src/shared/theme.rs
++++ b/src/shared/theme.rs
+@@ -5,6 +5,7 @@
+ //!   启动与窗口外观变化时需调用 [`sync_kit_theme`]，否则 Kit 默认浅色，
+ //!   会和弹窗等自绘深色界面不一致。
+ 
++use crate::shared::system_font;
+ use gpui_kit::component::Theme;
+ use gpui_kit::*;
+ 
+@@ -134,7 +135,7 @@ pub fn apply_palette_to_theme(p: &Palette, cx: &mut App) {
+         c.switch_thumb = hsla(0., 0., 1., 1.);
+         c.tab = transparent_black();
+         // 与弹窗圆角接近
+-        theme.font_family = ".SystemUIFont".into();
++        theme.font_family = system_font::ui_font_family().into();
+         theme.radius = px(6.);
+         theme.radius_lg = px(crate::platform::CORNER_RADIUS as f32);
+         theme.shadow = false;
+diff --git a/src/shared/tooltip.rs b/src/shared/tooltip.rs
+index ac377d8..c98f0b9 100644
+--- a/src/shared/tooltip.rs
++++ b/src/shared/tooltip.rs
+@@ -20,7 +20,7 @@ pub fn build(text: impl Into<SharedString>) -> impl Fn(&mut Window, &mut App) ->
+             .py(px(3.))
+             .text_size(px(11.))
+             .line_height(px(16.))
+-            .font_family(".SystemUIFont")
++            .font_family(crate::shared::system_font::ui_font_family())
+             .font_weight(FontWeight::MEDIUM)
+             .bg(bg)
+             .text_color(p.text)
+diff --git a/src/shell/bootstrap.rs b/src/shell/bootstrap.rs
+index 07031d2..7bfb89c 100644
+--- a/src/shell/bootstrap.rs
++++ b/src/shell/bootstrap.rs
+@@ -43,6 +43,9 @@ pub fn run() {
+             gpui_kit::init(cx);
+             crate::app::paths::cleanup_ocr_cache();
+             theme::sync_kit_theme(None, cx);
++            gpui_kit::component::Theme::update(cx, |theme| {
++                theme.font_family = crate::shared::system_font::ui_font_family().into();
++            });
+             cx.set_quit_mode(QuitMode::Explicit);
+             // Info.plist 不设 LSUIElement，以便 Spotlight / 启动台能搜到；
+             // 运行后再切 accessory，避免常驻 Dock。

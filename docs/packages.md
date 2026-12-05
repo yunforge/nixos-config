@@ -32,7 +32,7 @@
 | `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | release 资产（官网 deb） | `1.44.0` | `1.44.0` | 最新（仍锁 mygo v0.10.0，叠 LD_PRELOAD 修 GDK 分辨率） |
 | `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | release 资产（官网 deb） | `0.2.441` | `0.2.441` | 最新（原生 Rust，static-pie 服务器需特殊处理） |
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202611202336` | 同左 | 最新 |
-| `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | release 资产（AppImage） | `0.3.1` | `0.3.1` | 最新 |
+| `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1` | `0.3.1` | 最新（带 Niri 快捷键补丁 + 界面字体跟随系统补丁） |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `1.5.0` | 最新（覆盖 nixpkgs 的 0.11.0） |
 | `windows-vm-media` | virtio-win（nixpkgs）+ WinApps `oem/` | 跟随 flake 输入 | — | — | 不手工升级 |
 
@@ -281,9 +281,9 @@ nix hash convert --hash-algo sha256 --to sri <hex>
 
 只改 `pkgs/brave/default.nix` 的 `version` 与 `hash`。字体桥接与 FHS 定义不用动。
 
-### GitHub release 资产（`folo` / `geetree` / `transel`）
+### GitHub release 资产（`folo` / `geetree`）
 
-三者都从 GitHub release 取预编译产物。GitHub API 需要 `User-Agent`（裸 curl 会 403），
+两者都从 GitHub release 取预编译产物。GitHub API 需要 `User-Agent`（裸 curl 会 403），
 asset 的 `digest` 字段就是 sha256：
 
 ```bash
@@ -295,7 +295,10 @@ nix hash convert --hash-algo sha256 --to sri <digest 去掉 sha256:>
 
 - `folo`：资产 `Folo-<版本>-linux-x64.deb`，改 version + hash。
 - `geetree`：资产 `GeeTree_amd64.deb`，另用 `SHA256SUMS` 交叉核对。
-- `transel`：资产 `Transel-<版本>-x86_64.AppImage`，改 version + hash。
+
+### GitHub commit 源码（`transel`）
+
+升级时更新 `version`、对应 tag 的 `rev` 和源码 `hash`，重新计算 `cargoHash`。实际构建 `.#transel` 并验证两个补丁（`wayland-actions.patch`、`follow-system-font.patch`）仍能干净 apply。
 
 ### 官网 deb（`godwit`）
 

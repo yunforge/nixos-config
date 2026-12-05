@@ -1,0 +1,336 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -6,6 +6,14 @@
+ )]
+ 
+ fn main() {
++    #[cfg(target_os = "linux")]
++    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--action")) {
++        if let Err(err) = transel::shell::action_socket::send() {
++            eprintln!("transel: {err:#}");
++            std::process::exit(1);
++        }
++        return;
++    }
+     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
+     std::panic::set_hook(Box::new(|info| {
+         log::error!("CRITICAL PANIC: {info}");
+--- a/src/shell/mod.rs
++++ b/src/shell/mod.rs
+@@ -1,5 +1,7 @@
+ //! App Shell：组合 Feature，不承载具体业务逻辑。
+ 
++#[cfg(target_os = "linux")]
++pub mod action_socket;
+ mod bootstrap;
+ mod event_loop;
+ pub mod request;
+--- a/src/shell/bootstrap.rs
++++ b/src/shell/bootstrap.rs
+@@ -21,6 +21,21 @@
+ use crate::shell::event_loop;
+ 
+ pub fn run() {
++    #[cfg(target_os = "linux")]
++    let niri_socket = super::action_socket::niri_socket();
++    #[cfg(target_os = "linux")]
++    let actions = if let Some(socket) = &niri_socket {
++        match super::action_socket::Receiver::bind(socket) {
++            Ok(Some(receiver)) => Some(receiver),
++            Ok(None) => return, // Another resident owns the socket.
++            Err(err) => {
++                log::error!("Cannot start Transel action socket: {err:#}");
++                None
++            }
++        }
++    } else {
++        None
++    };
+     let cfg = Config::load_or_default(&paths::config_file());
+     if let Err(e) = cfg.save(&paths::config_file()) {
+         log::warn!("保存配置失败: {e:#}");
+@@ -95,7 +110,11 @@
+             let favorites =
+                 Arc::new(FavoritesStore::open(&paths::favorites_file()).expect("favorites"));
+ 
+-            let mut hotkeys = HotkeySet::new().expect("hotkey manager");
++            #[cfg(target_os = "linux")]
++            let allow_missing_manager = niri_socket.is_some();
++            #[cfg(not(target_os = "linux"))]
++            let allow_missing_manager = false;
++            let mut hotkeys = HotkeySet::new(allow_missing_manager).expect("hotkey manager");
+             for (name, spec) in [
+                 ("translate", &cfg.translate_hotkey),
+                 ("screenshot", &cfg.screenshot_hotkey),
+@@ -135,6 +154,10 @@
+                 let _ = history_for_cb.append(entry);
+             }));
+ 
+-            event_loop::spawn(cx);
++            event_loop::spawn(
++                cx,
++                #[cfg(target_os = "linux")]
++                actions,
++            );
+         });
+ }
+--- a/src/shell/event_loop.rs
++++ b/src/shell/event_loop.rs
+@@ -15,7 +15,10 @@
+ use crate::shell::request;
+ use crate::split;
+ 
+-pub fn spawn(cx: &mut App) {
++pub fn spawn(
++    cx: &mut App,
++    #[cfg(target_os = "linux")] actions: Option<super::action_socket::Receiver>,
++) {
+     cx.spawn(async move |cx| {
+         loop {
+             drain_pending(cx).await;
+@@ -65,7 +68,14 @@
+                         .map(|s| s.to_string())
+                 });
+                 if let Some(name) = name {
+-                    handle_hotkey(&name, cx).await;
++                    handle_hotkey(&name, false, cx).await;
++                }
++            }
++
++            #[cfg(target_os = "linux")]
++            if let Some(actions) = &actions {
++                for name in actions.pending() {
++                    handle_hotkey(name, true, cx).await;
+                 }
+             }
+ 
+@@ -135,9 +145,18 @@
+-async fn handle_hotkey(name: &str, cx: &mut AsyncApp) {
++async fn handle_hotkey(name: &str, native_selection_only: bool, cx: &mut AsyncApp) {
+     match name {
+         "translate" => {
+             let (source, mouse) = cx
+                 .background_executor()
+-                .spawn(async { (input::grab_translate_source(), mouse_location()) })
++                .spawn(async move {
++                    let source = if native_selection_only {
++                        input::native_selected_text()
++                            .map(input::TranslateSource::Text)
++                            .ok_or(input::GrabError::Empty)
++                    } else {
++                        input::grab_translate_source()
++                    };
++                    (source, mouse_location())
++                })
+                 .await;
+             match source {
+                 Ok(input::TranslateSource::Text(t)) => {
+--- a/src/services/input.rs
++++ b/src/services/input.rs
+@@ -119,6 +119,6 @@
+ }
+ 
+-fn native_selected_text() -> Option<String> {
++pub(crate) fn native_selected_text() -> Option<String> {
+     #[cfg(target_os = "linux")]
+     let native = linux::selected_text();
+     #[cfg(target_os = "macos")]
+--- a/src/app/hotkey.rs
++++ b/src/app/hotkey.rs
+@@ -126,7 +126,7 @@
+ 
+ /// 管理若干热键：每个有名字（用于反注册时定位）。
+ pub struct HotkeySet {
+-    manager: global_hotkey::GlobalHotKeyManager,
++    manager: Option<global_hotkey::GlobalHotKeyManager>,
+     /// name -> HotKey（保留实例以便正确 unregister）
+     by_name: HashMap<String, HotKey>,
+     /// HotKey id -> name
+@@ -134,9 +134,15 @@
+ }
+ 
+ impl HotkeySet {
+-    pub fn new() -> Result<Self> {
+-        let manager =
+-            global_hotkey::GlobalHotKeyManager::new().context("创建全局热键管理器失败")?;
++    pub fn new(allow_missing_manager: bool) -> Result<Self> {
++        let manager = match global_hotkey::GlobalHotKeyManager::new() {
++            Ok(manager) => Some(manager),
++            Err(err) if allow_missing_manager => {
++                log::warn!("Cannot start X11 hotkey manager: {err:#}");
++                None
++            }
++            Err(err) => return Err(err).context("创建全局热键管理器失败"),
++        };
+         Ok(Self {
+             manager,
+             by_name: HashMap::new(),
+@@ -145,6 +151,9 @@
+     }
+ 
+     pub fn register(&mut self, name: &str, spec: &HotkeySpec) -> Result<u32> {
++        let Some(manager) = &self.manager else {
++            return Ok(0);
++        };
+         if spec.key.trim().is_empty() {
+             // key 为空：显式不注册（用于可选热键）
+             let _ = self.unregister(name);
+@@ -155,7 +164,7 @@
+         }
+         let hk = parse(spec)?;
+         let id = hk.id();
+-        self.manager
++        manager
+             .register(hk)
+             .with_context(|| format!("注册热键 {name} 失败"))?;
+         self.by_name.insert(name.to_string(), hk);
+@@ -164,9 +173,11 @@
+     }
+ 
+     pub fn unregister(&mut self, name: &str) -> Result<()> {
+-        if let Some(hk) = self.by_name.remove(name) {
++        if let Some(manager) = &self.manager
++            && let Some(hk) = self.by_name.remove(name)
++        {
+             let id = hk.id();
+-            let _ = self.manager.unregister(hk);
++            let _ = manager.unregister(hk);
+             self.by_id.remove(&id);
+         }
+         Ok(())
+--- a/src/platform/autostart.rs
++++ b/src/platform/autostart.rs
+@@ -106,19 +106,15 @@
+ pub fn set_auto_start(enabled: bool) -> anyhow::Result<()> {
+     let desktop_path = autostart_desktop_path()?;
+     if enabled {
+-        let exe = std::env::current_exe()?;
+-        let desktop_content = format!(
+-            "[Desktop Entry]\n\
++        let desktop_content = "[Desktop Entry]\n\
+              Type=Application\n\
+              Version=1.0\n\
+              Name=Transel\n\
+              Comment=Transel 跨平台划词翻译工具\n\
+-             Exec={}\n\
++             Exec=transel\n\
+              Terminal=false\n\
+              StartupNotify=false\n\
+-             Categories=Utility;\n",
+-            exe.to_string_lossy()
+-        );
++             Categories=Utility;\n";
+         if let Some(parent) = desktop_path.parent() {
+             std::fs::create_dir_all(parent)?;
+         }
+--- /dev/null
++++ b/src/shell/action_socket.rs
+@@ -0,0 +1,108 @@
++//! Local Niri shortcut transport. The runtime directory is private to the user.
++
++use std::fs::{self, File, TryLockError};
++use std::io::ErrorKind;
++use std::os::unix::{fs::FileTypeExt, net::UnixDatagram};
++use std::path::{Path, PathBuf};
++
++use anyhow::{Context, Result, bail};
++
++pub(super) fn niri_socket() -> Option<PathBuf> {
++    let path = PathBuf::from(std::env::var_os("NIRI_SOCKET")?);
++    if path.is_absolute() && fs::metadata(&path).ok()?.file_type().is_socket() {
++        Some(path)
++    } else {
++        None
++    }
++}
++
++fn socket_path(niri_socket: &Path) -> Result<PathBuf> {
++    let runtime = std::env::var_os("XDG_RUNTIME_DIR")
++        .map(PathBuf::from)
++        .filter(|path| path.is_absolute())
++        .context("XDG_RUNTIME_DIR must be an absolute path")?;
++    let mut name = niri_socket
++        .file_name()
++        .context("NIRI_SOCKET has no filename")?
++        .to_os_string();
++    name.push(".transel.sock");
++    Ok(runtime.join(name))
++}
++
++const ACTIONS: [(&str, u8); 3] = [("translate", 1), ("input", 2), ("settings", 3)];
++
++const USAGE: &str = "usage: transel --action translate|input|settings";
++
++pub fn send() -> Result<()> {
++    let mut args = std::env::args_os().skip(2);
++    let action = args.next().context(USAGE)?;
++    let Some((_, code)) = ACTIONS.iter().find(|(name, _)| action == *name) else {
++        bail!(USAGE);
++    };
++    if args.next().is_some() {
++        bail!(USAGE);
++    }
++    let niri_socket = niri_socket().context("NIRI_SOCKET must point to a Niri session socket")?;
++    let socket = UnixDatagram::unbound()?;
++    socket.set_nonblocking(true)?;
++    socket
++        .send_to(&[*code], socket_path(&niri_socket)?)
++        .context("sending action to resident Transel")?;
++    Ok(())
++}
++
++pub(super) struct Receiver {
++    socket: UnixDatagram,
++    _lock: File,
++}
++
++impl Receiver {
++    pub(super) fn bind(niri_socket: &Path) -> Result<Option<Self>> {
++        let path = socket_path(niri_socket)?;
++        let lock = File::options()
++            .write(true)
++            .create(true)
++            .truncate(false)
++            .open(path.with_extension("lock"))?;
++        match lock.try_lock() {
++            Ok(()) => {}
++            Err(TryLockError::WouldBlock) => return Ok(None),
++            Err(TryLockError::Error(err)) => return Err(err.into()),
++        }
++        // A previous process may have exited without removing its socket.
++        match fs::remove_file(&path) {
++            Ok(()) => {}
++            Err(err) if err.kind() == ErrorKind::NotFound => {}
++            Err(err) => return Err(err.into()),
++        }
++        let socket = UnixDatagram::bind(path)?;
++        socket.set_nonblocking(true)?;
++        Ok(Some(Self {
++            socket,
++            _lock: lock,
++        }))
++    }
++
++    pub(super) fn pending(&self) -> impl Iterator<Item = &'static str> + '_ {
++        // Bound each drain so shortcut bursts leave time for tray and X11 events.
++        (0..16)
++            .map_while(|_| {
++                let mut message = [0; 2];
++                match self.socket.recv(&mut message) {
++                    Ok(1) => Some(
++                        ACTIONS
++                            .iter()
++                            .find(|(_, code)| *code == message[0])
++                            .map(|(name, _)| *name),
++                    ),
++                    Ok(_) => Some(None),
++                    Err(err) if err.kind() == ErrorKind::WouldBlock => None,
++                    Err(err) => {
++                        log::warn!("Cannot receive Transel action: {err}");
++                        None
++                    }
++                }
++            })
++            .flatten()
++    }
++}

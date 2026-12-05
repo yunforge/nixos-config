@@ -20,6 +20,15 @@ Niri 配置分两半，`Mod` = `Super`（Windows 键）：
 | `Mod` + `Shift` + `Return` | 浏览器（Zen） |
 | `Mod` + `E` | 文件管理器（Yazi，Konsole） |
 | `Mod` + `Alt` + `P` | PicGo 上传剪贴板图片 |
+| `Mod` + `Alt` + `T` | Transel 划词翻译（Wayland PRIMARY 选区） |
+| `Mod` + `Alt` + `Shift` + `T` | Transel 输入翻译 |
+| `Mod` + `Alt` + `S` | Transel 设置窗口 |
+
+启用 `myHome.gui.enable` 和 `myHome.gui.apps.utilities.enable` 时，Home Manager 将这三条绑定生成到 `niri-colors/environment.kdl`，并在 Niri 登录时启动 Transel 常驻进程。
+
+Transel 0.3.1 的应用内全局热键只支持 X11，Wayland 下全部失效；上述绑定走的是本地动作接口 `transel --action translate|input|settings`（见 `pkgs/transel/wayland-actions.patch`）。
+
+如果此前已在 Transel 中启用开机自启动，升级后由新版 Transel 正常启动一次即可更新旧的自启动条目。更新后的条目通过 `PATH` 调用 `transel`。
 
 ## 工作区
 
