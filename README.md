@@ -101,7 +101,7 @@ nix store optimise
 - 终端复用：[tmux](https://github.com/tmux/tmux)
 - 终端文件管理：[Yazi](https://github.com/sxyazi/yazi)（`y`）
 - 编辑器：[Neovim](https://github.com/neovim/neovim)、[VSCode](https://code.visualstudio.com/)、
-  [Zed](https://zed.dev/)、[CLion](https://www.jetbrains.com/clion/)
+  [CLion](https://www.jetbrains.com/clion/)
 - AI 编程：Claude Code、CodeX、pi-coding-agent、herdr
 - 输入法：水杉输入法（[MSIME](https://msime.app/)，Fcitx5 插件）
 - 窗口管理器：[Niri](https://github.com/YaLTeR/niri)（Wayland 平铺合成器）

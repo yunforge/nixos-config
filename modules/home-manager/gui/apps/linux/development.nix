@@ -54,7 +54,6 @@ in
   config = lib.mkIf (cfg.enable && guiCfg.enable) {
     home.packages = with pkgs; [
       (wrapJb "clion" clion)
-      zed-editor
       winc # 代码编辑器（原生 Rust，自维护包见 pkgs/winc）
       geetree # Git 客户端（闭源 GPUI，自维护包见 pkgs/geetree）
       qtcreator # QT

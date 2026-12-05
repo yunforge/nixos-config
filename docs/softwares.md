@@ -42,7 +42,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 
 | 类别 | 软件 |
 |------|------|
-| 编辑器 | Neovim、VSCode（**只装本体**，扩展由 VSCode 自带的 Settings Sync 管理，不再由 Nix 声明）、Zed、Winc（原生 Rust 编辑器，`pkgs/winc`） |
+| 编辑器 | Neovim、VSCode（**只装本体**，扩展由 VSCode 自带的 Settings Sync 管理，不再由 Nix 声明）、Winc（原生 Rust 编辑器，`pkgs/winc`） |
 | IDE | JetBrains CLion（打包时补 skiko 渲染库）、Qt Creator |
 | AI 编程 | Claude Code、pi-coding-agent、CodeX、herdr |
 | Git | git、lazygit、GeeTree（大型仓库 Git 客户端，`pkgs/geetree`） |
