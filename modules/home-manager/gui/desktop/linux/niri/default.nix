@@ -66,7 +66,7 @@ let
         background-color "transparent"  // 工作区透明
         center-focused-column "never"   // 无特殊居中效果
         // 单列工作区居中：有意为之的“专注模式”——一个窗口时留在屏幕中间保持
-        // 可读宽度，而不是铺满。想铺满不需要改这项：Mod+F 是 maximize-column，
+        // 可读宽度，而不是铺满。想铺满不需要改这项：Mod+Alt+F 是 maximize-column，
         // Mod+Minus/Equal 以 5% 为步长手动调列宽。
         always-center-single-column
         // 新窗口的默认列宽（0.5 即 niri 自身的默认值，写明只是为了意图明确）
@@ -238,8 +238,8 @@ let
   # compositor"；niri 二进制里也 grep 不到这两个协议）。niri 自己的
   # `screenshot-window` 动作走内部渲染，能截。
   #
-  # 于是这里分两步：先让 niri 截到临时目录，再交给 Noctalia 的标注器（与区域/
-  # 全屏截图同一条链路），Done 后由 Noctalia 写进 ~/Pictures/screenshots 并复制
+  # 于是这里分两步：先让 niri 截到临时目录，再交给 Noctalia 的标注器（与区域
+  # 截图同一条链路），Done 后由 Noctalia 写进 ~/Pictures/screenshots 并复制
   # 到剪贴板。临时文件在脚本退出时删掉 —— `noctalia msg annotate <文件>` 会在
   # 返回前把图读进内存，之后再删不影响编辑器。
   #

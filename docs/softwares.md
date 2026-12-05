@@ -35,7 +35,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 
 | 类别 | 软件 |
 |------|------|
-| 浏览器 | Zen Browser（`Mod`+`Shift`+`Return`，仓库声明）、Brave（`pkgs/brave` 自维护包） |
+| 浏览器 | Brave（`Mod`+`Shift`+`B`，`pkgs/brave` 自维护包）、Zen Browser（仍安装，未绑定快捷键） |
 | 通讯 | Discord、Telegram、微信（XWayland 适配）、QQ、腾讯会议（wemeet）、Godwit（AI 邮件客户端，`pkgs/godwit`） |
 
 ## 开发工具

@@ -1,25 +1,22 @@
 // 应用启动器、媒体控制与应用快捷键
 binds {
     // Noctalia 启动器
-    Mod+Space   hotkey-overlay-title="应用启动器"   { spawn-sh "noctalia msg panel-toggle launcher"; }
-
-    // 音频控制
-    XF86AudioRaiseVolume    allow-when-locked=true hotkey-overlay-title="音量+"        { spawn-sh "noctalia msg volume-up"; }
-    XF86AudioLowerVolume    allow-when-locked=true hotkey-overlay-title="音量-"        { spawn-sh "noctalia msg volume-down"; }
-    XF86AudioMute           allow-when-locked=true hotkey-overlay-title="麦克风开启"   { spawn-sh "noctalia msg volume-mute"; }
-    XF86AudioMicMute        allow-when-locked=true hotkey-overlay-title="麦克风静音"   { spawn-sh "noctalia msg mic-mute"; }
-
-    // 亮度控制
-    XF86MonBrightnessUp     allow-when-locked=true hotkey-overlay-title="亮度+"     { spawn-sh "noctalia msg brightness-up"; }
-    XF86MonBrightnessDown   allow-when-locked=true hotkey-overlay-title="亮度-"     { spawn-sh "noctalia msg brightness-down"; }
+    Mod+Space   hotkey-overlay-title="应用启动器"               { spawn-sh "noctalia msg panel-toggle launcher"; }
 
     // 应用快捷方式
-    Mod+Return         hotkey-overlay-title="终端"   { spawn "konsole"; }
-    Mod+Shift+Return   hotkey-overlay-title="浏览器（Zen）" { spawn "zen-beta"; }
-    // 文件管理器：Yazi（终端内运行，见 docs/softwares.md；`y` 是 fish 函数，
-    // 不能给 konsole -e，故直接调二进制）
-    Mod+E       hotkey-overlay-title="文件管理器（Yazi）"   { spawn "konsole" "-e" "yazi"; }
+    Mod+Return         hotkey-overlay-title="终端（Konsole）"   { spawn "konsole"; }
+    Mod+Shift+B   hotkey-overlay-title="浏览器"            { spawn "brave"; }
+    Mod+Shift+F hotkey-overlay-title="文件管理器（Dolphin）"    { spawn "dolphin"; }
+
+    // 笔记、办公与系统工具
+    Mod+Shift+O hotkey-overlay-title="Obsidian"                 { spawn "obsidian"; }
+    Mod+Shift+S hotkey-overlay-title="思源笔记"                 { spawn "siyuan"; }
+    Mod+Shift+W hotkey-overlay-title="Typora"                   { spawn "typora"; }
+    Mod+Shift+E hotkey-overlay-title="Godwit 邮件"              { spawn "godwit"; }
+    Mod+Shift+N hotkey-overlay-title="文本编辑器"               { spawn "gnome-text-editor"; }
+    Mod+Shift+T hotkey-overlay-title="Pulse 活动监视器"         { spawn "pulse"; }
+    Mod+Shift+M hotkey-overlay-title="MyGo Music"               { spawn "mygo-music"; }
 
     // PicGo 剪贴板图片上传（Wayland 下 Electron globalShortcut 不可用，通过 Server API 实现）
-    Mod+Alt+P hotkey-overlay-title="上传剪贴板图片" { spawn-sh "picgo-clipboard-upload"; }
+    Mod+Alt+P   hotkey-overlay-title="上传剪贴板图片"           { spawn-sh "picgo-clipboard-upload"; }
 }

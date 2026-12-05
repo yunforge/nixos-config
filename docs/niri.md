@@ -1,15 +1,15 @@
 # Niri 快捷键
 
-desktop 和 laptop 目前使用 KDE Plasma。Niri 与 Noctalia 的配置保留在仓库中；
-显式开启主机的 `mySystem.desktop.niri.enable` 后，SDDM 会提供 Niri 会话，
-Home Manager 会重新部署对应配置，flake check 也会恢复该主机的 Niri 校验。
+desktop 已启用 Niri（`hosts/desktop/default.nix` 的 `desktop.niri.enable = true`），
+laptop 仍使用 KDE Plasma。显式开启某台主机的 `mySystem.desktop.niri.enable` 后，
+SDDM 会提供 Niri 会话，Home Manager 会重新部署对应配置，flake check 也会校验该主机的 Niri 配置。
 
 Niri 配置分两半，`Mod` = `Super`（Windows 键）：
 
 - `~/.config/niri` 软链接到 `mySystem.configDir` 下的 `modules/home-manager/gui/desktop/linux/niri/config/`，多数快捷键、窗口规则、输入与视觉参数改完即可重载。
 - `modules/home-manager/gui/desktop/linux/niri/default.nix` 中以 KDL 字符串生成、部署到 `~/.config/niri-colors/{layout,overview,environment}.kdl` 与 `~/.config/niri-outputs/outputs.kdl`：壳层配色、概览背景、显示器配置、niri 会话的 Qt 平台主题，以及 **`Mod` + `Tab` 系列窗口切换绑定**（在 `overview.kdl` 的 `recent-windows.binds` 里，**不在 `config/binds/`**）。Niri 从 `config/visual/cursor.kdl` 导出光标主题和逻辑尺寸。
 
-按 `Mod` + `/` 可随时呼出快捷键查看器（Noctalia 的 keymap 面板）。
+按 `Mod` + `K` 可随时呼出快捷键查看器（Noctalia 的 keybind cheatsheet 面板）。
 
 ## 应用启动
 
@@ -17,8 +17,15 @@ Niri 配置分两半，`Mod` = `Super`（Windows 键）：
 |--------|------|
 | `Mod` + `Space` | Noctalia 应用启动器 |
 | `Mod` + `Return` | 终端（Konsole） |
-| `Mod` + `Shift` + `Return` | 浏览器（Zen） |
-| `Mod` + `E` | 文件管理器（Yazi，Konsole） |
+| `Mod` + `Shift` + `B` | 浏览器（Brave） |
+| `Mod` + `Shift` + `F` | 文件管理器（Dolphin） |
+| `Mod` + `Shift` + `O` | Obsidian |
+| `Mod` + `Shift` + `S` | 思源笔记 |
+| `Mod` + `Shift` + `W` | Typora |
+| `Mod` + `Shift` + `E` | Godwit 邮件 |
+| `Mod` + `Shift` + `N` | 文本编辑器（gnome-text-editor） |
+| `Mod` + `Shift` + `T` | Pulse 活动监视器 |
+| `Mod` + `Shift` + `M` | MyGo Music |
 | `Mod` + `Alt` + `P` | PicGo 上传剪贴板图片 |
 | `Mod` + `Alt` + `T` | Transel 划词翻译（Wayland PRIMARY 选区） |
 | `Mod` + `Alt` + `Shift` + `T` | Transel 输入翻译 |
@@ -34,8 +41,6 @@ Transel 0.3.1 的应用内全局热键只支持 X11，Wayland 下全部失效；
 
 | 快捷键 | 功能 |
 |--------|------|
-| `Mod` + `U` / `I` | 下一个 / 上一个工作区 |
-| `Mod` + `Ctrl` + `U` / `I` | 当前窗口移至下 / 上一个工作区 |
 | `Mod` + `1`~`9` | 切换到工作区 1-9 |
 | `Mod` + `Ctrl` + `1`~`9` | 当前窗口移至工作区 1-9 |
 | `Mod` + `Shift` + `U` / `I`（或 `Page_Up/Down`） | 工作区整体上 / 下移 |
@@ -45,14 +50,16 @@ Transel 0.3.1 的应用内全局热键只支持 X11，Wayland 下全部失效；
 | 快捷键 | 功能 |
 |--------|------|
 | `Mod` + `Q` | 关闭当前窗口 |
-| `Mod` + `F` | 最大化列 |
-| `Mod` + `M` | 窗口最大化 |
-| `Mod` + `Ctrl` + `F` | 全屏 |
+| `Ctrl` + `Alt` + `Delete` | 关闭所有窗口 |
+| `Mod` + `F` | 全屏 |
+| `Mod` + `Alt` + `F` | 列最大化（全宽） |
+| `Mod` + `Ctrl` + `F` | 窗口内全屏 |
+| `Mod` + `M` | 窗口最大化到边 |
 | `Mod` + `T` | 浮动 / 平铺切换 |
 | `Mod` + `Ctrl` + `T` | 切换浮动 / 平铺焦点 |
 | `Mod` + `W` | 标签页显示切换 |
 | `Mod` + `O` | 窗口总览 |
-| `Mod` + `Ctrl` + `O` | 恢复窗口不透明度 |
+| `Mod` + `BackSpace` | 恢复窗口不透明度 |
 | `Mod` + `-` / `=` | 列宽 -5% / +5% |
 | `Mod` + `Shift` + `-` / `=` | 窗口高度 -5% / +5% |
 | `Mod` + `[` / `]` | 窗口靠左 / 靠右（并入列） |
@@ -82,13 +89,12 @@ Done 后同时存盘到 `~/Pictures/screenshots` 并复制到剪贴板；标注�
 | 快捷键 | 功能 |
 |--------|------|
 | `Mod` + `P` | 区域截图（拖拽选区，然后进入标注器） |
-| `Mod` + `Ctrl` + `P` | 整屏截图（当前显示器，然后进入标注器） |
 | `Mod` + `Shift` + `P` | 当前窗口截图（然后进入标注器） |
 
 `Mod+Shift+P` 走 `niri-screenshot-window` 而不是 `noctalia msg screenshot-window`：
 Noctalia 的窗口截图要求合成器支持 `ext-image-copy-capture-v1`，niri 26.04 未实现
 （实测报 "window capture is not available on this compositor"）。该脚本先用 niri
-自带的 `screenshot-window` 截到临时文件，再交给 Noctalia 标注器，因此三条截图键的
+自带的 `screenshot-window` 截到临时文件，再交给 Noctalia 标注器，因此两条截图键的
 后续流程（标注、存盘、复制）完全一致。见 `niri/default.nix`。
 
 标注器内无修饰键工具：`m` 移动、`b` 画笔、`h` 高亮、`l` 直线、`a` 箭头、`s` 矩形、
@@ -102,13 +108,21 @@ Noctalia 的窗口截图要求合成器支持 `ext-image-copy-capture-v1`，niri
 | 快捷键 | 功能 |
 |--------|------|
 | `Mod` + `Alt` + `L` | 锁屏 |
-| `Mod` + `Alt` + `X` | 会话菜单（关机 / 重启 / 注销） |
+| `Mod` + `Esc` | 会话菜单（关机 / 重启 / 注销） |
 | `Mod` + `S` | 控制中心 |
+| `Mod` + `Ctrl` + `A` | 控制中心 → 音频面板 |
+| `Mod` + `Ctrl` + `B` | 控制中心 → 蓝牙面板 |
+| `Mod` + `Ctrl` + `N` | 控制中心 → 网络面板 |
+| `Mod` + `Ctrl` + `D` | 控制中心 → 显示面板 |
+| `Mod` + `Ctrl` + `P` | 控制中心 → 电源面板 |
 | `Mod` + `,` | Noctalia 设置 |
-| `Mod` + `Alt` + `W` | 壁纸切换 |
-| `Mod` + `Shift` + `E` | 退出 Niri |
-| `Mod` + `Esc` | 强制恢复 / 禁用 Niri 快捷键 |
+| `Mod` + `Ctrl` + `W` | 壁纸切换 |
+| `Mod` + `Ctrl` + `V` | 剪贴板历史（Noctalia 面板） |
+| `Mod` + `Shift` + `Space` | 切换顶栏显示 / 隐藏 |
+| `Mod` + `K` | 快捷键查看器 |
 | `XF86` 音量 / 亮度键 | 音量与亮度控制（Noctalia） |
+
+> 退出 Niri 没有独立快捷键，走 `Mod` + `Esc` 会话菜单注销，或命令行 `niri msg action quit`。
 
 ## 窗口规则（自动行为）
 

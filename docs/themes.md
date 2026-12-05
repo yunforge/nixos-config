@@ -103,7 +103,7 @@ Nix 里的空列表。停用时必须把运行时那段删一次，再 `noctalia
 
 ## Niri 视觉细节
 
-- 窗口间距 8px（见下），单列工作区自动居中（有意为之的"专注模式"，`Mod+F` 可把单列铺满）
+- 窗口间距 8px（见下），单列工作区自动居中（有意为之的"专注模式"，`Mod+Alt+F` 可把单列铺满）
 - 焦点环 1px（颜色用 niri 内置默认，Noctalia 不再渲染）
 - 窗口圆角 **8px**（`windowrules.kdl` 的 `geometry-corner-radius`），禁用边框。取值参考 Omarchy 的 8（原为 macOS 阶梯的 24），见下
 - 标签指示器在列右侧，圆角 2px（3px 宽的条，半径 ≥ 半宽就是胶囊，不超过窗口圆角）；**仅当列进入 tabbed 显示模式（`Mod+W`）时出现**
@@ -487,7 +487,7 @@ GUI 会把自己的 `[bar.default.monitor.*]` 写进 state，那时起就以 GUI
 
 ### 壁纸：**有意不纳管**
 
-壁纸不写进 Nix，保持手动更换（Noctalia 面板或 `Mod+Alt+W`）。这是明确的决定，不是遗漏：
+壁纸不写进 Nix，保持手动更换（Noctalia 面板或 `Mod+Ctrl+W`）。这是明确的决定，不是遗漏：
 
 - 模糊与半透明的观感直接吃壁纸，而壁纸是要经常换的，纳管反而碍事
 - 因此壁纸**不入 git**，`assets/` 下没有 `wallpapers/` 目录
