@@ -9,6 +9,7 @@
 ## 清单
 
 版本核对于 2026-12-05；`winc` 于 2026-12-05 从 `~/Apps` 迁入并核对（全部包与上游最新一致）。
+`typora` 于 2026-12-06 新增，跟上游 2.0 beta 通道（nixpkgs 仍是 1.14.9）。
 
 | 属性名 | 上游 | 钉法 | 当前钉住 | 上游最新 | 状态 |
 |--------|------|------|----------|----------|------|
@@ -35,6 +36,7 @@
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202611202336` | 同左 | 最新 |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1` | `0.3.1` | 最新（带 Niri 快捷键补丁 + 界面字体跟随系统补丁） |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `1.5.0` | 最新（覆盖 nixpkgs 的 0.11.0） |
+| `typora` | [Typora v2](https://v2.typora.io) | 官网 beta apt 仓库（deb） | `2.0.0~beta4` | `2.0.0~beta4` | 最新（beta 通道；nixpkgs 仍是 1.14.9，overlay 仅在 Linux 覆盖） |
 | `windows-vm-media` | virtio-win（nixpkgs）+ WinApps `oem/` | 跟随 flake 输入 | — | — | 不手工升级 |
 
 各包的**为什么这么打包**写在 `pkgs/<包名>/default.nix` 文件头，这里不重复。
@@ -73,6 +75,7 @@ v0.9.2，5.9 万 star，仍在活跃开发。故本包改走上游预编译 deb�
 | `tty7` | `modules/home-manager/gui/apps/linux/utilities.nix`（终端工作台） |
 | `transel` | `modules/home-manager/gui/apps/linux/utilities.nix`（划词翻译 / 截图 OCR） |
 | `disktree` | `modules/home-manager/gui/apps/linux/utilities.nix`（覆盖 nixpkgs 的 0.11.0） |
+| `typora` | `modules/home-manager/gui/apps/linux/productivity.nix`（Markdown 编辑器；overlay 仅在 Linux 覆盖 nixpkgs，macOS 继续用 nixpkgs 的 1.x） |
 | `windows-vm-media` | `modules/nixos/virtualization`（`mySystem.virtualization`） |
 
 不在本清单里的东西：nixpkgs 里的一切（跟着 `nix flake update` 走）、flake inputs
@@ -99,7 +102,7 @@ nix build --dry-run .#magpie .#magpie-cli .#mcpp-m .#flclash .#dalibre .#pulse \
   .#misterdownloadmanager .#whitesur-kde .#whitesur-plasma-splash .#whitesur-sddm-theme \
   .#mactahoe-gtk-theme .#mactahoe-icon-theme .#mactahoe-kvantum .#mactahoe-sddm-theme \
   .#pingfang-sc .#windows-vm-media \
-  .#brave .#folo .#geetree .#bennu .#godwit .#winc .#tty7 .#transel .#disktree
+  .#brave .#folo .#geetree .#bennu .#godwit .#winc .#tty7 .#transel .#disktree .#typora
 nix build --dry-run .#nixosConfigurations.desktop.config.system.build.toplevel
 ```
 
@@ -355,6 +358,28 @@ nix build --no-link .#disktree    # 报错里的 got: 就是正确 cargoHash
 
 nixpkgs master 的 `disktree` 仍是 0.11.0；本仓库 overlay 覆盖成上游 1.5.0，因此
 `pkgs.disktree` 在所有主机上都是自维护版本。
+
+### 官网 beta apt 仓库（`typora`）
+
+Typora 2.0 目前只在官方 beta 仓库发布（`https://download.typora.io/v2/linux`），
+没有独立 release 页。版本、文件名与哈希都在 apt 的 `Packages` 里：
+
+```bash
+curl -fsSL https://download.typora.io/v2/linux/apt/dists/beta/main/binary-amd64/Packages |
+  awk 'BEGIN{RS=""} /^Package: typora-beta$/{print}'
+# 取 Version / Filename / SHA256，SHA256 转 SRI：
+nix hash convert --hash-algo sha256 --to sri <hex>
+```
+
+改 `pkgs/typora/default.nix` 的 `upstreamVersion`（保留上游的 `~`）与 `hash`；
+derivation 的 `version` 同步改成 `-` 形式（Nix store 路径不允许 `~`）。
+下载源同时列了官方主站与 `downloads.typoraio.cn` 镜像，镜像在前。
+
+- **不要**用应用内的「检查更新」：它写回可执行文件所在目录，store 只读必然失败。
+- 上游 deb 的 `postinst` 会往系统写 apt 源与 AppArmor profile，Nix 包不执行它，
+  升级只走本仓库。
+- 2.0 转正后仍可沿用本包，只改版本；若要回退到 nixpkgs 的 1.x，删掉
+  `overlays/default.nix` 里的 Linux 覆盖即可。
 
 ### commit 钉法（`mactahoe-*` / `whitesur-kde`）
 

@@ -156,6 +156,11 @@ final: prev:
 # 导致鼠标在黑边上时键盘输入仍被远端吞掉。补丁把抓取/转发限制在视频区域，
 # 源码见 pkgs/moonlight-qt/video-keyboard.patch。
 // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {
+  # typora：Markdown 编辑器（上游 Typora）。nixpkgs 仍是 1.14.9，这里换成
+  # 官方 2.0 beta 仓库的 deb（2.0.0~beta4）；macOS 继续用 nixpkgs 的 typora。
+  # 打包理由与升级步骤见 pkgs/typora/default.nix 顶部。
+  typora = prev.callPackage ../pkgs/typora { };
+
   # 属性名保持与当前已安装变体一致；pname 只影响 store 路径/名字，
   # .desktop 的可见名称来自桌面文件里的 Name 字段，不随 pname 改变。
   # postPatch 只改 QSettings 的读取默认值，不写用户配置：已有显式偏好与

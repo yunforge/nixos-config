@@ -100,7 +100,7 @@ in
             magpie-bun = "magpie"; # magpie 的 bun 插件宿主
             ".clion-wrapped" = "clion";
             zen = "zen-browser"; # 条目 Exec=zen-beta，运行时是 zen
-            Typora = "typora"; # 条目 Exec=typora，运行时大小写不同
+            typora-beta = "typora"; # Typora 2.0 的 exe 叫 typora-beta，条目 Exec=typora
             wemeetapp = "wemeet"; # 条目 Exec=wemeet
             ".ghostty-wrapped" = "com.mitchellh.ghostty";
           }

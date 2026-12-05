@@ -53,7 +53,7 @@ in
       xmind
       siyuan # 笔记软件
       obsidianNoUpdater # 笔记软件（pkgs.obsidian 关掉内置更新器，见上方 let 块）
-      typora # markdown 编辑器
+      typora # markdown 编辑器（自维护 2.0 beta，见 pkgs/typora）
     ];
 
     # 思源笔记是 Electron 应用，其 package.json 的 desktopName 为 "org.b3log.siyuan"，

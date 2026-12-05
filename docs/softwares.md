@@ -56,7 +56,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | 软件 | 用途 |
 |------|------|
 | Obsidian / 思源笔记 | 笔记 |
-| Typora | Markdown 写作 |
+| Typora | Markdown 写作（自维护 2.0 beta，`pkgs/typora`；nixpkgs 仍是 1.x） |
 | Zotero | 文献管理（nixpkgs 包，数据目录沿用 `~/Apps/Zotero`） |
 | Folo | RSS 阅读器（`pkgs/folo`） |
 | Dalibre | calibre 书库管理器（原生 Go 程序，直接读写 calibre 库；自维护包见 `pkgs/dalibre`。书内网页预览 Glance 依赖 WebKitGTK 4.0，nixpkgs 已移除该版本，故不可用） |
