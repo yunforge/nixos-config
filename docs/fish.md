@@ -114,7 +114,9 @@ shell 集成与补全，`home.packages` 里不再重复列。
 
 Volta 的 `~/.volta/bin` 由 `home.sessionPath` 加入 PATH。Node 运行时不再由
 Nix 提供：rebuild 后需要先 `volta install node@<版本>`，`node`/`npm` 才会出现在
-PATH 上；否则 nvim 的 node provider 和直接调用 `node` 的脚本都会失败。
+PATH 上；否则 nvim 的 node provider 和直接调用 `node` 的脚本都会失败。Volta 只在
+项目的 `package.json` 含 `volta` 字段时切换版本，依赖 `.nvmrc` / `.node-version`
+的项目不会像 fnm 那样在 `cd` 时自动切换。
 
 某些启动器用「干净环境 + `fish -l`」起 shell，只传
 `/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`，而 fish 不读 `/etc/profile`，所以

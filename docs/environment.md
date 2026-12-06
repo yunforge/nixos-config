@@ -41,8 +41,10 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 
 > 注意：Python 使用 `uv` 作为首选包管理器（替代 pip/poetry）。
 
-> 注意：Node.js 运行时不在 Nix 里，rebuild 后需先 `volta install node@<版本>`；Volta
-> 没有国内镜像，首次下载走代理。`pnpm` 等 Nix 包自带 Node 运行时，不受影响。
+> 注意：Node.js 运行时不在 Nix 里，rebuild 后需先 `volta install node@<版本>`；
+> 下载源由 `~/.volta/hooks.json`（`node.nix` 生成）指向中科大镜像。`pnpm` 等 Nix
+> 包自带 Node 运行时，不受影响。Volta 只在 `package.json` 声明 `volta` 字段时切换
+> 版本，不读 `.nvmrc` / `.node-version`。
 
 ### 包源镜像
 
@@ -53,6 +55,7 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 | uv | `~/.config/uv/uv.toml` | 中科大 PyPI（uv 不读 pip.conf） |
 | huggingface | `home.sessionVariables.HF_ENDPOINT`（`python.nix`） | hf-mirror.com（禁用 Xet） |
 | npm / pnpm | `~/.npmrc` | npmmirror |
+| Node 发行版（volta） | `~/.volta/hooks.json`（`node.nix`） | 中科大 node 镜像 |
 | cargo | `~/.cargo/config.toml` | 中科大 sparse 索引 |
 | go | `home.sessionVariables.GOPROXY`（`go.nix`） | goproxy.cn（阿里云 goproxy 兜底） |
 | podman / docker | `virtualisation.containers.registries.settings` | 华为云 SWR 路径镜像（docker.io） |
@@ -67,8 +70,8 @@ pip/npm/cargo/uv 的配置文件由 Home Manager 生成，手工修改会在下�
 项目需要别的源时，在项目里放 `.npmrc` / `.cargo/config.toml` / `pip.conf` /
 `uv.toml` 做项目级覆盖。huggingface 的 `HF_ENDPOINT` / `HF_HUB_DISABLE_XET`
 由 HM 环境变量注入（不是配置文件），项目可用同名环境变量临时覆盖；Xet 关闭
-是因为 hf-mirror 不代理 Xet 存储。Volta 没有 fnm/nvm 那样的 Node 发行版镜像变量，
-首次 `volta install node` 直接走 nodejs.org（需代理），也不受 `.npmrc` 影响。
+是因为 hf-mirror 不代理 Xet 存储。Volta 的 Node 下载源由 `~/.volta/hooks.json`
+（`node.nix` 生成）重定向到中科大镜像，不读 `.npmrc`。
 
 ## 项目环境
 
