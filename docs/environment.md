@@ -35,7 +35,7 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 | Go | `go` | gopls |
 | Node.js | `fnm`、`yarn`、`pnpm` | typescript-language-server、prettier、eslint |
 | Rust | `rustc`、`cargo` | rust-analyzer、rustfmt、clippy、cargo-watch/audit/outdated/nextest、taplo、cargo-cross |
-| Python | `python3`（**跟随 nixpkgs 默认，不钉版本**，升级 flake 时整体平移）、`uv` | python-lsp-server、ruff、black、isort、mypy、pytest、pylint、bandit、mkdocs |
+| Python | `python3`（**跟随 nixpkgs 默认，不钉版本**，升级 flake 时整体平移）、`uv` | ruff、pyright、pre-commit、pytest（cov / asyncio）、ipdb、huggingface-hub |
 | C/C++ | `clang`、`cmake`、`ninja`、`vcpkg` | clangd（clang-tools）、cppcheck、lldb；Linux 另装 valgrind、perf-tools、strace、ltrace |
 | 其他 | bash / lua / nix / markdown / yaml / kdl | bash-language-server、lua-language-server、nil、marksman、ltex-ls-plus、yaml-language-server、kdlfmt |
 
@@ -46,8 +46,9 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 | 工具 | 配置位置 | 镜像 |
 | --- | --- | --- |
 | nix | `modules/shared/nix.nix` 的 `substituters` | 中科大优先 |
-| pip | `~/.config/pip/pip.conf` | 中科大 PyPI |
+| pip（仅 venv / pre-commit 内嵌） | `~/.config/pip/pip.conf` | 中科大 PyPI |
 | uv | `~/.config/uv/uv.toml` | 中科大 PyPI（uv 不读 pip.conf） |
+| huggingface | `home.sessionVariables.HF_ENDPOINT`（`python.nix`） | hf-mirror.com（禁用 Xet） |
 | npm / pnpm / yarn v1 | `~/.npmrc` | npmmirror |
 | fnm（Node 发行版） | `home.sessionVariables.FNM_NODE_DIST_MIRROR`（`node.nix`） | npmmirror Node 镜像 |
 | cargo | `~/.cargo/config.toml` | 中科大 sparse 索引 |
@@ -55,13 +56,16 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 | podman / docker | `virtualisation.containers.registries.settings` | 华为云 SWR 路径镜像（docker.io） |
 
 这些域名都在 `modules/nixos/networking/proxy.nix` 的 `no_proxy` 白名单里，
-代理规则变化时也不会绕回海外线路。Docker Hub 走华为 `ddn-k8s` 路径镜像，
+代理规则变化时也不会绕回海外线路。例外是 `hf-mirror.com`：实测经代理约 9.5 MB/s、
+直连约 6.8 MB/s（10–50 MB 分片），故不加入白名单、留在代理路径上。Docker Hub 走华为 `ddn-k8s` 路径镜像，
 Podman 会自动重写镜像地址，镜像不可用时回退 Docker Hub；代理保留给 GitHub
 Releases 等没有国内镜像的源。
 
 pip/npm/cargo/uv 的配置文件由 Home Manager 生成，手工修改会在下次激活时被覆盖；
 项目需要别的源时，在项目里放 `.npmrc` / `.cargo/config.toml` / `pip.conf` /
-`uv.toml` 做项目级覆盖。fnm 的 Node 发行版下载由 `FNM_NODE_DIST_MIRROR`
+`uv.toml` 做项目级覆盖。huggingface 的 `HF_ENDPOINT` / `HF_HUB_DISABLE_XET`
+由 HM 环境变量注入（不是配置文件），项目可用同名环境变量临时覆盖；Xet 关闭
+是因为 hf-mirror 不代理 Xet 存储。fnm 的 Node 发行版下载由 `FNM_NODE_DIST_MIRROR`
 控制，不受 `.npmrc` 影响。
 
 ## 项目环境

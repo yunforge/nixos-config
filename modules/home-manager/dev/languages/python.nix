@@ -5,6 +5,8 @@
   ...
 }:
 myLib.languageModule config "python" "启用 Python 开发环境" {
+  # pip 可执行文件已随 uv 工作流移除；此配置只对 venv / pre-commit hook 环境
+  # 内嵌的 pip 生效（uv 不读 pip.conf，uv 的源见下方 uv.toml）。
   xdg.configFile."pip/pip.conf".text = ''
     [global]
     index-url = https://mirrors.ustc.edu.cn/pypi/simple
@@ -17,43 +19,28 @@ myLib.languageModule config "python" "启用 Python 开发环境" {
     default = true
   '';
 
+  # HuggingFace 国内镜像。hf-mirror 不代理 Xet 存储：xet 仓库的文件会 302 到
+  # cas-bridge.xethub.hf.co（官方 CAS），无代理主机不可达，故禁用 Xet 走普通 HTTP。
+  home.sessionVariables = {
+    HF_ENDPOINT = "https://hf-mirror.com";
+    HF_HUB_DISABLE_XET = "1";
+  };
+
   # Python 环境
   home.packages = with pkgs; [
-    # 解释器与下面的包集必须同源，否则 PATH 里的 python3 与 site-packages 版本错配，
-    # 导致 import requests 失败。统一跟随 nixpkgs 默认 python3，升级 flake 时整体平移。
-    python3
+    python3 # SDK
+    uv # 版本与解释器管理
+    ruff # Lint + 格式化
+    pyright # 类型检查
+    pre-commit # 提交前检查
 
-    # 现代 Python 包管理工具
-    uv # 极速 Python 包和项目管理工具（替代 pip/poetry）
-    python3Packages.pip # 传统包管理器（兼容性）
-
-    # Python 开发工具
-    virtualenv # 虚拟环境管理
-    black # 代码格式化工具
-    isort # import 排序工具
-    ruff # 超快速的 Python linter
-    python3Packages.huggingface-hub # Huggingface 下载工具
-
-    # Python 类型检查
-    mypy # 静态类型检查器
-
-    # Python 测试工具
+    # 测试工具
     python3Packages.pytest # 测试框架
-    python3Packages.pytest-cov # pytest 覆盖率插件
-    python3Packages.pytest-asyncio # 异步测试支持
+    python3Packages.pytest-cov # 覆盖率
+    python3Packages.pytest-asyncio # 异步测试
 
-    # Python 调试工具
+    # 其它
     python3Packages.ipdb # 增强的 Python 调试器
-
-    # 代码质量分析
-    pylint # Python 代码分析工具
-    bandit # 安全漏洞扫描工具
-
-    # 文档生成
-    mkdocs # 现代化文档生成工具
-    python3Packages.mkdocs-material # Material 主题
-
-    # LSP 服务器
-    python3Packages.python-lsp-server # python lsp
+    python3Packages.huggingface-hub # Huggingface 下载工具
   ];
 }
