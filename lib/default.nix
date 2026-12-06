@@ -47,14 +47,30 @@ let
           ${extraWrapArgs}
       '';
 
+      # 用数组而非空格拼接的文件名列表：find 的输出按空白拆词，
+      # 文件名含空格时会被拆成两个不存在的路径。
+      # 显式 desktopFile 走单元素数组；未指定时用 glob 收集（nullglob 让
+      # 无匹配时得到空数组，而非把字面量当成文件名）。
+      desktopFileCollect =
+        if desktopFile != null then
+          ''files=("$out/share/applications/${desktopFile}")''
+        else
+          ''
+            shopt -s nullglob
+            files=("$out/share/applications"/*.desktop)
+            shopt -u nullglob
+          '';
+
       desktopFilePatch = lib.optionalString (startupWMClass != null) ''
-        desktopFiles=${
-          if desktopFile != null then
-            "$out/share/applications/${desktopFile}"
-          else
-            "$(find $out/share/applications -maxdepth 1 -name '*.desktop' 2>/dev/null || true)"
-        }
-        for f in $desktopFiles; do
+        ${desktopFileCollect}
+        for f in "''${files[@]}"; do
+          # 显式指定的文件缺失说明上游改名或该包本就没有桌面文件。
+          # 此时若继续 echo 追加，会在父目录存在时凭空造出一个只有
+          # StartupWMClass= 的假 .desktop，把真正的问题掩盖到运行时。
+          if [ ! -f "$f" ]; then
+            echo "wrapQtXWayland: 桌面文件不存在：$f" >&2
+            exit 1
+          fi
           if [ -L "$f" ]; then
             # 打破符号链接，改为真实文件后再追加内容，避免写入只读的 nix store
             target=$(readlink -f "$f")
