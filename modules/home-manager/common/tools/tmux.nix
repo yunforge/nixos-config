@@ -218,8 +218,8 @@ in
           登录自启单元挂到哪个用户 target 下。默认 graphical-session.target：
           它保证合成器（niri）已经 import-environment 完成，自启的 tmux server 才带
           WAYLAND_DISPLAY / DBUS_SESSION_BUS_ADDRESS，恢复出来的 shell 里启动 GUI
-          程序不会「没有桌面环境」。没有图形会话的主机（如 WSL）可改为
-          default.target，那里不关心图形环境变量。
+          程序不会「没有桌面环境」。没有图形会话的主机（如 WSL）必须改
+          default.target；WSL 角色 profile 已显式覆盖，本模块不按设备名判断。
         '';
       };
 
@@ -293,8 +293,12 @@ in
         Environment = tmuxEnv;
         ExecStart = "${startScript}/bin/tmux-persist-start";
         ExecStop = "${stopScript}/bin/tmux-persist-stop";
-        # 不让 systemd 回收 cgroup：server 的生死由 stopScript 里的 kill-server 决定
-        KillMode = "none";
+        # 只回收主进程（oneshot 的 ExecStart 早已退出），不碰 cgroup 里的 tmux
+        # server：正常停止由 stopScript 的 kill-server 收尾；保存失败时 stopScript
+        # 非零退出，server 仍留在 cgroup 里，不会被 systemd 顺手杀掉。
+        # 不用 KillMode=none：systemd 262 会为它打 "unsafe / deprecated" 警告，
+        # 而 process 对本单元（主进程已退出）语义相同且不再告警。
+        KillMode = "process";
       };
       Install.WantedBy = [ persist.loginTarget ];
     };

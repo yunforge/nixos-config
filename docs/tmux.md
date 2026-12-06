@@ -71,7 +71,7 @@ myHome.cli.tools.tmux.persistence = {
   capturePaneContents = false;   # 是否连滚动历史一起存（快照会随 history-limit 变大）
   saveInterval = 15;             # 定时保存间隔（分钟）
   directory = "${config.home.homeDirectory}/.local/state/tmux/resurrect";
-  loginTarget = "graphical-session.target"; # 无图形会话的主机（WSL）可改 default.target
+  loginTarget = "graphical-session.target"; # WSL 角色覆盖为 default.target，见下
 };
 ```
 
@@ -95,6 +95,28 @@ myHome.cli.tools.tmux.persistence = {
 直接复用；否则恢复完就收掉占位会话。日常建议固定一个主页会话：
 `tmux new -A -s main`（不存在就建、存在就接入），重启后能落到同一个会话上。
 
+## WSL 的语义差异
+
+WSL 没有图形会话，`graphical-session.target` 永远不会激活。因此：
+
+- `modules/home-manager/profiles/wsl.nix` 把 `loginTarget` 覆盖为 `default.target`，
+  用户 systemd 实例启动时即拉起 `tmux-persist.service` 并执行登录恢复；用户实例
+  按正常流程停止时执行 ExecStop 保存并 `kill-server`。
+- `hosts/wsl/default.nix` 为默认用户开启 `users.users.<user>.linger`，让用户实例
+  随发行版启动并常驻，不因最后一个登录会话结束而停止（否则关掉最后一个终端就会
+  触发 ExecStop，把 tmux server 一并收掉）。
+
+与桌面主机相比有三点不同：
+
+- **关闭终端不等于结束会话**：WSL 终端退出只是 shell 退出；linger 保证用户 systemd
+  实例与 tmux server 仍在，重新进入后 `tmux attach` 即可（上游有用户实例被 WSL
+  提前终止的已知问题，排查时先看 `systemctl --user is-active tmux-persist`）。
+- **`wsl --shutdown` / `wsl --terminate` 不一定走正常停机**：发行版被直接终止时
+  ExecStop 可能不执行，只能依赖每 15 分钟的定时快照；重要会话建议关机前手动跑一次
+  `tmux-persist-save`。
+- **恢复时机是用户实例启动时**，不是每次打开终端。实例常驻期间新开 shell 不会再次
+  恢复（server 本来就还在）；需要重放快照用 `tmux-persist-start` 或重启用户实例。
+
 ## 本仓库踩过的坑（改这块前先看）
 
 - **别用 continuum 的自动恢复做登录恢复**：它判断"是否已有别的 server"的方式是数
@@ -114,6 +136,9 @@ myHome.cli.tools.tmux.persistence = {
   `tmux-persist-save` 先 `list-sessions` 探测，没有 server 就直接跳过。
 - **保存失败时保留会话**：resurrect 的保存脚本可能在快照写入失败后返回成功。封装脚本
   用 `bash -e` 传递写入错误，注销脚本收到错误时会退出并保留 tmux server。
+- **`KillMode` 用 `process` 而非 `none`**：`none` 会触发 systemd 262 的
+  "unsafe / deprecated" 警告；本单元是 oneshot（主进程早已退出），`process` 只回收
+  主进程、同样不碰 cgroup 里的 tmux server，保存失败时 server 仍保留。
 - **插件在 HM 生成配置里的位置**：`programs.tmux.plugins` 排在 `extraConfig`（即
   `tmux.conf`）**之前**，所以 `tmux.conf` 末尾的 `set -g status-right` 会覆盖掉
   continuum 注入的自动保存钩子 → 本仓库因此把 `@continuum-save-interval` 设为 `0`，

@@ -24,6 +24,11 @@
   wsl.enable = true;
   wsl.defaultUser = config.mySystem.primaryUser;
 
+  # 让 systemd 用户实例随发行版启动并常驻（不随最后一个登录会话结束而停止）。
+  # tmux 持久化单元挂在 default.target 上：没有 linger 时关掉最后一个终端就会
+  # 停掉用户实例，ExecStop 会把 tmux server 一并收掉，"关终端不断会话"不成立。
+  users.users.${config.mySystem.primaryUser}.linger = true;
+
   # 根文件系统
   fileSystems."/" = {
     device = "/dev/disk/by-label/nixos";
