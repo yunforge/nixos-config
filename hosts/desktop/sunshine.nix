@@ -13,8 +13,9 @@
 # 不在默认 loader 路径里，因此只给 Sunshine 用户服务注入该目录。
 #
 # 防误捕：启动前用 ExecStartPre 要求 NIRI_SOCKET 可用的 Niri IPC 报告 DP-1
-# 已启用且当前模式为 2800x1752@120，不满足就让服务失败；Desktop 应用在每次
-# 开流前用同一脚本再检查一次。
+# 已启用且当前模式正确，不满足就让服务失败；Desktop 应用在每次开流前用同一
+# 脚本再检查一次。目标分辨率/刷新率从主机声明的 mySystem.desktop.monitors
+# 派生（见下方 tabletMode），避免脚本里再写死一份。
 {
   config,
   lib,
@@ -22,6 +23,37 @@
   ...
 }:
 let
+  # 虚拟输出名与目标模式只有主机声明这一个数据源（hosts/desktop/default.nix
+  # 的 mySystem.desktop.monitors）。脚本里不再重复写死分辨率：换模式只改主机
+  # 声明；EDID 生成器的详细时序仍需同步（见 sunshine-edid.py，物理耦合）。
+  tabletOutput = "DP-1";
+  tabletMonitor = lib.findFirst (m: m.name == tabletOutput) null config.mySystem.desktop.monitors;
+  tabletMode =
+    if tabletMonitor == null || tabletMonitor.mode == null then
+      throw "sunshine.nix: mySystem.desktop.monitors 缺少带 mode 的 ${tabletOutput} 声明"
+    else
+      tabletMonitor.mode;
+
+  # "2800x1752@120.000" → 宽 / 高 / 刷新率。Niri 的 refresh_rate 以 mHz 报告，
+  # 所以把 Hz 的小数部分补足三位再拼成整数毫赫兹。
+  modeParts =
+    let
+      parts = builtins.match "([0-9]+)x([0-9]+)@([0-9]+)(\\.([0-9]+))?" tabletMode;
+    in
+    if parts == null then throw "sunshine.nix: 无法解析 ${tabletOutput} 的 mode '${tabletMode}'" else parts;
+  tabletWidth = lib.toInt (builtins.elemAt modeParts 0);
+  tabletHeight = lib.toInt (builtins.elemAt modeParts 1);
+  refreshFraction = builtins.elemAt modeParts 4;
+  # 补足/截断到三位小数，再逐位换算，避开 lib.toInt 对 "000" 的八进制歧义。
+  refreshMilliDigits = lib.substring 0 3 (
+    (if refreshFraction == null then "000" else refreshFraction) + "000"
+  );
+  digitAt = i: lib.toInt (builtins.substring i 1 refreshMilliDigits);
+  tabletRefreshMhz =
+    lib.toInt (builtins.elemAt modeParts 2) * 1000 + digitAt 0 * 100 + digitAt 1 * 10 + digitAt 2;
+  # EDID/驱动可能把 120.000Hz 报成 119999 或 120001 mHz，允许 ±1Hz。
+  refreshToleranceMhz = 1000;
+
   edid =
     pkgs.runCommand "sunshine-tablet-edid"
       {
@@ -43,7 +75,7 @@ let
   # 已启用且当前模式是目标模式。没有 NIRI_SOCKET 或 niri msg 不可达时直接失败，
   # 不再回退到 sysfs（sysfs 看不到“当前模式”，也不代表 wlr 后端可用）。
   requireDp1 = pkgs.writeShellScript "sunshine-require-dp1" ''
-    set -eu
+    set -euo pipefail
     niri=${config.programs.niri.package}/bin/niri
     jq=${pkgs.jq}/bin/jq
 
@@ -56,15 +88,21 @@ let
       exit 1
     fi
     if printf '%s' "$outputs" | "$jq" -e '
-      .["DP-1"] as $o
+      .["${tabletOutput}"] as $o
       | select($o != null and $o.current_mode != null)
       | $o.modes[$o.current_mode] as $m
-      | select($m.width == 2800 and $m.height == 1752 and $m.refresh_rate == 120000)
+      | select(
+          $m.width == ${toString tabletWidth}
+          and $m.height == ${toString tabletHeight}
+          and (($m.refresh_rate - ${toString tabletRefreshMhz}) | fabs) < ${toString refreshToleranceMhz}
+        )
       | true
     ' >/dev/null; then
       exit 0
     fi
-    echo "sunshine: active Niri has no enabled DP-1 at 2800x1752@120000; refusing to start" >&2
+    echo "sunshine: active Niri has no enabled ${tabletOutput} at ${tabletMode} (±${
+      toString (refreshToleranceMhz / 1000)
+    }Hz); refusing to start" >&2
     exit 1
   '';
 
@@ -73,25 +111,31 @@ let
   # 落在物理屏上，平板端只能看到空桌面。输出不存在或 IPC 不可达时非零退出
   # （prep-cmd 非零会中止本次启动）。
   focusOutput = pkgs.writeShellScript "sunshine-focus-output" ''
-    set -eu
+    set -euo pipefail
     ${config.programs.niri.package}/bin/niri msg action focus-monitor "$1"
   '';
 
   # 记住开流前聚焦的输出，再把焦点挪到 DP-1。串流结束时 focus-restore 读回
   # 该记录并把焦点还回去。Sunshine 的 undo 是独立命令，拿不到 do 阶段的 shell
-  # 变量，只能落到运行目录下的临时文件；记录不到时 restore 什么都不做。
+  # 变量，只能落到临时文件；记录不到时 restore 什么都不做。
+  # 不用 /tmp 兜底：共享 /tmp 里的固定文件名可被他人预置软链。XDG_RUNTIME_DIR
+  # 是每用户 0700 目录，Sunshine 用户服务运行时必然存在，缺失就直接失败。
   # Sunshine 服务 PATH 为 null，这里全部用绝对路径。
-  stateFile = "\"\${XDG_RUNTIME_DIR:-/tmp}/sunshine-steam-prev-output\"";
   focusTablet = pkgs.writeShellScript "sunshine-steam-focus-tablet" ''
-    set -eu
+    set -euo pipefail
+    state_file="''${XDG_RUNTIME_DIR:?sunshine: XDG_RUNTIME_DIR unset; refusing to use shared /tmp}/sunshine-steam-prev-output"
     prev=$(${config.programs.niri.package}/bin/niri msg -j focused-output | ${pkgs.jq}/bin/jq -r '.name')
-    ${focusOutput} DP-1
-    printf '%s' "$prev" > ${stateFile}
+    printf '%s' "$prev" > "$state_file"
+    ${focusOutput} ${tabletOutput}
   '';
   focusRestore = pkgs.writeShellScript "sunshine-steam-focus-restore" ''
-    prev=$(${pkgs.coreutils}/bin/cat ${stateFile} 2>/dev/null || true)
-    if [ -n "$prev" ] && [ "$prev" != "DP-1" ]; then ${focusOutput} "$prev"; fi
-    ${pkgs.coreutils}/bin/rm -f ${stateFile}
+    set -euo pipefail
+    # undo 阶段环境异常时静默跳过，而不是让清理失败反过来报错。
+    if [ -z "''${XDG_RUNTIME_DIR:-}" ]; then exit 0; fi
+    state_file="$XDG_RUNTIME_DIR/sunshine-steam-prev-output"
+    prev=$(${pkgs.coreutils}/bin/cat "$state_file" 2>/dev/null || true)
+    if [ -n "$prev" ] && [ "$prev" != "${tabletOutput}" ]; then ${focusOutput} "$prev"; fi
+    ${pkgs.coreutils}/bin/rm -f "$state_file"
   '';
 
   # Sunshine 用户服务的 PATH 为 null，Steam 只能用绝对路径。Steam 走 XWayland，
@@ -100,7 +144,7 @@ let
 in
 {
   hardware.display.edid.packages = [ edid ];
-  hardware.display.outputs."DP-1" = {
+  hardware.display.outputs.${tabletOutput} = {
     edid = "sunshine-tablet.bin";
     mode = "e";
   };
@@ -119,7 +163,7 @@ in
       system_tray = "disabled";
       capture = "wlr";
       encoder = "nvenc";
-      output_name = "DP-1";
+      output_name = tabletOutput;
       upnp = "disabled";
       # Web UI 仅本机访问；Moonlight 配对仍在局域网内直连流端口
       origin_web_ui_allowed = "pc";
