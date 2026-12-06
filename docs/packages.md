@@ -14,8 +14,9 @@ Dalibre 和 Pulse 共用 MyGo 预编译包的构建步骤，各自在包定义�
 
 ## 清单
 
-版本核对于 2026-12-05；`winc` 于 2026-12-05 从 `~/Apps` 迁入并核对（全部包与上游最新一致）。
-`typora` 于 2026-12-06 新增，跟上游 2.0 beta 通道（nixpkgs 仍是 1.14.9）。
+版本核对于 2026-12-06；`winc` 于 2026-12-05 从 `~/Apps` 迁入并核对（全部包与上游最新一致）。
+`typora` 于 2026-12-06 新增，跟上游 2.0 beta 通道（nixpkgs 仍是 1.14.9）；
+`mactahoe-*` 四个无消费方的主题包已于 2026-12-06 删除（git 历史可找回）。
 
 | 属性名 | 上游 | 钉法 | 当前钉住 | 上游最新 | 状态 |
 |--------|------|------|----------|----------|------|
@@ -28,10 +29,6 @@ Dalibre 和 Pulse 共用 MyGo 预编译包的构建步骤，各自在包定义�
 | `whitesur-kde` | [vinceliuice/WhiteSur-kde](https://github.com/vinceliuice/WhiteSur-kde) | commit（覆盖 nixpkgs 快照） | `5013507`（2024-12-12） | main 远新于此 | 故意钉住：只取「补上注销界面」的最小提交 |
 | `whitesur-plasma-splash` | 同上（子目录 `plasma/look-and-feel/`） | 跟随 `whitesur-kde` | 同上 | — | 派生包，不用单独升级 |
 | `whitesur-sddm-theme` | 同上（子目录 `sddm/WhiteSur-6.2`） | 跟随 `whitesur-kde` | 同上 | — | 派生包，不用单独升级 |
-| `mactahoe-gtk-theme` | [vinceliuice/MacTahoe-gtk-theme](https://github.com/vinceliuice/MacTahoe-gtk-theme) | commit（tag 指向） | `0aa2a2b`（tag `2026-09-10`） | 同一 commit | 惰性保留：2026-11-22 起不再被引用 |
-| `mactahoe-icon-theme` | [vinceliuice/MacTahoe-icon-theme](https://github.com/vinceliuice/MacTahoe-icon-theme) | commit（tag 指向） | `839848b`（tag `2026-09-10`） | 同一 commit | 惰性保留：同上 |
-| `mactahoe-kvantum` | [vinceliuice/MacTahoe-kde](https://github.com/vinceliuice/MacTahoe-kde) | commit（main，无 tag） | `cbf6a1f` | 同一 commit | 惰性保留：同上 |
-| `mactahoe-sddm-theme` | [vinceliuice/MacTahoe-kde](https://github.com/vinceliuice/MacTahoe-kde)（子目录 `sddm/`） | commit（main，无 tag） | `cbf6a1f` | 同一 commit | 惰性保留：同上 |
 | `pingfang-sc` | [yunforge/Font-PingFang](https://github.com/yunforge/Font-PingFang)（本人 fork 的 macOS 苹方镜像，只取 `SC/*.otf`） | commit（静态镜像，不打 tag） | `497d8df`（2019-10-07） | 同一 commit | 最新（unfree：苹果字体不可再分发，自用） |
 | `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | release 资产（apt deb） | `1.100.62` | `1.100.62` | 最新 |
 | `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.18.0` | `1.18.0` | 最新（与 nixpkgs 同版；改为仓库内跟官方 deb） |
@@ -70,7 +67,6 @@ v0.9.2，5.9 万 star，仍在活跃开发。故本包改走上游预编译 deb�
 | `whitesur-kde` | `modules/home-manager/gui/desktop/linux/kde-appearance.nix`（裁出 aurorae / 配色 / 桌面主题 / Kvantum，并取源码里的 logout） |
 | `whitesur-plasma-splash` | `modules/nixos/desktop/sddm.nix`（仅 Plasma 主机，装进系统 profile 供 ksplashqml 读取） |
 | `whitesur-sddm-theme` | `modules/nixos/desktop/sddm.nix`（SDDM 主题 `WhiteSur-dark`） |
-| `mactahoe-*` | 2026-11-22 起无消费方；定义与 overlay 惰性保留，便于回退 |
 | `pingfang-sc` | `modules/nixos/core/locale.nix`（`fonts.packages`，所有 Linux 主机的界面主字体；家族名常量 `myLib.theme.fontSans`）；`modules/home-manager/gui/apps/linux/communication.nix` 的微信 fontconfig 也引用该包 |
 | `brave` | `modules/home-manager/gui/apps/linux/browsers.nix`（desktop/laptop 浏览器） |
 | `folo` | `modules/home-manager/gui/apps/linux/productivity.nix`（AI RSS 阅读器） |
@@ -106,8 +102,7 @@ nix fmt
 nix flake check
 nix build --dry-run .#magpie .#magpie-cli .#mcpp-m .#flclash .#dalibre .#pulse \
   .#misterdownloadmanager .#whitesur-kde .#whitesur-plasma-splash .#whitesur-sddm-theme \
-  .#mactahoe-gtk-theme .#mactahoe-icon-theme .#mactahoe-kvantum .#mactahoe-sddm-theme \
-  .#pingfang-sc .#windows-vm-media \
+  .#pingfang-sc .#windows-vm-media .#moonlight-qt-video-input \
   .#brave .#folo .#geetree .#bennu .#godwit .#winc .#tty7 .#transel .#disktree .#typora
 nix build --dry-run .#nixosConfigurations.desktop.config.system.build.toplevel
 ```
@@ -118,15 +113,12 @@ nix build --dry-run .#nixosConfigurations.desktop.config.system.build.toplevel
 ## 查上游最新版本
 
 ```bash
-# 打 tag 的仓库（magpie / MacTahoe-gtk-theme / MacTahoe-icon-theme）
+# 打 tag 的仓库（magpie）
 git ls-remote --tags --refs https://github.com/<owner>/<repo> \
   | sed 's#.*refs/tags/##' | sort -V | tail -3
 
 # 走 GitHub Release 的（mcpp / flclash）：看 latest 跳转到哪个 tag
 curl -sI https://github.com/<owner>/<repo>/releases/latest | grep -i '^location'
-
-# 跟 main 走的（MacTahoe-kde）：HEAD 即最新
-git ls-remote https://github.com/<owner>/<repo> HEAD
 
 # WhiteSur-kde 例外：故意钉在 5013507（只比 nixpkgs 快照多一个注销界面）。
 # 升级前先确认上游未引入仓库未声明的面，且 kde-appearance.nix 的裁剪规则仍匹配。
@@ -387,7 +379,7 @@ derivation 的 `version` 同步改成 `-` 形式（Nix store 路径不允许 `~`
 - 2.0 转正后仍可沿用本包，只改版本；若要回退到 nixpkgs 的 1.x，删掉
   `overlays/default.nix` 里的 Linux 覆盖即可。
 
-### commit 钉法（`mactahoe-*` / `whitesur-kde`）
+### commit 钉法（`whitesur-kde`）
 
 ```nix
 rev = "<新 commit>";
@@ -399,10 +391,6 @@ nix flake prefetch --json github:<owner>/<repo>/<rev> | jq -r .hash
 git log -1 --format=%ci <rev>   # 取日期填 version
 ```
 
-- `mactahoe-gtk-theme` / `mactahoe-icon-theme` 有日期 tag：`rev` 填 **tag 指向的 commit**
-  （`git ls-remote --tags --refs` 直接给出 rev），`version` 填该 tag 名（两者现在一致）。
-  早期曾出现 `version = "2026-08-07"` 而 tag 叫 `2026-08-08` 的一天偏差，现在按 tag 名写即可。
-- `mactahoe-kvantum` / `mactahoe-sddm-theme` 上游（MacTahoe-kde）没有 tag，跟 main HEAD；两者同源同 rev，升级一处即可。
 - `whitesur-kde` 不是「追最新」的包：它只覆盖 nixpkgs 的 `whitesur-kde` 源码快照，补上
   nixpkgs 钉的 2024-11-18 里还没有的 `contents/logout`。故钉在 2024-12-12 的
   `5013507`（该提交只加注销界面）；`whitesur-plasma-splash` 与 `whitesur-sddm-theme`
@@ -434,15 +422,8 @@ nix store prefetch-file --json \
   WhiteSur（GTK 用 nixpkgs 的 `whitesur-gtk-theme`，图标 `whitesur-icon-theme`，
   Plasma 用本仓库的 `whitesur-kde`）。niri 装饰色与 Noctalia 调色板仍是 MacTahoe 的
   具体色值（`customPalettes.mactahoe`，2026-09-10 版实测 `#242424` / `#dedede` /
-  `#333333` / `#0088FF`），不随主题包升级变化；`mactahoe-*` 四个包的产物已无消费方，
-  定义惰性保留，便于回退。
-- **`mactahoe-gtk-theme` 的 `installPhase` 要给临时 `HOME`**：上游 2026-09-10 起新增
-  `install_app`，会把 `gnome-theme-switcher` 装到 `$HOME/.local/`；构建沙箱的
-  `HOME=/homeless-shelter` 不可写 → `cp` 失败、`set -Eeo pipefail` 直接 exit 1。
-  包内 `export HOME=$(mktemp -d)` 把文件丢在临时目录（本机切换由 `theme-apply` 负责）。
-- **上游脚本把 stderr 重定向到临时文件**：`libs/lib-core.sh` 里 `exec 2> $MACTAHOE_TMP_DIR/error_log.txt`，
-  构建失败时 `nix log` 只看得到截断的 stdout。排查时把 `installPhase` 临时改成
-  `HOME=/nix/store ./install.sh ...` 手工跑一遍，再看 `/tmp/MacTahoe.lock/error_log.txt`。
+  `#333333` / `#0088FF`）；`mactahoe-*` 四个主题包已于 2026-12-06 删除，不再随
+  上游升级，这些色值是静态常量。
 - **flclash 的 bundle 目录布局不能改**：上游 `lib/common/path.dart` 用
   `dirname(Platform.resolvedExecutable)` 拼 `FlClashCore` / `FlClashHelperService`，
   GUI 与 core 必须同目录，`lib/`、`data/` 相对该目录。包内整体放

@@ -85,8 +85,8 @@ sudo nix-collect-garbage --delete-old
 nix store optimise
 ```
 
-> **「更新系统」= 刷 flake 输入 + 升自维护包。** `pkgs/` 里的包（mactahoe、
-  magpie、windows-vm-media 等）版本钉在仓库内，`nix flake update` 带不动它们。
+> **「更新系统」= 刷 flake 输入 + 升自维护包。** `pkgs/` 里的包（magpie、
+  windows-vm-media 等）版本钉在仓库内，`nix flake update` 带不动它们。
 > 清单与按包升级步骤见 [`docs/packages.md`](docs/packages.md)。
 
 系统每周自动 GC（`--delete-older-than 7d`），并按本地 `flake.lock` 构建、切换系统，无自动重启。

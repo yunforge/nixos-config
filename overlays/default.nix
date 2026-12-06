@@ -44,13 +44,6 @@ final: prev:
   # classicui-XCBUI 绘制（不经 gtk3/fcitxtheme.cpp 的 client-side popover），
   # 无消费场景；上游亦拒收此修复（PR #44）。根因记录见 docs/quirks.md。
 
-  # 自打包主题（nixpkgs 未收录）：MacTahoe GTK / 图标主题 / Kvantum(Qt) / SDDM 登录主题
-  # 2026-11-22 起无消费方；定义与 overlay 惰性保留，便于回退
-  mactahoe-gtk-theme = prev.callPackage ../pkgs/mactahoe-gtk-theme { };
-  mactahoe-icon-theme = prev.callPackage ../pkgs/mactahoe-icon-theme { };
-  mactahoe-kvantum = prev.callPackage ../pkgs/mactahoe-kvantum { };
-  mactahoe-sddm-theme = prev.callPackage ../pkgs/mactahoe-sddm-theme { };
-
   # WhiteSur-kde：覆盖 nixpkgs 的源码快照，补上 Plasma 6 注销界面
   # （nixpkgs 钉的 2024-11-18 还没有 contents/logout）。
   whitesur-kde = prev.callPackage ../pkgs/whitesur-kde {

@@ -285,7 +285,7 @@ GTK 应用的圆角由 WhiteSur-GTK 自己决定；niri 的窗口圆角仍由
 
 **方案**：Kvantum（SVG 驱动的 Qt 样式引擎）+ `vinceliuice/MacTahoe-kde` 的 Kvantum 组件——**与 GTK 侧的 MacTahoe 是同一个上游作者**，本来就是配套的。
 
-自打包为 `pkgs/mactahoe-kvantum`，只取上游的 Kvantum 部分（plasma / aurorae / look-and-feel 面向 Plasma 桌面，与本机无关，装进来只增大闭包）。三处工程细节：
+当时自打包为 `pkgs/mactahoe-kvantum`（该包已于 2026-12-06 删除，Qt 侧现由 WhiteSur 的 Kvantum 组件接管），只取上游的 Kvantum 部分（plasma / aurorae / look-and-feel 面向 Plasma 桌面，与本机无关，装进来只增大闭包）。三处工程细节：
 
 1. **主题包进 `home.packages`，不用 `qt.kvantum.themes`。** 后者会把 `~/.config/Kvantum` 整个做成指向 store 的软链，而 `kvantum.kvconfig` 又要写在同一目录下，两者会打架。装进 profile 后落在 `XDG_DATA_DIRS`，Kvantum 同样会在那里搜主题（上游自己的 `install.sh` 就是装到 `share/Kvantum`）。
 
