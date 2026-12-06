@@ -46,10 +46,11 @@ in
     # Homebrew GUI 应用
     homebrew = {
       enable = true;
-      onActivation = {
-        autoUpdate = true;
-        cleanup = "zap";
-      };
+      # 声明式管理 Homebrew：激活时卸载 Brewfile 之外的包，但不删除 cask 的
+      # 关联文件/偏好（"zap" 会连数据一起删）。手工 brew install 的包会被移除，
+      # 需要保留的先加入 casks/formulae。autoUpdate 保持默认 false：激活不联网、
+      # 可幂等；升级 Homebrew 用显式 `brew update` / `brew upgrade`。
+      onActivation.cleanup = "uninstall";
 
       # Homebrew 4.x 起 cask 已并入核心 tap，无需额外 tap homebrew/cask
       # GUI 应用
