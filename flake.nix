@@ -36,11 +36,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    noctalia = {
-      url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # 水杉输入法（MSIME）的 Linux 宿主：Fcitx5 插件、命令行入口与 provider 用户单元。
     # 插件被加载进 fcitx5 进程，必须与系统上的 Fcitx5 出自同一份 nixpkgs，
     # 故经 overlay 接入（见 modules/nixos/core/default.nix）。
@@ -64,7 +59,6 @@
       self,
       nixpkgs,
       nur,
-      noctalia,
       home-manager,
       nixos-wsl,
       nix-darwin,
