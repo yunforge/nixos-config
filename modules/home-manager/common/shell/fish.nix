@@ -3,11 +3,24 @@
   lib,
   config,
   pkgs,
+  osConfig,
   ...
 }:
 let
   cfg = config.myHome.cli.shell.fish;
   cliCfg = config.myHome.cli;
+
+  # 重建别名指向本机 flake 仓库。路径取系统侧 mySystem.configDir（与
+  # system.autoUpgrade、Niri 配置同源），仓库移动或主机覆盖 configDir 时别名
+  # 自动跟随；darwin 宿主没有 mySystem，回退到 HM 的 homeDirectory 约定布局。
+  configDir =
+    if osConfig ? mySystem && osConfig.mySystem ? configDir then
+      osConfig.mySystem.configDir
+    else
+      "${config.home.homeDirectory}/Projects/nixos-config";
+
+  rebuild = host: "sudo nixos-rebuild switch --flake ${configDir}#${host}";
+  rebuildLog = host: "${rebuild host} --show-trace --print-build-logs --verbose";
 in
 {
   options.myHome.cli.shell.fish.enable = lib.mkOption {
@@ -181,15 +194,15 @@ in
         "..." = "cd ../..";
         arch = "$HOME/.local/bin/arch";
         ubuntu = "$HOME/.local/bin/ubuntu";
-        updatewsl = "sudo nixos-rebuild switch --flake ~/Projects/nixos-config#wsl";
+        updatewsl = rebuild "wsl";
         # 构建 desktop 主机 NixOS
-        updatedp = "sudo nixos-rebuild switch --flake ~/Projects/nixos-config#desktop";
+        updatedp = rebuild "desktop";
         # 构建 desktop 主机 NixOS，并获取详细错误信息
-        updatedplog = "sudo nixos-rebuild switch --flake ~/Projects/nixos-config#desktop --show-trace --print-build-logs --verbose";
+        updatedplog = rebuildLog "desktop";
         # 构建 laptop 笔记本 NixOS
-        updatelp = "sudo nixos-rebuild switch --flake ~/Projects/nixos-config#laptop";
+        updatelp = rebuild "laptop";
         # 构建 laptop 笔记本 NixOS，并获取详细错误信息
-        updatelplog = "sudo nixos-rebuild switch --flake ~/Projects/nixos-config#laptop --show-trace --print-build-logs --verbose";
+        updatelplog = rebuildLog "laptop";
         gs = "git status";
         ga = "git add";
         gc = "git commit";
