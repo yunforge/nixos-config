@@ -40,7 +40,7 @@ let
       wrapOne = b: ''
         wrapProgram $out/bin/${b} \
           --unset WAYLAND_DISPLAY \
-          --set QT_QPA_PLATFORM "wayland;xcb" \
+          --set QT_QPA_PLATFORM "xcb" \
           --set GTK_IM_MODULE "fcitx" \
           --set QT_IM_MODULE "fcitx" \
           --set XMODIFIERS "@im=fcitx" \
