@@ -96,6 +96,16 @@ in
         '';
       }
       {
+        # 服务本身由 mkIf (cfg.enable && cfg.exposeToVms) 门控：只开 exposeToVms
+        # 会被静默跳过，客户机拿不到转发且无构建期报错，故同样在构建期拦下
+        assertion = cfg.exposeToVms -> cfg.enable;
+        message = ''
+          mySystem.proxy.exposeToVms 已开启，但 mySystem.proxy.enable 未开启：
+          没有可用的上游代理端口，libvirt-proxy-forward 会被跳过，客户机拿不到转发。
+          先开代理，或关掉 exposeToVms。
+        '';
+      }
+      {
         assertion = cfg.transparentForVms -> config.mySystem.virtualization.enable;
         message = ''
           mySystem.proxy.transparentForVms 已开启，但 mySystem.virtualization.enable 未开启：
