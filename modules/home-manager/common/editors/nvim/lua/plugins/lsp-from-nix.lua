@@ -8,7 +8,7 @@
 -- 连 * 一起关，避免任何 server 再进 mason 的运行时下载。对应命令由各 lang extra
 -- 声明、二进制由 dev/languages/*.nix 提供，两边各自独立、都需要在。
 --
--- 系统级装齐了配套二进制：typescript-language-server→ts_ls、pylsp/python-lsp-server、
+-- 系统级装齐了配套二进制：vtsls、pylsp/python-lsp-server、
 -- gopls、clangd、nil、marksman、docker-compose-language-service、taplo、
 -- vscode-langservers-extracted→jsonls/yamlls。缺的话补进对应的 dev/languages 模块。
 return {
@@ -20,14 +20,23 @@ return {
           server.mason = false
         end
       end
-      -- lang.typescript 默认走 vtsls（本机没有）；改用系统已装的 tsserver，
-      -- 免得为同样的能力再多一个包。
-      local ts = opts.servers.ts_ls or opts.servers.tsserver
-      if ts then
-        ts.enabled = true
-      end
+      -- lang.typescript 默认走 vtsls；Nix 侧 dev/languages/node.nix 已提供
+      -- vtsls 包，这里显式保持它启用，并关掉旧 typescript-language-server
+      -- 的 ts_ls/tsserver，避免 PATH 上找不到二进制却被启用。
       if opts.servers.vtsls then
-        opts.servers.vtsls.enabled = false
+        opts.servers.vtsls.enabled = true
+      end
+      for _, name in ipairs({ "ts_ls", "tsserver" }) do
+        if opts.servers[name] then
+          opts.servers[name].enabled = false
+        end
+      end
+      -- Astro / Svelte / Angular：不启用 LazyVim 对应的 lang extra——它们用
+      -- get_pkg_path 查找 Mason 目录里的 tsserver 插件，Nix 包不在那里，会弹
+      -- 警告且插件路径失效。直接声明 server，让 nvim-lspconfig 的默认
+      -- cmd/root/filetypes 走 PATH 上的二进制。
+      for _, name in ipairs({ "astro", "svelte", "angularls" }) do
+        opts.servers[name] = vim.tbl_deep_extend("force", opts.servers[name] or {}, { mason = false })
       end
     end,
   },

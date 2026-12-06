@@ -2,7 +2,7 @@
 # 只做一件事：让容器的 home 与宿主分离（细节见 docs/environment.md「容器的开发环境」）。
 #
 # 背景：distrobox 默认把宿主 $HOME 当容器 home。于是宿主 HM 生成的
-# ~/.config/fish 会被容器里的 fish 读到（引用了容器没装的 eza / zoxide / fnm），
+# ~/.config/fish 会被容器里的 fish 读到（引用了容器没装的 eza / zoxide），
 # 反过来容器里 `pip install --user`、`cargo install` 写进 ~/.local/bin、
 # ~/.cargo/bin 之后又出现在宿主 PATH 上，绕过 NixOS 的包管理。
 # 设 container_home_prefix 后 HOME / XDG_* 全部指向 ~/.distrobox/<name>。

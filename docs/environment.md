@@ -33,13 +33,16 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 | 语言 | 工具 | LSP / 辅助 |
 | --- | --- | --- |
 | Go | `go` | gopls |
-| Node.js | `fnm`、`yarn`、`pnpm` | typescript-language-server、prettier、eslint |
+| Node.js | `volta`（`node`/`npm` 通过 `volta install` 安装）、`pnpm` | biome、vtsls、astro-language-server、svelte-language-server、angular-language-server、eslint |
 | Rust | `rustc`、`cargo` | rust-analyzer、rustfmt、clippy、cargo-watch/audit/outdated/nextest、taplo、cargo-cross |
 | Python | `python3`（**跟随 nixpkgs 默认，不钉版本**，升级 flake 时整体平移）、`uv` | ruff、pyright、pre-commit、pytest（cov / asyncio）、ipdb、huggingface-hub |
 | C/C++ | `clang`、`cmake`、`ninja`、`vcpkg` | clangd（clang-tools）、cppcheck、lldb；Linux 另装 valgrind、perf-tools、strace、ltrace |
 | 其他 | bash / lua / nix / markdown / yaml / kdl | bash-language-server、lua-language-server、nil、marksman、ltex-ls-plus、yaml-language-server、kdlfmt |
 
 > 注意：Python 使用 `uv` 作为首选包管理器（替代 pip/poetry）。
+
+> 注意：Node.js 运行时不在 Nix 里，rebuild 后需先 `volta install node@<版本>`；Volta
+> 没有国内镜像，首次下载走代理。`pnpm` 等 Nix 包自带 Node 运行时，不受影响。
 
 ### 包源镜像
 
@@ -49,8 +52,7 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 | pip（仅 venv / pre-commit 内嵌） | `~/.config/pip/pip.conf` | 中科大 PyPI |
 | uv | `~/.config/uv/uv.toml` | 中科大 PyPI（uv 不读 pip.conf） |
 | huggingface | `home.sessionVariables.HF_ENDPOINT`（`python.nix`） | hf-mirror.com（禁用 Xet） |
-| npm / pnpm / yarn v1 | `~/.npmrc` | npmmirror |
-| fnm（Node 发行版） | `home.sessionVariables.FNM_NODE_DIST_MIRROR`（`node.nix`） | npmmirror Node 镜像 |
+| npm / pnpm | `~/.npmrc` | npmmirror |
 | cargo | `~/.cargo/config.toml` | 中科大 sparse 索引 |
 | go | `home.sessionVariables.GOPROXY`（`go.nix`） | goproxy.cn（阿里云 goproxy 兜底） |
 | podman / docker | `virtualisation.containers.registries.settings` | 华为云 SWR 路径镜像（docker.io） |
@@ -65,8 +67,8 @@ pip/npm/cargo/uv 的配置文件由 Home Manager 生成，手工修改会在下�
 项目需要别的源时，在项目里放 `.npmrc` / `.cargo/config.toml` / `pip.conf` /
 `uv.toml` 做项目级覆盖。huggingface 的 `HF_ENDPOINT` / `HF_HUB_DISABLE_XET`
 由 HM 环境变量注入（不是配置文件），项目可用同名环境变量临时覆盖；Xet 关闭
-是因为 hf-mirror 不代理 Xet 存储。fnm 的 Node 发行版下载由 `FNM_NODE_DIST_MIRROR`
-控制，不受 `.npmrc` 影响。
+是因为 hf-mirror 不代理 Xet 存储。Volta 没有 fnm/nvm 那样的 Node 发行版镜像变量，
+首次 `volta install node` 直接走 nodejs.org（需代理），也不受 `.npmrc` 影响。
 
 ## 项目环境
 
@@ -109,7 +111,7 @@ ubuntu   # distrobox enter ubuntu
 distrobox 默认拿宿主 `$HOME` 当容器 home，两个方向都会出问题：
 
 - 宿主 HM 生成的 `~/.config/fish` 被容器里的 fish 读到，里面引用了容器没装的
-  `eza` / `zoxide` / `fnm`，进容器就报错；
+  `eza` / `zoxide`，进容器就报错；
 - 容器里 `pip install --user` / `cargo install` 写进 `~/.local/bin`、`~/.cargo/bin`，
   宿主 PATH 里又有这些目录，容器装的二进制“跑”到了宿主上，绕过 NixOS 包管理。
 
