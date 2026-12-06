@@ -36,7 +36,7 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 | Node.js | `volta`（`node`/`npm` 通过 `volta install` 安装）、`pnpm` | biome、vtsls、astro-language-server、svelte-language-server、angular-language-server、eslint |
 | Rust | `rustc`、`cargo` | rust-analyzer、rustfmt、clippy、cargo-watch/audit/outdated/nextest、taplo、cargo-cross |
 | Python | `python3`（**跟随 nixpkgs 默认，不钉版本**，升级 flake 时整体平移）、`uv` | ruff、pyright、pre-commit、pytest（cov / asyncio）、ipdb、huggingface-hub |
-| C/C++ | `clang`、`cmake`、`ninja`、`vcpkg` | clangd（clang-tools）、cppcheck、lldb；Linux 另装 valgrind、perf-tools、strace、ltrace |
+| C/C++ | `gcc`、`cmake`、`ninja`、`mcpp-m` | clangd / clang-format / clang-tidy（clang-tools）、cppcheck、gdb、lldb、bear；Linux 另装 valgrind、perf、flamegraph、hotspot、strace、ltrace |
 | 其他 | bash / lua / nix / markdown / yaml / kdl | bash-language-server、lua-language-server、nil、marksman、ltex-ls-plus、yaml-language-server、kdlfmt |
 
 > 注意：Python 使用 `uv` 作为首选包管理器（替代 pip/poetry）。

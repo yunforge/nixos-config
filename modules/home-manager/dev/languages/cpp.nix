@@ -37,7 +37,7 @@ myLib.languageModule config "cpp" "启用 C/C++ 开发环境" {
       [
         # Linux 专属性能分析工具
         valgrind # 内存泄漏和性能分析
-        linuxPackages.perf # Linux 性能分析工具
+        perf # Linux 性能分析工具
         flamegraph # 火焰图
         hotspot # 图形化界面
         strace # 系统调用追踪
