@@ -12,12 +12,10 @@
 # ⚠️ 字体桥接（NixOS + Chromium 沙箱特有，勿拆）：
 # Chromium 渲染进程经 syscall broker 读字体文件，白名单硬编码只有
 # /usr/share/fonts 与 /usr/local/share/fonts；NixOS 的字体在 /nix/store，
-# 由 /etc/fonts/conf.d 的 <dir> 声明，broker 一律拒绝，日志会刷
-# `Could not find any font`、中文回退默认字形。这里把字体包收进一个
-# buildEnv，再整体 ro-bind 到 FHS 内的 /usr/share/fonts（必须整体替换：
-# bwrap 不能在只读挂载里创建挂载点），并给一个只扫 /usr/share/fonts、
-# 故意不 include 宿主配置的 fontconfig。fontconfig 记录的是「走过的路径」，
-# 所以渲染进程拿到的字体路径都在白名单内。
+# broker 一律拒绝，日志会刷 `Could not find any font`、中文回退默认字形。
+# 这里把字体包收进一个 buildEnv，再整体 ro-bind 到 FHS 内的 /usr/share/fonts
+# （必须整体替换：bwrap 不能在只读挂载里创建挂载点），并给一个只扫
+# /usr/share/fonts、故意不 include 宿主配置的 fontconfig。
 #
 # 升级步骤：
 #   1. 从 apt 仓库 Packages 取 stable 最大版本（必须 sort -V，不能取第一条）；
@@ -82,7 +80,7 @@
   noto-fonts-color-emoji,
   liberation_ttf,
   dejavu_fonts,
-}:
+}@deps:
 let
   version = "1.100.62";
 
@@ -92,19 +90,16 @@ let
     hash = "sha256-4nkzEZy96h7/5VsDF3u4OQmkFKl3YUS9LdSi6MoTcVU=";
   };
 
-  app = stdenvNoCC.mkDerivation {
-    pname = "brave-unwrapped";
-    inherit version src;
+  meta = {
+    description = "Privacy-focused Chromium-based web browser";
+    homepage = "https://brave.com";
+    license = lib.licenses.mpl20;
+    platforms = [ "x86_64-linux" ];
+  };
 
-    nativeBuildInputs = [ dpkg ];
-
-    unpackPhase = ''
-      runHook preUnpack
-      # dpkg-deb -x 会尝试恢复 setuid（chrome-sandbox 是 rwsr-xr-x），
-      # 在构建沙箱里必失败；走 fsys-tarfile 并让 tar 忽略同权限位。
-      dpkg-deb --fsys-tarfile $src | tar -x --no-same-permissions
-      runHook postUnpack
-    '';
+  app = (import ../lib).mkDebPayload deps {
+    pname = "brave";
+    inherit version src meta;
 
     installPhase = ''
       runHook preInstall
@@ -117,12 +112,6 @@ let
       runHook postInstall
     '';
 
-    meta = {
-      description = "Privacy-focused Chromium-based web browser";
-      homepage = "https://brave.com";
-      license = lib.licenses.mpl20;
-      platforms = [ "x86_64-linux" ];
-    };
   };
 
   # 字体目录：Chromium 的 broker 只认 /usr/share/fonts，故把它整体挂进去。
@@ -251,11 +240,7 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  meta = with lib; {
-    description = "Privacy-focused Chromium-based web browser";
-    homepage = "https://brave.com";
-    license = licenses.mpl20;
-    platforms = [ "x86_64-linux" ];
+  meta = meta // {
     mainProgram = "brave";
   };
 }

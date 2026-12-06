@@ -53,15 +53,12 @@ in
         size = 12;
       };
 
-      # GTK4/libadwaita 不认 gtk-theme-name，只认 color-scheme：
-      # gtk3 侧会写 dconf 的 org.gnome.desktop.interface color-scheme=prefer-light，
-      # gtk4 侧会写 settings.ini 的 gtk-interface-color-scheme=1。
-      # 不设则 libadwaita 按 "default"（浅色）渲染，且 GNOME 系应用不跟随桌面。
+      # GTK4/libadwaita 不认 gtk-theme-name，只认 color-scheme。不设则 libadwaita
+      # 按 "default"（浅色）渲染，且 GNOME 系应用不跟随桌面。
       colorScheme = "light";
 
-      # 不再设 gtk.gtk4.theme：~/.config/gtk-4.0/gtk.css 由 gui/desktop/linux/themes/variants.nix 拥有
-      # （模式无关的单一文件，亮/暗在同一份里用 @media 切；两个模块同时写该文件会冲突）。
-      # color-scheme 仍从顶层继承（见上），libadwaita 靠它决定明暗。
+      # 不设 gtk.gtk4.theme：~/.config/gtk-4.0/gtk.css 由 variants.nix 拥有（模式无关的
+      # 单一文件，亮/暗在同一份里用 @media 切；两个模块同时写该文件会冲突）。
     };
 
     # 这 4 个路径都加 force 才能让 HM 跳过碰撞检查 —— 否则下一次 rebuild 时
@@ -91,12 +88,7 @@ in
     };
 
     # `default` 主题别名：微信（XWayland 上的 Qt 5）窗口内光标退回原始箭头的原因。
-    # xwayland-satellite 的 XSETTINGS 只写 3 个整型键、没有 `Gtk/CursorThemeName`，
-    # Qt5 的 QXcbCursor 于是把**空字符串**交给 XcursorSetTheme()，这条 X 连接的主题名
-    # 被清空，libXcursor 回落到字面量 `default`；XCURSOR_PATH 里没有目录提供 default/
-    # → 全部 ENOENT → Qt 用 X 核心字体光标（10×16 单色）。XCURSOR_THEME 对它无效
-    # （那条路径只认 XSETTINGS / Xcursor.theme / default 三档）。
-    # 整目录软链成 default 即可闭合这条链；根因与实测见 docs/quirks.md。
+    # 根因与实测见 docs/quirks.md 的「微信窗口内光标退回原始箭头」条目。
     xdg.dataFile."icons/default" = {
       source = "${pkgs.bibata-cursors}/share/icons/${myLib.theme.cursor}";
       recursive = false;
@@ -104,19 +96,16 @@ in
 
     qt = {
       enable = true;
-      # Qt 平台主题只在 niri 会话里生效：QT_QPA_PLATFORMTHEME=adwaita 由 niri 的
-      # environment 段注入（niri/default.nix 的 environment.kdl）。这里不设 name，
-      # 是为了不把该变量写进 HM 的全局 environment.d —— 否则 Plasma 里的 Qt 应用
-      # 会绕开 KDE 的「应用程序风格」，等于由 NixOS 改写 KDE 设置。
-      # 依赖包仍显式装上，等价于原先 name = "adwaita" 自动带的平台包。
+      # Qt 平台主题只在 niri 会话里生效：QT_QPA_PLATFORMTHEME 由 niri 的 environment
+      # 段注入（niri/default.nix 的 environment.kdl）。这里不设 name，是为了不把该
+      # 变量写进 HM 的全局 environment.d —— 否则 Plasma 里的 Qt 应用会绕开 KDE 的
+      # 「应用程序风格」，等于由 NixOS 改写 KDE 设置。依赖包仍显式装上。
       #
-      # 注意：qadwaitadecorations(-qt6) 是**窗口装饰**插件
-      # （wayland-decoration-client/），不是平台主题。平台主题由 niri 的
-      # environment.kdl 注入 QT_QPA_PLATFORMTHEME=gtk3，使用 qtbase 自带的
-      # platformthemes/libqgtk3.so（读取 GTK 的 12pt 字体与 WhiteSur-GTK）。
-      # 不要改成 adwaita：nixpkgs 的 adwaita-qt 只提供 QStyle
-      # （plugins/styles/adwaita.so），没有 platformthemes/libqadwaita.so，
-      # Qt 找不到时会静默回退默认主题（Sans Serif 9pt），字体与 UI 偏小。
+      # 注意：qadwaitadecorations(-qt6) 是**窗口装饰**插件，不是平台主题。平台主题
+      # 用 qtbase 自带的 platformthemes/libqgtk3.so（读 GTK 的 12pt 字体与
+      # WhiteSur-GTK）。不要改成 adwaita：nixpkgs 的 adwaita-qt 只提供 QStyle，
+      # 没有 platformthemes/libqadwaita.so，Qt 找不到时会静默回退默认主题
+      # （Sans Serif 9pt），字体与 UI 偏小。
       platformTheme = {
         name = null;
         package = with pkgs; [

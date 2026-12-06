@@ -6,6 +6,12 @@
 单一注入点是 `overlays/default.nix`（三处消费：NixOS `nixpkgs.overlays`、darwin
 `nixpkgs.overlays`、flake 输出的 `packages.*`）。**加包 / 改包先看这里，别在模块里另起一套。**
 
+## 共用打包库
+
+`pkgs/lib/default.nix` 维护两组图形库。Disktree 和 Transel 共用 `winit`，
+Geetree 和 TTY7 共用 `gpui`。Brave、Folo 和 Godwit 共用 deb 解包步骤。
+Dalibre 和 Pulse 共用 MyGo 预编译包的构建步骤，各自在包定义里列出运行时库、图标和桌面项。
+
 ## 清单
 
 版本核对于 2026-12-05；`winc` 于 2026-12-05 从 `~/Apps` 迁入并核对（全部包与上游最新一致）。
@@ -177,9 +183,9 @@ sources = {
 ```nix
 version = "0.9.5";
 
-sources = {
-  x86_64-linux  = { asset = "amd64"; hash = "sha256-…"; };
-  aarch64-linux = { asset = "arm64"; hash = "sha256-…"; };
+sources = (import ../lib).linuxReleaseSources {
+  amd64 = "sha256-…";
+  arm64 = "sha256-…";
 };
 ```
 
@@ -202,9 +208,9 @@ nix hash convert --hash-algo sha256 --to sri <hex>
 ```nix
 version = "<版本>";
 
-sources = {
-  x86_64-linux  = { asset = "amd64"; hash = "sha256-…"; };
-  aarch64-linux = { asset = "arm64"; hash = "sha256-…"; };
+sources = (import ../lib).linuxReleaseSources {
+  amd64 = "sha256-…";
+  arm64 = "sha256-…";
 };
 ```
 

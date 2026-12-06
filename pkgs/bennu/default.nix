@@ -1,16 +1,15 @@
 # bennu —— Rust + Iced 编写的多栏文件管理器（上游 nsjsv/Bennu）
 #
-# 上游同时发布 .deb / .rpm / .tar.xz，三者的文件列表由同一个
-# packaging/common/install-payload.sh 生成。这里取官方 .deb：它在 ubuntu:24.04
-# 容器里构建（glibc 2.39），比 Arch 容器构建的 tar.xz 更保守。源码构建要完整
-# Rust + Iced 工具链，升级代价高，预编译包已覆盖同样的文件。
+# 上游同时发布 .deb / .rpm / .tar.xz，这里取官方 .deb：它在 ubuntu:24.04 容器里
+# 构建（glibc 2.39），比 Arch 容器构建的 tar.xz 更保守；源码构建要完整 Rust + Iced
+# 工具链，升级代价高。
 #
 # 安装布局不能压平：主程序按 current_exe 的前缀查找
 # `lib/bennu/{bennu-searchd,bennu-decoder,bennu-confine}`，所以辅助程序必须留在
 # `$out/lib/bennu`。wrapProgram 只改文件名不改目录，查找不受影响。
 #
-# `bennu-decoder` 链接 libjpeg-turbo 的旧 ABI `libjpeg.so.8`；当前 nixpkgs 的
-# libjpeg_turbo 只提供 libjpeg.so.62，故用 `libjpeg8`（同一包的 .8 ABI 变体）。
+# `bennu-decoder` 链接 libjpeg-turbo 的旧 ABI `libjpeg.so.8`；当前 nixpkgs 只提供
+# libjpeg.so.62，故用 `libjpeg8`（同一包的 .8 ABI 变体）。
 #
 # 升级步骤：
 #   1. 改 tag / version（deb 文件名里的 `-1` 是 Debian revision，若上游变了同步改 URL）；

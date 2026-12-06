@@ -13,7 +13,7 @@
 #   2. nix store prefetch-file --json --hash-type sha256 \
 #        https://github.com/cmzy/geetree/releases/download/<tag>/GeeTree_amd64.deb
 #   3. 用上游 SHA256SUMS 交叉核对（updateScript 里也是这么做的）。
-{
+deps@{
   lib,
   stdenv,
   fetchurl,
@@ -56,40 +56,8 @@ let
   tag = "v0.8.3";
   version = "0.8.3";
 
-  libraries = [
-    dbus
-    fontconfig
-    freetype
-    libGL
-    libglvnd
-    libdrm
-    libgbm
-    libxkbcommon
-    openssl
-    sqlite
-    vulkan-headers
-    vulkan-loader
-    wayland
-    wayland-protocols
-    xkeyboard-config
-    libx11
-    libxcb
-    libxcb-cursor
-    libxcb-errors
-    libxcb-image
-    libxcb-keysyms
-    libxcb-render-util
-    libxcb-util
-    libxcb-wm
-    libxcursor
-    libxext
-    libxfixes
-    libxi
-    libxinerama
-    libxrandr
-    libxrender
-    zstd
-  ];
+  # GPUI 栈的运行时库（Wayland / X11 / GL / 字体），与 tty7 共用同一份清单
+  libraries = ((import ../lib).libSets deps).gpui { afterGL = [ libglvnd ]; };
 in
 stdenv.mkDerivation {
   pname = "geetree";

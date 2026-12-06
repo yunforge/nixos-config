@@ -51,8 +51,7 @@ in
     boot.loader.timeout = lib.mkDefault 1;
     # 控制台分辨率取固件支持的最高模式。默认的 "keep" 会沿用固件选的低分辨率
     # （本机实测 128x48 网格），该信号被 4K 显示器放大铺满整屏 → 开机日志字极大；
-    # nvidia 接管控制台后切到原生 3840x2160（240x67），关机日志字恢复正常大小，
-    # 两段不一致。取最高模式让早期控制台也跑原生分辨率，两段观感一致。
+    # nvidia 接管控制台后切到原生 3840x2160，两段观感不一致。
     boot.loader.systemd-boot.consoleMode = lib.mkDefault "max";
     boot.loader.efi.canTouchEfiVariables = lib.mkIf (!config.boot.isContainer) (lib.mkDefault true);
     # WSL2 内核由 Windows 宿主提供，容器内设置此项无功能影响
@@ -107,9 +106,8 @@ in
 
     # 预编译浏览器的共享库。agent-browser / Playwright 下载的 Chrome for Testing
     # 没有 RPATH，且 NixOS 没有 apt/dnf/yum —— `install --with-deps` 必然失败。
-    # 交给 nix-ld 注入 NIX_LD_LIBRARY_PATH 后，下载来的 Chrome 可直接启动，
-    # 不再需要各处 export LD_LIBRARY_PATH。清单对应 Chrome 的直接依赖
-    # （headless 与 headed 共用部分）；上游新增依赖时在此补一行。
+    # 交给 nix-ld 注入 NIX_LD_LIBRARY_PATH 后，下载来的 Chrome 可直接启动。
+    # 清单对应 Chrome 的直接依赖；上游新增依赖时在此补一行。
     programs.nix-ld.libraries = with pkgs; [
       alsa-lib
       at-spi2-core
@@ -159,10 +157,9 @@ in
     # 允许非自由软件
     nixpkgs.config.allowUnfree = true;
 
-    # xunlei-uos（nixpkgs 的 FHS 包装）仍依赖 GTK2，而 nixpkgs master 已给
-    # gtk+ 标记 broken（计划 NixOS 27.05 移除）。只放行 gtk+ 本身并静默其
-    # broken 警告，不用 allowBroken 全局放行其它被标记的包。
-    # 风险已记录在 docs/quirks.md：gtk+ 被彻底移除时 xunlei-uos 会直接构建失败。
+    # xunlei-uos（nixpkgs 的 FHS 包装）仍依赖 GTK2，而 nixpkgs master 已给 gtk+
+    # 标记 broken。只放行 gtk+ 本身并静默其 broken 警告，不用 allowBroken 全局
+    # 放行其它被标记的包（风险见 docs/quirks.md）。
     nixpkgs.config.problems.handlers."gtk+".broken = "ignore";
 
     # 允许不安全的包（每条须写明被哪个包需要，并定期复核是否仍有效）
@@ -180,15 +177,12 @@ in
       (final: prev: {
         msime-fcitx5 =
           let
-            # msime 0.16.0 的 Cargo.lock 新增两个 git 依赖：llama-cpp-2 /
-            # llama-cpp-sys-2（git 源 utilityai/llama-cpp-rs，其子模块指向
-            # ggml-org/llama.cpp）与 tauri-nspanel。上游 nix 打包没给
-            # outputHashes，crane 便在 hash == null 时退回 builtins.fetchGit
-            # { submodules = true; }——求值期联网、非固定输出，且 Nix 对子模块
-            # 用 allRefs 抓全部 ref：llama.cpp 有 2.8 万个 ref（1.9 万 PR +
-            # 8463 tag），实测 600 MB、经代理中途 eof 断开，主机 rebuild 直接
-            # 失败在求值阶段。补上 outputHashes 后 crane 改走 pkgs.fetchgit
-            # （浅抓 pin 住的 rev、固定输出、进 store 可缓存），求值期不再联网。
+            # msime 0.16.0 的 Cargo.lock 新增两个 git 依赖（llama-cpp-rs 与
+            # tauri-nspanel）。上游 nix 打包没给 outputHashes，crane 便退回
+            # builtins.fetchGit { submodules = true; }——求值期联网，且 Nix 用
+            # allRefs 抓子模块的全部 ref（llama.cpp 有 2.8 万个），实测 600 MB
+            # 拉到一半 eof，rebuild 直接失败在求值阶段。补上 outputHashes 后
+            # crane 改走 pkgs.fetchgit（浅抓、固定输出、可缓存）。
             # 哈希由 nix-prefetch-git --fetch-submodules 实算，升级 msime 后
             # Cargo.lock 的 rev 变了要重算（命令见 docs/quirks.md）。
             # 上游补上 outputHashes 后整段可删。
@@ -219,16 +213,14 @@ in
                 crane = msimeCrane;
                 rust-overlay = inputs.msime.inputs.rust-overlay;
               }).packages;
-            # 上游 nix 打包全靠 lib.fileset 白名单选源码（default.nix 的 cargoSources、
-            # desktop.nix 的前端 src 等），而 2026-10-24/25 的提交让 crates 与 packages/ui
-            # 引用了白名单外的根目录文件：plugins/phrase_table/latex-symbols/symbols.tsv
-            # （engine/symbol_groups.rs include_str!，c289dd69）与
-            # resources/keyboard-skin-presets.json（packages/ui 皮肤预设，da0e42f7）。
-            # 文件在上游 git 树里存在、构建树里没有 → cargo 报 include_str! 找不到、
-            # vite 报 Module not found。给这层 lib 的 fileset.toSource 包一层，统一把
-            # 两个文件并进白名单，经 .override { lib } 作用于 host-api/mcp/desktop
-            # 三个包（fcitx5 自身 src 不缺文件，不动）。上游修好 fileset 后整段 let
-            # 可删；多并的文件对修好的上游是幂等的。
+            # 上游 nix 打包全靠 lib.fileset 白名单选源码，而 2026-10-24/25 的提交
+            # 让 crates 与 packages/ui 引用了白名单外的两个根目录文件
+            # （symbols.tsv 与 keyboard-skin-presets.json）。文件在上游 git 树里存在、
+            # 构建树里没有 → cargo 报 include_str! 找不到、vite 报 Module not found。
+            # 给这层 lib 的 fileset.toSource 包一层把两个文件并进白名单，经
+            # .override { lib } 作用于 host-api/mcp/desktop 三个包（fcitx5 自身 src
+            # 不缺文件，不动）。上游修好 fileset 后整段 let 可删；多并的文件对
+            # 修好的上游是幂等的。
             msimeLibFixed = prev.lib.extend (
               lself: lprev: {
                 fileset = lprev.fileset // {
@@ -259,7 +251,6 @@ in
     # nixos-upgrade.service 以 root 运行且 HOME=/root，读不到用户 ~/.gitconfig，
     # libgit2 因仓库属主非 root 而拒绝访问。必须在系统级 /etc/gitconfig 放开
     # safe.directory，否则 autoUpgrade 每周必然失败。
-    # programs.git.enable 默认为 false：不开启则 /etc/gitconfig 根本不会生成。
     programs.git.enable = true;
     programs.git.config.safe.directory = [
       config.mySystem.configDir
@@ -270,8 +261,7 @@ in
       enable = true;
       settings = {
         # 允许密码登录：有意为之——SSH 仅用于局域网登录，不暴露公网。
-        # server 角色（modules/nixos/profiles/server.nix）面向不可信网络，
-        # 会用 mkForce 关掉密码认证改走密钥；其它角色沿用此默认。
+        # server 角色面向不可信网络，会用 mkForce 关掉密码认证改走密钥。
         PasswordAuthentication = true;
         # 禁止root登录
         PermitRootLogin = "no";

@@ -52,19 +52,13 @@
   libxkbcommon,
   wayland,
   libglvnd,
-}:
+}@deps:
 let
   version = "0.8.0";
 
-  sources = {
-    x86_64-linux = {
-      asset = "amd64";
-      hash = "sha256-RwSMg3CP36RjjlS9X1ULcyWp90Q7VLcA11/e1lDaahc=";
-    };
-    aarch64-linux = {
-      asset = "arm64";
-      hash = "sha256-2hivjtxdDhkpdfXXdOZuf1nu1OHw6NFW6zm55Iz9qCE=";
-    };
+  sources = (import ../lib).linuxReleaseSources {
+    amd64 = "sha256-RwSMg3CP36RjjlS9X1ULcyWp90Q7VLcA11/e1lDaahc=";
+    arm64 = "sha256-2hivjtxdDhkpdfXXdOZuf1nu1OHw6NFW6zm55Iz9qCE=";
   };
 
   source =
@@ -96,39 +90,10 @@ let
     libglvnd
   ];
 in
-stdenvNoCC.mkDerivation {
+(import ../lib).mkMygoBinary deps {
   pname = "dalibre";
-  inherit version;
-
-  src = fetchurl {
-    url = "https://github.com/djyde/dalibre/releases/download/v${version}/dalibre-${version}-linux-${source.asset}.tar.gz";
-    hash = source.hash;
-  };
-
-  nativeBuildInputs = [
-    autoPatchelfHook
-    # 放在 hook 之后即可：它把 $out/bin 里的 patchelf 覆盖成 0.19.2，
-    # auto-patchelf 执行时取到的是这一份。
-    patchelfUnstable
-    copyDesktopItems
-    imagemagick
-  ];
-
-  # DT_NEEDED 里只有 libc/libdl/libpthread，autoPatchelf 补它们
-  buildInputs = [ glib ];
-
-  # dlopen 的库不在 DT_NEEDED 里，靠 runtimeDependencies 写进 RPATH
-  runtimeDependencies = runtimeLibs;
-
-  # 上游 tar.gz 没有顶层目录（dalibre / dalibre.desktop / *.png 平铺），
-  # 不设 sourceRoot 时 unpackPhase 会报 "produced no directories"。
-  sourceRoot = ".";
-
-  # 预编译产物：不 configure / 不 build。Go 二进制 strip 无收益，
-  # 且会抹掉上游的构建信息。
-  dontConfigure = true;
-  dontBuild = true;
-  dontStrip = true;
+  repo = "djyde/dalibre";
+  inherit version source runtimeLibs;
 
   installPhase = ''
     runHook preInstall
@@ -150,43 +115,28 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  desktopItems = [
-    (makeDesktopItem {
-      name = "dalibre";
-      exec = "dalibre %U";
-      icon = "dalibre";
-      desktopName = "Dalibre";
-      genericName = "E-book Library Manager";
-      comment = "Read and write calibre libraries";
-      categories = [
-        "Office"
-        "Utility"
-      ];
-      keywords = [
-        "ebook"
-        "calibre"
-        "library"
-      ];
-      mimeTypes = [
-        "application/epub+zip"
-        "application/x-mobipocket-ebook"
-      ];
-      startupNotify = true;
-      startupWMClass = "dalibre";
-    })
-  ];
+  desktopItem = {
+    exec = "dalibre %U";
+    desktopName = "Dalibre";
+    genericName = "E-book Library Manager";
+    comment = "Read and write calibre libraries";
+    categories = [
+      "Office"
+      "Utility"
+    ];
+    keywords = [
+      "ebook"
+      "calibre"
+      "library"
+    ];
+    mimeTypes = [
+      "application/epub+zip"
+      "application/x-mobipocket-ebook"
+    ];
+  };
 
   meta = {
     description = "Native e-book library manager for calibre libraries";
     homepage = "https://dalibre.randynamic.org/";
-    changelog = "https://github.com/djyde/dalibre/releases/tag/v${version}";
-    # 上游仓库没有 LICENSE 文件，按未授权处理
-    license = lib.licenses.unfree;
-    mainProgram = "dalibre";
-    platforms = [
-      "x86_64-linux"
-      "aarch64-linux"
-    ];
-    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
   };
 }

@@ -15,33 +15,16 @@
 # 以及导入所有主机共享的 common 层。dev 与 gui 层由各角色 profile 组合，
 # 不在这里无条件导入——服务器/WSL 不应被动继承工作站能力。
 {
-  config,
+  myLib,
   lib,
   ...
 }:
 {
-  options.myHome.cli.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "启用 CLI/TUI 用户环境（shell、编辑器、CLI 工具）";
-  };
-
-  options.myHome.dev.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "启用语言工具链（Go / Node / Rust / Python / C++ 等）";
-  };
-
-  options.myHome.gui.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "启用 GUI 用户配置（跨平台 GUI 应用与平台专属应用）";
-  };
-
-  options.myHome.desktop.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "启用 Linux 桌面会话（Niri / Noctalia / 主题）";
+  options.myHome = {
+    cli.enable = myLib.enabledOption "启用 CLI/TUI 用户环境（shell、编辑器、CLI 工具）";
+    dev.enable = myLib.enabledOption "启用语言工具链（Go / Node / Rust / Python / C++ 等）";
+    gui.enable = myLib.enabledOption "启用 GUI 用户配置（跨平台 GUI 应用与平台专属应用）";
+    desktop.enable = myLib.enabledOption "启用 Linux 桌面会话（Niri / Noctalia / 主题）";
   };
 
   options.myHome.appearance.switchTargets = lib.mkOption {

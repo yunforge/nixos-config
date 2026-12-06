@@ -50,18 +50,14 @@ in
       union # 实验性全局主题
     ];
 
-    # plasma6 模块以 `mkDefault true` 打开 programs.kde-pim，会装进 KDE PIM 全家桶：
-    # 基础层 akonadi / akonadi-import-wizard / kdepim-runtime，加上默认继承的子开关
-    # KMail（kmail / kmail-account-wizard / akonadiconsole / akonadi-search）、
-    # Kontact，以及 Merkuro（merkuro / kcontacts / akonadi-contacts）。本机不用
-    # 邮件、日历、通讯录这套，整体关闭；上游安装镜像也以普通赋值 false 覆盖该默认值。
+    # plasma6 模块以 `mkDefault true` 打开 programs.kde-pim，会装进 KDE PIM 全家桶
+    #（akonadi / KMail / Kontact / Merkuro）。本机不用邮件、日历、通讯录，整体关闭。
     programs.kde-pim.enable = false;
 
-    # 登录默认进入 Plasma。注意冲突点：plasma6 模块自身以 `mkDefault "plasma"`
-    # 声明本项，而 niri 模块以 `mkDefault "niri"` 声明，两个同优先级（1000）的
-    # mkDefault 取值不同会直接报 conflicting definition values。这里改用普通赋值
-    # （优先级 100）明确选 plasma，既压过两个 mkDefault，又只在启用 plasma 的主机
-    # 上生效（纯 niri 主机不受影响，仍是 niri 默认）。
+    # 登录默认进入 Plasma。冲突点：plasma6 模块自身以 `mkDefault "plasma"` 声明，
+    # niri 模块以 `mkDefault "niri"` 声明，两个同优先级（1000）的 mkDefault 取值不同
+    # 会直接报 conflicting definition values。这里用普通赋值（优先级 100）明确选
+    # plasma，既压过两个 mkDefault，又只在启用 plasma 的主机上生效。
     services.displayManager.defaultSession = "plasma";
 
     # KConfig 先读取用户的 kwinrc；系统级默认值也适用于还没有选过输入法的账户。
@@ -71,13 +67,11 @@ in
     '';
 
     # 输入法（fcitx5）在 KDE Wayland 下必须由 KWin 亲自拉起：KWin 只在 startSession
-    # 时按 kwinrc `[Wayland] InputMethod` 用
-    # QProcess 启动配置的命令，并给它一条专用 Wayland 连接（WAYLAND_SOCKET）；只有承担
-    # input-method-v2 角色的那条连接，text-input 上下文才会被送到 fcitx。若让 XDG
-    # autostart 的 systemd 单元先拉起一个普通 fcitx 实例，KWin 拿不到该角色，应用就只剩
-    # 英文（实测 fcitx 端 `Group [wayland:] has 0 InputContext(s)` 而 KWin `.active=true`）。
-    # 故 KDE 会话让 autostart 空转，交由 KWin 启动；niri 仍由 systemd 单元托管
-    # （`systemctl --user restart app-org.fcitx.Fcitx5@autostart.service` 与 journal 不变）。
+    # 时按 kwinrc `[Wayland] InputMethod` 用 QProcess 启动配置的命令，并给它一条专用
+    # Wayland 连接（WAYLAND_SOCKET）；只有承担 input-method-v2 角色的那条连接，
+    # text-input 上下文才会被送到 fcitx。若让 XDG autostart 的 systemd 单元先拉起一个
+    # 普通 fcitx 实例，KWin 拿不到该角色，应用就只剩英文。故 KDE 会话让 autostart
+    # 空转，交由 KWin 启动；niri 仍由 systemd 单元托管。
     # 覆盖包自带的 /run/current-system/sw/etc/xdg/autostart/…：XDG_CONFIG_DIRS 中
     # /etc/xdg 先于 /run/current-system/sw/etc/xdg，故本文件胜出。
     environment.etc."xdg/autostart/org.fcitx.Fcitx5.desktop".text = ''
@@ -98,24 +92,19 @@ in
       X-KDE-StartupNotify=false
     '';
 
-    # KWin 的 NVIDIA workaround。KDE 桌面的光标主题/尺寸不在这里设置：
-    # XCURSOR_* 已不再由 NixOS 全局注入（见 modules/nixos/desktop/env.nix），
-    # KWin 回落到 kcminputrc；该文件由 HM 的 kde-appearance.nix 在激活时写入
-    # （Bibata-Modern-Ice / 24），其余键仍由 Plasma 运行时维护。
+    # KWin 的 NVIDIA workaround。KDE 桌面的光标主题/尺寸不在这里设置：XCURSOR_*
+    # 已不再由 NixOS 全局注入（见 modules/nixos/desktop/env.nix），KWin 回落到
+    # kcminputrc；该文件由 HM 的 kde-appearance.nix 在激活时写入。
     #
     # `KWIN_DRM_NO_DIRECT_SCANOUT=1`：KWin 6.8 在 NVIDIA 上反复尝试 direct scanout，
     # 交换链缓冲区分配失败时会在「直扫」与「合成」两条管线之间来回切换，表现为外接屏
     # 亮度/伽马快速闪烁，日志同步刷 `Failed to allocate a graphics buffer for a
-    # swapchain`（KDE bug 527184；本机 6.8.2 + 595.112.07 仍复现）。关掉直扫强制走
-    # 合成管线可同时消除闪烁与报错，代价是少一条省电路径。
+    # swapchain`（KDE bug 527184）。关掉直扫强制走合成管线可同时消除闪烁与报错，
+    # 代价是少一条省电路径。
     #
-    # 注意：`environment` 选项默认会顺带注入 NixOS 的最小 PATH
-    # （`enableDefaultPath` 把 `systemd.defaultPath` 追加进单元的 PATH），而 KWin 单元
-    # 本是包提供的，靠继承会话 PATH 找到 `/run/current-system/sw/bin/Xwayland`。一旦
-    # drop-in 用最小 PATH 覆盖掉它，KWin 找不到 Xwayland 会静默挂起 —— 表现就是进 KDE
-    # 后黑屏（实测：minimal PATH 下 `kwin_wayland_wrapper --virtual` 无输出、rc=124；
-    # 加上 `:/run/current-system/sw/bin` 即正常启动）。故关掉默认 PATH，让单元继续继承
-    # 会话 PATH；drop-in 里只保留 KWin 自己的变量。
+    # 注意：必须同时关掉 enableDefaultPath —— 它会注入 NixOS 的最小 PATH，而 KWin
+    # 单元靠继承会话 PATH 找 `/run/current-system/sw/bin/Xwayland`；用最小 PATH
+    # 覆盖掉它会让 KWin 找不到 Xwayland 而静默挂起（表现是进 KDE 后黑屏）。
     systemd.user.services."plasma-kwin_wayland" = {
       overrideStrategy = "asDropin";
       enableDefaultPath = false;
@@ -125,16 +114,15 @@ in
     };
 
     # Plasma 6.8 注销竞态（KDE bug 527660）：plasma-shutdown 的 logoutComplete()
-    # 用 `plasma-workspace.target` 是否仍 active 判断是不是 systemd 会话；实测该
-    # target 此时已经停止，于是走了旧分支，没有执行 StopUnit graphical-session.target，
-    # 旧 graphical target 残留 active。下一次登录时，XDG autostart 单元只写
-    # `After=graphical-session.target`，该条件立即满足，plasma-fallback-session-restore
-    # 等应用会在 KWin 建出 Wayland socket 前启动，Qt 初始化 wayland 插件失败并 SIGABRT。
+    # 用 `plasma-workspace.target` 是否仍 active 判断是不是 systemd 会话；该 target
+    # 此时已经停止，于是没执行 StopUnit graphical-session.target，旧 graphical target
+    # 残留 active。下一次登录时 XDG autostart 只写 `After=graphical-session.target`，
+    # 条件立即满足，plasma-fallback-session-restore 等应用会在 KWin 建出 Wayland
+    # socket 前启动，Qt 初始化 wayland 插件失败并 SIGABRT。
     #
-    # 让 graphical target 随 workspace target 一起停：下一次登录时 autostart 必须等
+    # 让 graphical target 随 workspace target 一起停：下次登录 autostart 必须等
     # graphical target 重新到达，而它会等 plasma-workspace.target → plasma-core.target
     # （后者 After=plasma-kwin_wayland.service），因此不会再抢跑。
-    # 上游给的 `startkderc` `systemdBoot=false` workaround 会关掉 systemd 会话管理，不采用。
     systemd.user.targets."graphical-session" = {
       overrideStrategy = "asDropin";
       partOf = [ "plasma-workspace.target" ];

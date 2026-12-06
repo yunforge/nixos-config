@@ -7,11 +7,10 @@
 # star，GPL-3.0；0.9.4 的 NVIDIA 渲染回归已在 0.9.5 修复，见 docs/packages.md）。
 #
 # 为什么用上游预编译 deb 而不是源码构建：nixpkgs 那份走
-# flutter335.buildFlutterApplication 从源码编，每个上游版本要同步三份钉子——
-# pubspec.lock.json、git-hashes.json（flutter 的 git 依赖）、core 的 vendorHash
-# （Go 侧）。三份钉子任一没跟上就构建失败，这正是它在 nixpkgs 里停更的原因。
-# 上游给每个版本发 linux-{amd64,arm64}.deb 与 SHA256SUMS，故这里只钉版本 +
-# 一个哈希，升级只改两行。
+# flutter335.buildFlutterApplication 从源码编，每个上游版本要同步三份钉子
+# （pubspec.lock.json、git-hashes.json、core 的 vendorHash），任一没跟上就构建
+# 失败 —— 这正是它在 nixpkgs 里停更的原因。上游给每个版本发 deb 与 SHA256SUMS，
+# 故这里只钉版本 + 一个哈希。
 #
 # 目录布局不能改：上游 lib/common/path.dart 用
 #   dirname(Platform.resolvedExecutable) 拼出 FlClashCore 与 FlClashHelperService，
@@ -57,15 +56,9 @@ let
   version = "0.9.5";
 
   # 上游每个版本只发这两个平台的 deb，资产名见 release 页
-  sources = {
-    x86_64-linux = {
-      asset = "amd64";
-      hash = "sha256-Ng/ujhLTQ00Znnc/o0lNBkaVu7a2bz0QvsUDAXMj/9g=";
-    };
-    aarch64-linux = {
-      asset = "arm64";
-      hash = "sha256-292D2F0VDUT77Yzh65RumXTctdC4Tq061P5hZG3Dsw8=";
-    };
+  sources = (import ../lib).linuxReleaseSources {
+    amd64 = "sha256-Ng/ujhLTQ00Znnc/o0lNBkaVu7a2bz0QvsUDAXMj/9g=";
+    arm64 = "sha256-292D2F0VDUT77Yzh65RumXTctdC4Tq061P5hZG3Dsw8=";
   };
 
   source =

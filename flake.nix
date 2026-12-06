@@ -111,61 +111,27 @@
 
       # NixOS 角色模块（系统层）：决定某类设备启用哪些系统能力。
       # 主机套用对应角色后再追加硬件差异，不再自己拼系统能力组合。
-      nixosProfiles = {
-        workstation = ./modules/nixos/profiles/workstation.nix;
-        server = ./modules/nixos/profiles/server.nix;
-        wsl = ./modules/nixos/profiles/wsl.nix;
-      };
+      mkNixosHost =
+        host: role:
+        lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit inputs myLib; };
+          modules = nixosCore ++ [
+            (./modules/nixos/profiles + "/${role}.nix")
+            (./hosts + "/${host}")
+            (mkHomeManager { profile = ./modules/home-manager/profiles + "/${role}.nix"; })
+          ];
+        };
     in
     {
       # ==========================================
       # NixOS 配置
       # ==========================================
-      nixosConfigurations = {
-        # 台式机（KDE Plasma 桌面）— workstation 角色
-        desktop = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs myLib; };
-          modules = nixosCore ++ [
-            nixosProfiles.workstation
-            ./hosts/desktop
-            (mkHomeManager { profile = ./modules/home-manager/profiles/workstation.nix; })
-          ];
-        };
-
-        # 笔记本（KDE Plasma 桌面）— workstation 角色
-        laptop = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs myLib; };
-          modules = nixosCore ++ [
-            nixosProfiles.workstation
-            ./hosts/laptop
-            (mkHomeManager { profile = ./modules/home-manager/profiles/workstation.nix; })
-          ];
-        };
-
-        # 服务器（无桌面）— server 角色
-        server = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs myLib; };
-          modules = nixosCore ++ [
-            nixosProfiles.server
-            ./hosts/server
-            (mkHomeManager { profile = ./modules/home-manager/profiles/server.nix; })
-          ];
-        };
-
-        # WSL（仅 CLI/TUI）— wsl 角色
-        wsl = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs myLib; };
-          modules = nixosCore ++ [
-            nixosProfiles.wsl
-            ./hosts/wsl
-            (mkHomeManager { profile = ./modules/home-manager/profiles/wsl.nix; })
-          ];
-        };
-
+      nixosConfigurations = lib.mapAttrs mkNixosHost {
+        desktop = "workstation";
+        laptop = "workstation";
+        server = "server";
+        wsl = "wsl";
       };
 
       # ==========================================

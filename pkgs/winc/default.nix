@@ -4,10 +4,9 @@
 # 每个版本发 deb / rpm / AppImage，这里取官方 x86_64 deb，升级只改 version + 哈希。
 #
 # 它不是 Electron：界面由自带的 tiny-skia / softbuffer 渲染，窗口层用 winit，
-# 终端通过独立的 winc-pty 进程通信。主二进制 DT_NEEDED 只有 libc / libgcc /
-# libm / libdl / libpthread；X11 / XCB / Xcursor / Xi / Xrandr / Wayland /
-# xkbcommon / fontconfig 全部运行时 dlopen，autoPatchelfHook 发现不了，故用
-# runtimeDependencies 把它们写进 RPATH。
+# 终端通过独立的 winc-pty 进程通信。主二进制 DT_NEEDED 只有 libc / libgcc / libm /
+# libdl / libpthread；X11 / XCB / Xcursor / Xi / Xrandr / Wayland / xkbcommon /
+# fontconfig 全部运行时 dlopen，故用 runtimeDependencies 把它们写进 RPATH。
 #
 # 目录约束（不要合并/挪动）：
 #   - winc 与 winc-pty 必须同在 $out/bin：终端助手按主程序同级路径查找。

@@ -1,10 +1,8 @@
 # typora —— Markdown 编辑器（上游 Typora，v2 目前只发 beta 通道）
 #
-# 为什么自己打包：nixpkgs 的 typora 仍钉在 1.14.9；上游 2.0 只在
-# https://download.typora.io/v2/linux 的 beta apt / rpm 仓库发布（当前
-# 2.0.0~beta4），nixpkgs 尚未收录。这里直接跟官方 beta 仓库的 deb，升级不受
-# nixpkgs 节奏影响。注意这是 beta：上游稳定渠道仍是 1.x，2.0 转正后可以
-# 继续用本包（改 upstreamVersion 与哈希即可），或回退到 prev.typora。
+# 为什么自己打包：nixpkgs 的 typora 仍钉在 1.14.9；上游 2.0 只在 beta apt 仓库
+# 发布（当前 2.0.0~beta4），nixpkgs 尚未收录。2.0 转正后可继续用本包（改
+# upstreamVersion 与哈希即可），或回退到 prev.typora。
 #
 # 版本号里的 `~`：deb 版本是 2.0.0~beta4，而 Nix store 路径不允许 `~`，故
 # derivation 的 version 写成 2.0.0-beta4；URL 里保留上游原样的 upstreamVersion。
@@ -14,8 +12,8 @@
 # 包装器 $out/bin/typora 只负责 exec 真实二进制 typora-beta。
 #
 # 沙箱：deb 里的 chrome-sandbox 是 setuid（rwsr-xr-x），构建沙箱无法恢复该位，
-# 故走 dpkg-deb --fsys-tarfile + tar --no-same-permissions（与 folo 同法）。
-# 上游 postinst 会写 apt 源和 AppArmor profile，Nix 包不执行它；升级靠改本包。
+# 故走 dpkg-deb --fsys-tarfile + tar --no-same-permissions。
+# 上游 postinst 会写 apt 源和 AppArmor profile，Nix 包不执行它。
 #
 # 升级步骤：
 #   1. 取 beta 仓库的 Version / Filename / SHA256：

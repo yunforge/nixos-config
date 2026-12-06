@@ -1,5 +1,5 @@
 # transel —— 划词翻译 / 截图 OCR（上游 pannanxu/transel）
-{
+deps@{
   lib,
   rustPlatform,
   fetchFromGitHub,
@@ -60,23 +60,13 @@ rustPlatform.buildRustPackage {
     rustPlatform.bindgenHook
   ];
 
+  # GTK + 托盘；图形栈（字体 / GL / Wayland / X11）与 disktree 共用同一份清单
   buildInputs = [
     gtk3
     libappindicator-gtk3
-    fontconfig
-    freetype
-    libGL
-    libxkbcommon
-    wayland
-    libx11
-    libxcb
-    libxcb-util
-    libxcb-keysyms
-    libxcb-wm
-    libxcb-image
-    libxcb-render-util
-    libxcb-cursor
-    vulkan-loader
+  ]
+  ++ ((import ../lib).libSets deps).winit
+  ++ [
     openssl
     dbus
     zstd

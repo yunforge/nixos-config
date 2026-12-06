@@ -9,23 +9,10 @@
 #
 # 主机（hosts/desktop、hosts/laptop）不再自己拼这套组合，只声明硬件与显示器
 # 等真实差异。服务器 / WSL / MacBook 不导入本文件，因此不会被动继承工作站能力。
-{
-  lib,
-  osConfig,
-  ...
-}:
-{
-  # CLI/TUI、开发工具链与 GUI 应用独立于本机是否提供桌面会话。
-  config = {
-    myHome.cli.enable = lib.mkDefault true;
-    myHome.dev.enable = lib.mkDefault true;
-    myHome.gui.enable = lib.mkDefault true;
-    myHome.desktop.enable = lib.mkDefault osConfig.mySystem.desktop.enable;
-  };
-
-  imports = [
-    ../dev
-    ../gui
-    ../platform/linux.nix
-  ];
+{ myLib, osConfig, ... }:
+myLib.homeProfile {
+  platform = ../platform/linux.nix;
+  modules = [ ../gui ];
+  gui = true;
+  desktop = osConfig.mySystem.desktop.enable;
 }

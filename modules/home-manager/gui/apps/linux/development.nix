@@ -1,13 +1,12 @@
 # 开发工具
 {
   lib,
+  myLib,
   config,
   pkgs,
   ...
 }:
 let
-  cfg = config.myHome.gui.apps.development;
-  guiCfg = config.myHome.gui;
 
   # skiko 渲染层依赖的运行时库。nixpkgs master 的 jetbrains 包装器把
   # LD_LIBRARY_PATH 清空，导致 libskiko-linux-x64.so 加载不到 libGL.so.1，
@@ -44,20 +43,12 @@ let
     };
   });
 in
-{
-  options.myHome.gui.apps.development.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "启用开发工具应用";
-  };
-
-  config = lib.mkIf (cfg.enable && guiCfg.enable) {
-    home.packages = with pkgs; [
-      (wrapJb "clion" clion)
-      winc # 代码编辑器（原生 Rust，自维护包见 pkgs/winc）
-      geetree # Git 客户端（闭源 GPUI，自维护包见 pkgs/geetree）
-      qtcreator # QT
-      heidisql # 数据库
-    ];
-  };
+myLib.guiAppModule config "development" "启用开发工具应用" {
+  home.packages = with pkgs; [
+    (wrapJb "clion" clion)
+    winc # 代码编辑器（原生 Rust，自维护包见 pkgs/winc）
+    geetree # Git 客户端（闭源 GPUI，自维护包见 pkgs/geetree）
+    qtcreator # QT
+    heidisql # 数据库
+  ];
 }

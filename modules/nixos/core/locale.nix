@@ -1,10 +1,36 @@
 # NixOS 本地化配置
 {
   config,
+  lib,
   pkgs,
   myLib,
   ...
 }:
+let
+  sansFallback = "Noto Sans CJK SC";
+  monoFamily = "Maple Mono Normal NL NF CN";
+  monoFallbacks = [
+    "LXGW WenKai Mono"
+    "Noto Sans Mono CJK SC"
+  ];
+
+  familyFallbackRule =
+    family: fallbacks:
+    lib.concatStringsSep "\n" (
+      [
+        "  <match target=\"pattern\">"
+        "    <test qual=\"any\" name=\"family\">"
+        "      <string>${family}</string>"
+        "    </test>"
+      ]
+      ++ lib.concatMap (fallback: [
+        "    <edit name=\"family\" mode=\"append\" binding=\"weak\">"
+        "      <string>${fallback}</string>"
+        "    </edit>"
+      ]) fallbacks
+      ++ [ "  </match>" ]
+    );
+in
 {
   # 时区
   time.timeZone = "Asia/Shanghai";
@@ -72,12 +98,12 @@
     # 对不读 localConf 的客户端也有效。
     sansSerif = [
       myLib.theme.fontSans
-      "Noto Sans CJK SC"
+      sansFallback
     ];
     # 宋体对位 macOS 的 Songti SC；Noto Serif CJK 的拉丁字形本就是
     # Source Serif 血统，中英文衬线一支全覆盖
     serif = [ "Noto Serif CJK SC" ];
-    monospace = [ "Maple Mono Normal NL NF CN" ];
+    monospace = [ monoFamily ];
   };
 
   # 优先级高于 defaultFonts；给非主字体的中文家族名补一条全量 CJK 兜底
@@ -94,52 +120,20 @@
       <!-- 主字体 PingFang SC 缺字（谚文、罕用汉字）→ 追加 Noto Sans CJK SC 兜底。
            这条在 PingFang 还是「国产 Qt 应用硬编码的家族名」时就有；主字体换成
            PingFang 后它顺带成了主字体的缺字兜底，语义不变。 -->
-      <match target="pattern">
-        <test qual="any" name="family">
-          <string>PingFang SC</string>
-        </test>
-        <edit name="family" mode="append" binding="weak">
-          <string>Noto Sans CJK SC</string>
-        </edit>
-      </match>
+    ${familyFallbackRule "PingFang SC" [ sansFallback ]}
 
       <!-- 衬线/宋体中文家族 → 追加 Noto Serif CJK SC 兜底 -->
-      <match target="pattern">
-        <test qual="any" name="family">
-          <string>LXGW WenKai</string>
-        </test>
-        <edit name="family" mode="append" binding="weak">
-          <string>Noto Serif CJK SC</string>
-        </edit>
-      </match>
+    ${familyFallbackRule "LXGW WenKai" [ "Noto Serif CJK SC" ]}
 
       <!-- 等宽上下文的中文回退要用 LXGW WenKai **Mono**（比例版会破中文对齐），
            再兜 Noto Sans Mono CJK SC 补全量覆盖。fontconfig 无法从任意家族名判断
            「这是等宽请求」，只能逐名列举：泛 monospace 与默认等宽家族（ghostty
            自己显式配了 WenKai Mono，不依赖这条）。必须放在下面那条全局 append
            之前，让 Mono 变体排在比例版前面。 -->
-      <match target="pattern">
-        <test qual="any" name="family">
-          <string>monospace</string>
-        </test>
-        <edit name="family" mode="append" binding="weak">
-          <string>LXGW WenKai Mono</string>
-        </edit>
-        <edit name="family" mode="append" binding="weak">
-          <string>Noto Sans Mono CJK SC</string>
-        </edit>
-      </match>
-      <match target="pattern">
-        <test qual="any" name="family">
-          <string>Maple Mono Normal NL NF CN</string>
-        </test>
-        <edit name="family" mode="append" binding="weak">
-          <string>LXGW WenKai Mono</string>
-        </edit>
-        <edit name="family" mode="append" binding="weak">
-          <string>Noto Sans Mono CJK SC</string>
-        </edit>
-      </match>
+    ${lib.concatMapStringsSep "\n" (family: familyFallbackRule family monoFallbacks) [
+      "monospace"
+      monoFamily
+    ]}
 
       <!-- 兜底：任何请求的家族都追加全量中文字体，避免 Qt 短回退链够不到 -->
       <match target="pattern">

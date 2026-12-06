@@ -9,7 +9,7 @@
 #
 # 版本升级：改 version / rev，按报错重算 cargoHash：
 #   nix build --no-link .#disktree   # 用 lib.fakeHash 先跑一次，报告里给出 got:
-{
+deps@{
   lib,
   rustPlatform,
   fetchFromGitHub,
@@ -57,21 +57,8 @@ rustPlatform.buildRustPackage {
     makeBinaryWrapper
   ];
 
-  buildInputs = [
-    fontconfig
-    freetype
-    libGL
-    libxkbcommon
-    wayland
-    libx11
-    libxcb
-    libxcb-util
-    libxcb-keysyms
-    libxcb-wm
-    libxcb-image
-    libxcb-render-util
-    libxcb-cursor
-    vulkan-loader
+  # GPUI 栈：字体 / GL / Wayland / X11 一整套（与 transel 共用同一份清单）
+  buildInputs = ((import ../lib).libSets deps).winit ++ [
     alsa-lib
     openssl
     zstd

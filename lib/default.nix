@@ -77,9 +77,42 @@ let
         ${desktopFilePatch}
       '';
     };
+  enabledOption =
+    description:
+    lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      inherit description;
+    };
 in
 {
-  inherit wrapQtXWayland;
+  inherit wrapQtXWayland enabledOption;
+
+  languageModule = config: name: description: settings: {
+    options.myHome.cli.dev.${name}.enable = enabledOption description;
+    config = lib.mkIf (config.myHome.cli.dev.${name}.enable && config.myHome.dev.enable) settings;
+  };
+
+  guiAppModule = config: name: description: settings: {
+    options.myHome.gui.apps.${name}.enable = enabledOption description;
+    config = lib.mkIf (config.myHome.gui.apps.${name}.enable && config.myHome.gui.enable) settings;
+  };
+
+  homeProfile =
+    {
+      platform,
+      modules ? [ ],
+      gui ? false,
+      desktop ? false,
+    }:
+    {
+      imports = [ ../modules/home-manager/dev ] ++ modules ++ [ platform ];
+      myHome = lib.mapAttrs (_: value: { enable = lib.mkDefault value; }) {
+        cli = true;
+        dev = true;
+        inherit gui desktop;
+      };
+    };
 
   # 外观主题的家族名常量：同一批字体/光标主题被系统层（fontconfig 回退链、
   # SDDM greeter）与用户层（GTK settings.ini、Qt、Noctalia）按名解析。

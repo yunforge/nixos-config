@@ -16,12 +16,8 @@
 #
 # 运行时依赖：主二进制的 DT_NEEDED 只有 libgcc_s / libm / libc，X11 / Wayland /
 # GL / Vulkan / D-Bus 全走 dlopen（winit、glutin、ash 的 -dl 绑定）。故用
-# autoPatchelf 的 runtimeDependencies 把库写进 RPATH（与 dalibre / pulse 同一做法，
-# 清单取自二进制里 dlopen 的 soname）：
-#   X11: libX11 / libX11-xcb / libxcb / libXi / libXrender / libXcursor
-#   输入: libxkbcommon（含 -x11）/ wayland（client + egl）
-#   GL: libglvnd（libGL/libEGL）；Vulkan 可选项见「View → Draw with → Vulkan」
-#   D-Bus: libdbus-1
+# autoPatchelf 的 runtimeDependencies 把库写进 RPATH（清单取自二进制里 dlopen
+# 的 soname，逐项见 docs/packages.md）。
 #
 # 已知限制（Nix store 只读，详见 docs/quirks.md）：
 #   - 应用内「检查更新」会把新版本写回可执行文件所在目录，必然失败；升级改这里。

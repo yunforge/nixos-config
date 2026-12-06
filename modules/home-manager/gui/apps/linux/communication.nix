@@ -1,14 +1,11 @@
 # 通讯工具
 {
-  lib,
   config,
   pkgs,
   myLib,
   ...
 }:
 let
-  cfg = config.myHome.gui.apps.communication;
-  guiCfg = config.myHome.gui;
 
   # 微信内嵌的 Chromium(WeChatAppEx) 在 Ozone/X11 下按 `XCURSOR_SIZE`（物理像素）
   # 在其光标主题里挑“最接近的位图”，**不会**再乘设备缩放比。桌面（KWin 逻辑 24 ×1.5）
@@ -57,21 +54,13 @@ let
     '';
   };
 in
-{
-  options.myHome.gui.apps.communication.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "启用通讯工具";
-  };
-
-  config = lib.mkIf (cfg.enable && guiCfg.enable) {
-    home.packages = with pkgs; [
-      discord
-      telegram-desktop
-      godwit # AI 邮件客户端（自维护包，见 pkgs/godwit）
-      wechat-scaled # 微信
-      wemeet # 腾讯会议
-      qq
-    ];
-  };
+myLib.guiAppModule config "communication" "启用通讯工具" {
+  home.packages = with pkgs; [
+    discord
+    telegram-desktop
+    godwit # AI 邮件客户端（自维护包，见 pkgs/godwit）
+    wechat-scaled # 微信
+    wemeet # 腾讯会议
+    qq
+  ];
 }

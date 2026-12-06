@@ -10,14 +10,12 @@
 # ⚠️ 正文空白修复：Godwit 1.44.0 的 go.mod 仍锁 mygo v0.10.0，而 GDK 在 NixOS
 # 下可能报告非法屏幕 DPI（-1/0/1/2），WebKitGTK 2.50+ 据此算出负的页面缩放，
 # 邮件正文页从不布局。mygo v0.11.0 已修复但尚未进入 Godwit 发布版。这里用
-# LD_PRELOAD 把非法分辨率改成 96：mygo 与 WebKitGTK 拿到的都是正常值，效果等同
-# 升级 mygo，且升级 Godwit 只需改 deb 版本与哈希。注意返回类型必须是 gdouble
-# （见 gdk-res-shim.c），写成 int 的话调用方读 xmm0 只会拿到垃圾值。
-# 上游修复进入 Godwit 后可以删除这个 shim（见 docs/quirks.md）。
+# LD_PRELOAD 把非法分辨率改成 96，效果等同升级 mygo。注意返回类型必须是 gdouble
+# （见 gdk-res-shim.c）。上游修复进入 Godwit 后可删除这个 shim（见 docs/quirks.md）。
 #
 # ⚠️ 窗口首次 configure 可能拿到非法尺寸，mygo 的 WebKit surface 画不出来，
-# 表现为整窗黑或刚启动就打开邮件时正文空白。包装器会在窗口出现后通过
-# niri / KWin 触发一次尺寸变化，强制重新 configure（原 ~/Apps 脚本的同一套兜底）。
+# 表现为整窗黑。包装器会在窗口出现后通过 niri / KWin 触发一次尺寸变化，
+# 强制重新 configure。
 #
 # 升级步骤：
 #   1. curl -sIL https://godwit.email/download/linux-amd64 看重定向到哪个版本；
@@ -77,7 +75,7 @@
   libpng,
   libjpeg,
   wayland,
-}:
+}@deps:
 let
   version = "1.44.0";
 
@@ -86,19 +84,16 @@ let
     hash = "sha256-PjdmoopIiJ70IdM3jphS658pdBY8E7E8/+H1RrMu7zc=";
   };
 
-  app = stdenvNoCC.mkDerivation {
-    pname = "godwit-unwrapped";
-    inherit version src;
+  meta = {
+    description = "AI-native email client";
+    homepage = "https://godwit.email";
+    license = lib.licenses.agpl3Only;
+    platforms = [ "x86_64-linux" ];
+  };
 
-    nativeBuildInputs = [ dpkg ];
-
-    unpackPhase = ''
-      runHook preUnpack
-      # dpkg-deb -x 会尝试恢复 setuid（chrome-sandbox 是 rwsr-xr-x），
-      # 在构建沙箱里必失败；走 fsys-tarfile 并让 tar 忽略同权限位。
-      dpkg-deb --fsys-tarfile $src | tar -x --no-same-permissions
-      runHook postUnpack
-    '';
+  app = (import ../lib).mkDebPayload deps {
+    pname = "godwit";
+    inherit version src meta;
 
     installPhase = ''
       runHook preInstall
@@ -110,12 +105,6 @@ let
       runHook postInstall
     '';
 
-    meta = {
-      description = "AI-native email client";
-      homepage = "https://godwit.email";
-      license = lib.licenses.agpl3Only;
-      platforms = [ "x86_64-linux" ];
-    };
   };
 
   # 把 GDK 分辨率固定为 96，等价于 mygo v0.11 的修复，无需重编译 Godwit。
@@ -336,11 +325,7 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  meta = with lib; {
-    description = "AI-native email client";
-    homepage = "https://godwit.email";
-    license = licenses.agpl3Only;
-    platforms = [ "x86_64-linux" ];
+  meta = meta // {
     mainProgram = "godwit";
   };
 }

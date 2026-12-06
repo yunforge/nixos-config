@@ -1,18 +1,15 @@
 # mpv 播放器 —— uosc 定制「Cupertino」界面
 #
 # 配置树 mpv/ 整棵 vendored 自 https://github.com/StatIndet/mpv
-# （commit f6c617b，2026-09-29；上游 README.md / CUSTOMIZATION.md 一并保留，
-# 里面有全部界面的取值理由）。原创部分 MIT，uosc / thumbfast / stats / mpv
-# 等第三方各自保留原许可证，见 mpv/LICENSE、mpv/LICENSES/ 与 mpv/THIRD_PARTY.md
-# —— 整目录并非统一 MIT。
+# （commit f6c617b，2026-09-29）。上游 README.md / CUSTOMIZATION.md 一并保留，
+# 里面有全部界面的取值理由；许可证见 mpv/LICENSE、mpv/LICENSES/ 与
+# mpv/THIRD_PARTY.md —— 整目录并非统一 MIT。
 #
 # ~/.config/mpv 是指向 store 的**只读**目录软链（同 nvim 的做法）。敢整目录软链
-# 是因为该目录里没有任何运行时写入，逐项核过：
-#   - 播放位置 watch_later → mpv 0.41 落在 $XDG_STATE_HOME/mpv/watch_later
-#   - thumbfast 的 socket → /tmp/thumbfast<唯一后缀>（thumbfast.conf 留空 = auto）
-#   - screenshot-directory → ~/Pictures/mpv，mpv 首次截图时自建（manpage 明说）
-#   - uosc / stats / seek_feedback 都不写文件
-# 升级：把上游内容覆盖回 mpv/ 即可。**不要**用 uosc 官方安装器，它会覆盖定制 Lua。
+# 是因为该目录里没有任何运行时写入（watch_later 落在 $XDG_STATE_HOME、
+# thumbfast 的 socket 落在 /tmp、截图目录 mpv 自建）。
+#
+# 升级时覆盖 mpv/ 后重做下述本地改动。不要用 uosc 官方安装器覆盖定制 Lua。
 #
 # ── 对上游源码的本地改动（升级后需要重新打上）──────────────────────────────
 # 上游把界面文字的字体**写死在 Lua 里**（`font = 'Noto Sans'`），共 4 处：
@@ -47,30 +44,18 @@
 # 只有 desktop / laptop 导入 gui/apps/linux，两台都是 NVIDIA（hosts/*/nvidia.nix），故可直接用；
 # 换 AMD/Intel 主机时改成 hwdec=auto-safe 并按显卡调 gpu-api。
 {
-  lib,
+  myLib,
   config,
   pkgs,
   ...
 }:
-let
-  cfg = config.myHome.gui.apps.mpv;
-  guiCfg = config.myHome.gui;
-in
-{
-  options.myHome.gui.apps.mpv.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "启用 mpv（uosc Cupertino 定制界面）";
-  };
+myLib.guiAppModule config "mpv" "启用 mpv（uosc Cupertino 定制界面）" {
+  # 不用 programs.mpv：那个模块会自己生成 mpv/mpv.conf 与 mpv/input.conf，
+  # 与下面整目录的软链撞同一路径，HM 激活时会判冲突。
+  home.packages = [ pkgs.mpv ];
 
-  config = lib.mkIf (cfg.enable && guiCfg.enable) {
-    # 不用 programs.mpv：那个模块会自己生成 mpv/mpv.conf 与 mpv/input.conf，
-    # 与下面整目录的软链撞同一路径，HM 激活时会判冲突。
-    home.packages = [ pkgs.mpv ];
+  # 图标字体：uosc 按字体名查找，必须进 fontconfig 搜索路径
+  xdg.dataFile."fonts/CupertinoIcons.ttf".source = ./mpv/fonts/CupertinoIcons.ttf;
 
-    # 图标字体：uosc 按字体名查找，必须进 fontconfig 搜索路径
-    xdg.dataFile."fonts/CupertinoIcons.ttf".source = ./mpv/fonts/CupertinoIcons.ttf;
-
-    xdg.configFile."mpv".source = ./mpv;
-  };
+  xdg.configFile."mpv".source = ./mpv;
 }

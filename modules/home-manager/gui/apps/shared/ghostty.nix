@@ -52,26 +52,22 @@ in
 
         # Ghostty 用自己的 FreeType 加载标志，**不读 fontconfig 的 hinting 设置**
         # （实测：系统侧 hintstyle=none 时终端字形仍被 hint）。默认值是
-        # `hinting,no-force-autohint,no-monochrome,autohint,light`，即 hinting 开、
-        # autohint 也开。
+        # `hinting,no-force-autohint,no-monochrome,autohint,light`。
         #
         # 这与字体选型直接矛盾：fonts.packages 里的 Maple Mono 特意选了
-        # **-unhinted** 构建（见 modules/nixos/core/locale.nix 的注释），而 autohint
+        # **-unhinted** 构建（见 modules/nixos/core/locale.nix），而 autohint
         # 正是「对没有自带 hinting 的字体生效」的开关 —— 等于把那份刻意不 hinting
-        # 的轮廓重新对齐一遍。这里全部关掉，与桌面其余部分的灰度 + 不 hinting 对齐。
+        # 的轮廓重新对齐一遍。这里全部关掉，与桌面其余部分对齐。
         #
-        # 只影响 Linux：macOS 构建走 CoreText，ghostty 文档明确该键对 macOS 无效，
-        # 故不按平台分支（写了也无副作用）。
+        # 只影响 Linux：macOS 走 CoreText，该键对 macOS 无效，故不按平台分支。
         freetype-load-flags = "no-hinting,no-force-autohint,no-monochrome,no-autohint,no-light";
 
         # 背景保持不透明（1.0）：半透明与模糊都交给 niri 的 window-rule，见
         # gui/desktop/linux/niri/config/visual/frosted-glass.kdl 那条规则的注释（含对比度算据）。
         #
-        # 试过另一种做法并量过：ghostty 自己只压背景（background-opacity = 0.80）+
-        # niri 侧 opacity 1.0。结果文字确实更清晰，但**玻璃基本看不出来** —— 让玻璃“显形”
-        # 的其实是文字连同底色一起透到壁纸上（实测：暗区背后 0.8×#303446 = #2A2E3F，与纯色
-        # #303446 几乎无差）；而且 niri 的透明度对**已经开着**的窗口即时生效，ghostty 自己的
-        # 配置要重开才生效。故回到 niri 侧整体透明度。
+        # 试过 ghostty 自己压背景（0.80）+ niri 侧 opacity 1.0：文字确实更清晰，但
+        # **玻璃基本看不出来**（暗区背后 0.8×#303446 与纯色几乎无差），且 niri 的
+        # 透明度对已开窗口即时生效、ghostty 的要重开才生效。故回到 niri 侧整体透明度。
         background-opacity = 1.0;
         # 内边距 x=8 y=6
         window-padding-x = 8;

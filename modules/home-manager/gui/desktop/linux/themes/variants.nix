@@ -1,11 +1,10 @@
 # 亮 / 暗两套外观 —— 单一真源是 Noctalia 的 theme mode
 # （状态栏那个主题图标切的就是它：noctalia msg theme-mode-toggle）
 #
-# 为什么需要这一层：主题取值此前全部钉死在 Nix 里（单一深色主题 / 深色调色板），
-# 而运行时切换需要**可写的目标文件**，那几个文件都是 HM 的 store 软链
-# （gtk-3.0/settings.ini、gtk-4.0/settings.ini、Kvantum/kvantum.kvconfig、
-# niri-colors/overview.kdl）。做法：把**两套变体都生成到 store**，脚本只把当前模式对应的
-# 软链指过去 —— Nix 仍然持有全部取值，运行时只有一个「哪一套」的选择。
+# 为什么需要这一层：主题取值此前全部钉死在 Nix 里，而运行时切换需要**可写的目标
+# 文件**，那几个文件都是 HM 的 store 软链。做法：把**两套变体都生成到 store**，
+# 脚本只把当前模式对应的软链指过去 —— Nix 仍然持有全部取值，运行时只有一个
+# 「哪一套」的选择。
 #
 # 归属约定（一个文件只有一个主人）：
 #   - HM 写初始值（= 亮色，与 noctalia.nix 的 theme.mode 一致）+ 两套变体（~/.config/theme-variants/…）
@@ -14,7 +13,7 @@
 #     不需要任何「哪套生效中」的状态文件（脚本幂等，见下方 link()）
 #
 # 为什么监听**目录**而不是文件：Noctalia 保存 settings.toml 是 temp+rename
-# （实测 toggle 前后 inode 变了），盯文件的 PathModified 会漏事件；盯目录能抓到 rename。
+# （实测 toggle 前后 inode 变了），盯文件会漏事件；盯目录能抓到 rename。
 {
   lib,
   config,
@@ -52,20 +51,19 @@ let
   };
 
   # 窗口按钮在右侧，**左起 最小化 → 最大化 → 关闭**（关闭在最右）。
-  # 语法是 `左侧:右侧`（GNOME 约定）；前导冒号表示左侧留空、三个按钮全在右侧。
-  # GTK 把右侧列表**按书写顺序从左到右**铺开，故列表即视觉顺序本身。
+  # 语法是 `左侧:右侧`（GNOME 约定）；前导冒号表示左侧留空。GTK 把右侧列表按书写
+  # 顺序从左到右铺开，故列表即视觉顺序本身。
   #
-  # 这条键是全局的唯一入口：除 GTK 外，Chromium / Electron 通过 GTK 的
-  # `gtk-decoration-layout` 跟随，Qt（qadwaitadecorations）经 XDG 设置门户读同一个键。
-  # 真源是 dconf 的 org.gnome.desktop.wm.preferences button-layout —— GNOME Tweaks 改的
-  # 也是它；settings.ini 的同名键会被设置门户盖掉（实测），故不作为真源。
+  # 这条键是全局的唯一入口：Chromium / Electron 通过 GTK 的 `gtk-decoration-layout`
+  # 跟随，Qt（qadwaitadecorations）经 XDG 设置门户读同一个键。真源是 dconf 的
+  # org.gnome.desktop.wm.preferences button-layout（GNOME Tweaks 改的也是它）；
+  # settings.ini 的同名键会被设置门户盖掉（实测），故不作为真源。
   #
-  # 为何按这个顺序：只有 GTK 的 CSD 主题会画 macOS 红黄绿灯，Chromium / Electron / Qt
-  # 画的是各自原生符号按钮 —— **位置与顺序是三种框架唯一都能一致表达的东西**，故拿它做
-  # 全局对齐的基准。红绿灯下的视觉顺序因此是 黄-绿-红（黄=最小化、绿=最大化、红=关闭）。
+  # 为何按这个顺序：只有 GTK 的 CSD 主题会画 macOS 红黄绿灯，其余框架画的是各自的
+  # 原生符号按钮 —— 位置与顺序是三种框架唯一都能一致表达的东西，故拿它做全局基准。
   buttonLayout = ":minimize,maximize,close";
 
-  # 与 HM 的 gtk 模块对同一模式写出的内容保持一致（modules/misc/gtk/lib.nix）：
+  # 与 HM 的 gtk 模块对同一模式写出的内容保持一致：
   # gtk-application-prefer-dark-theme 只在暗色出现，gtk-interface-color-scheme 只 GTK4 有。
   gtkIni =
     version: mode:
@@ -84,17 +82,17 @@ let
       ${lib.optionalString (version == 4) "gtk-interface-color-scheme=${mode}\n"}gtk-theme-name=${m.gtk}
     '';
 
-  # 模式无关的 GTK4 用户样式：GTK 只在**启动时读一次**这个文件（GtkCssProvider 文档
-  # 原话），所以不能把亮/暗做成两个文件 —— 否则运行中的程序拿到新 color-scheme 后，
-  # 里面已经解析进去的还是旧那份调色板（实测：只有一侧变亮）。
+  # 模式无关的 GTK4 用户样式：GTK 只在**启动时读一次**这个文件，所以不能把亮/暗
+  # 做成两个文件 —— 否则运行中的程序拿到新 color-scheme 后，里面已经解析进去的还是旧
+  # 那份调色板（实测：只有一侧变亮）。
   # WhiteSur-GTK 的 gtk-4.0/gtk.css 只是一行 `@import resource:///org/gnome/theme/gtk.css`，
   # 真正的 CSS 与 PNG/SVG 都在同目录的 `gtk.gresource` 里。这里把两套变体的
   # gresource 解包到 store，重写成绝对 file:// URL，再把整份暗色放在顶层、
   # 整份亮色放进 @media(prefers-color-scheme: light)。媒体查询自 GTK 4.20 起
   # 支持（本机 4.22.4），color-scheme 一变就会重算 —— 文件本身永远不需要换。
   #
-  # 不能直接用 resource:///org/gnome/theme/...：切换主题时旧 gresource 可能
-  # 仍注册着，暗/亮两套的 assets 会串；绝对 file:// 不依赖注册顺序。
+  # 不能直接用 resource:///org/gnome/theme/...：切换主题时旧 gresource 可能仍注册着，
+  # 暗/亮两套的 assets 会串；绝对 file:// 不依赖注册顺序。
   gtk4UserCss =
     pkgs.runCommand "whitesur-gtk-user-css"
       {
@@ -153,7 +151,7 @@ let
         } > "$out/gtk.css"
       '';
 
-  # GTK4 只认 color-scheme，主题本体靠上面的 import（HM 的 gtk4.theme 就是这么做的）
+  # GTK4 只认 color-scheme，主题本体靠上面的 import。
   kvconfig = mode: ''
     [Applications]
 

@@ -10,7 +10,7 @@
 #
 # 注意：`completions/*.json` 由二进制按相对可执行文件的位置加载，必须和
 # `tty7-app` 同目录；`tty7-server` 也要在 PATH 里，CLI 客户端才连得上。
-{
+deps@{
   lib,
   stdenv,
   fetchurl,
@@ -65,40 +65,9 @@ let
     hash = "sha256-56M63omHt48rcFG6WSjZnY8ioOY4EIYbvDteOd5xp2M=";
   };
 
-  libraries = [
-    dbus
-    fontconfig
-    freetype
-    krb5
-    libGL
-    libdrm
-    libgbm
-    libxkbcommon
-    openssl
-    sqlite
-    vulkan-headers
-    vulkan-loader
-    wayland
-    wayland-protocols
-    xkeyboard-config
-    libx11
-    libxcb
-    libxcb-cursor
-    libxcb-errors
-    libxcb-image
-    libxcb-keysyms
-    libxcb-render-util
-    libxcb-util
-    libxcb-wm
-    libxcursor
-    libxext
-    libxfixes
-    libxi
-    libxinerama
-    libxrandr
-    libxrender
-    zstd
-  ];
+  # GPUI 栈的运行时库（Wayland / X11 / GL / 字体），与 geetree 共用同一份清单；
+  # krb5（GSSAPI 认证）是本包特有的。
+  libraries = ((import ../lib).libSets deps).gpui { beforeGL = [ krb5 ]; };
 in
 stdenv.mkDerivation {
   pname = "tty7";

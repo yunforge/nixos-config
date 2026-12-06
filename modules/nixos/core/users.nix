@@ -83,35 +83,31 @@
     programs.fish.enable = true;
 
     # 创建用户
-    users.users = lib.mapAttrs' (
-      name: cfg:
-      lib.nameValuePair name (
-        lib.mkMerge [
-          (lib.mkIf cfg.enable {
-            # 标识该用户为真实用户，系统自动将 group 设置为 users
-            isNormalUser = true;
-            extraGroups = cfg.extraGroups;
-            shell = cfg.shell;
-            # null 即 nixpkgs 的默认值（激活时自动分配）
-            uid = cfg.uid;
-          })
-          (lib.mkIf (cfg.subIdStart != null) {
-            # 显式区间会关掉 autoSubUidGidRange（它只在两个 ranges 均为空时默认开启）
-            subUidRanges = [
-              {
-                startUid = cfg.subIdStart;
-                count = 65536;
-              }
-            ];
-            subGidRanges = [
-              {
-                startGid = cfg.subIdStart;
-                count = 65536;
-              }
-            ];
-          })
-        ]
-      )
+    users.users = lib.mapAttrs (
+      _: cfg:
+      let
+        subIdRange = start: [
+          {
+            ${start} = cfg.subIdStart;
+            count = 65536;
+          }
+        ];
+      in
+      lib.mkMerge [
+        (lib.mkIf cfg.enable {
+          # 标识该用户为真实用户，系统自动将 group 设置为 users
+          isNormalUser = true;
+          extraGroups = cfg.extraGroups;
+          shell = cfg.shell;
+          # null 即 nixpkgs 的默认值（激活时自动分配）
+          uid = cfg.uid;
+        })
+        (lib.mkIf (cfg.subIdStart != null) {
+          # 显式区间会关掉 autoSubUidGidRange（它只在两个 ranges 均为空时默认开启）
+          subUidRanges = subIdRange "startUid";
+          subGidRanges = subIdRange "startGid";
+        })
+      ]
     ) config.mySystem.users;
   };
 }

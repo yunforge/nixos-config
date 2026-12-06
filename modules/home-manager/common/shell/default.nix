@@ -1,6 +1,5 @@
 # Shell 配置
-# 门控：目录导入即生效（myHome.cli.enable 控制整个 CLI 层），无中间层开关；
-# 单独关闭某个叶子（如 fish）用该叶子自己的 enable 选项。
+# 门控：目录导入即生效（myHome.cli.enable 控制整个 CLI 层），无中间层开关。
 {
   lib,
   config,
@@ -38,10 +37,9 @@ in
     };
 
     # direnv：只装 pkgs.direnv 不会生效——它需要 shell hook 才会在进出目录时
-    # 装载/卸载 .envrc，而 hook 由本模块注入（enableFishIntegration 本可省，
-    # 它默认跟随 programs.fish.enable，这里写明是为了让依赖关系一眼可见）。
-    # nix-direnv 默认为真，写明是因为仓库本身走 flake：它把 use flake 的 devShell
-    # 缓存到 .direnv/，避免每次重算。
+    # 装载/卸载 .envrc，而 hook 由本模块注入。
+    # nix-direnv 写明是因为仓库本身走 flake：它把 use flake 的 devShell 缓存到
+    # .direnv/，避免每次重算。
     programs.direnv = {
       enable = true;
       enableFishIntegration = true;
@@ -96,13 +94,11 @@ in
     };
 
     # zoxide 内置默认只把 $HOME 自身排除在库外，这里再排掉系统目录，免得补全
-    # 候选里混进 /usr/bin、/nix/store、/var/log 这种一辈子不会 cd 进去的路径
-    # （实测本机库中已积累 /etc、/usr、/var、/run、/dev 等条目）。
-    # 注意**没有排 /etc**：/etc/nixos 是要进去看的真实目录，排掉它就完全进不来；
-    # 代价是 /etc/fonts 之类也会进候选。
-    # ⚠️ 两个实测坑：① 设置 _ZO_EXCLUDE_DIRS 是**替换**内置的 $HOME 默认值、
-    # 不是追加，所以 home 必须显式写回；② zoxide 不展开 $HOME / ~，只认绝对
-    # 路径。通配符 * 会跨越 `/`，故 `/usr*` 同时覆盖 /usr 自身与其全部子目录。
+    # 候选里混进 /usr/bin、/nix/store、/var/log 这种一辈子不会 cd 进去的路径。
+    # 注意**没有排 /etc**：/etc/nixos 是要进去看的真实目录。
+    # ⚠️ 两个实测坑：① _ZO_EXCLUDE_DIRS 是**替换**内置的 $HOME 默认值、不是追加，
+    # 所以 home 必须显式写回；② zoxide 不展开 $HOME / ~，只认绝对路径。通配符 *
+    # 会跨越 `/`，故 `/usr*` 同时覆盖 /usr 自身与其全部子目录。
     home.sessionVariables._ZO_EXCLUDE_DIRS = lib.concatStringsSep ":" [
       # 写回内置默认：只排 $HOME 自身，故 ~/Projects 这类子目录仍会入库
       config.home.homeDirectory
@@ -121,11 +117,10 @@ in
     # 不是追加：一旦设置，zoxide 内置的 --exact / --no-sort / --height=45% 与自带 ls
     # 预览全部失效，programs.fzf 的全局 FZF_DEFAULT_OPTS 也被顶掉。故这里把 zoxide
     # 内置默认原样抄回，只把预览换成 eza；升级 zoxide 后若上游默认有变需跟一下。
-    # 两个实测坑：① 占位符必须 {2..} 不是 {}：zoxide 每行是 "<score>\t<path>"
-    # （fzf 侧 --delimiter 为制表符、--nth=2），{} 会把分数一起传给 eza；② 预览命令
-    # 的 stdout 是管道不是 TTY，eza 的 auto 会连颜色和图标一起关掉，必须用 always。
-    # 另注意预览参数只能用单引号：HM 生成的 hm-session-vars.sh 用双引号包整个值，
-    # 内层再写双引号会把它截断，babelfish 转 fish 时直接报 invalid var name。
+    # 另两个实测坑：① 占位符必须 {2..} 不是 {}（zoxide 每行是 "<score>\t<path>"，
+    # {} 会把分数一起传给 eza）；② 预览命令的 stdout 是管道不是 TTY，eza 的 auto
+    # 会连颜色和图标一起关掉，必须用 always。预览参数只能用单引号：HM 生成的
+    # hm-session-vars.sh 用双引号包整个值，内层再写双引号会被截断。
     home.sessionVariables._ZO_FZF_OPTS = lib.concatStringsSep " " [
       "--exact"
       "--no-sort"

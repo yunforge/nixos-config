@@ -7,14 +7,6 @@
 # 门控：myHome.dev.enable 控制本层；语言内的 Linux 专属工具由各叶子模块用
 # lib.optionals stdenv.hostPlatform.isLinux 自行过滤，共用本层即可跨平台。
 {
-  lib,
-  config,
-  ...
-}:
-let
-  devCfg = config.myHome.dev;
-in
-{
   imports = [
     ./languages/node.nix
     ./languages/python.nix
@@ -23,6 +15,4 @@ in
     ./languages/cpp.nix
     ./languages/others.nix
   ];
-
-  config = lib.mkIf devCfg.enable { };
 }

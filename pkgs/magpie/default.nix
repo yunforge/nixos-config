@@ -3,32 +3,22 @@
 # nixpkgs 未收录，故自维护。上游是单个 Go 程序，界面是手写 HTML，没有前端构建
 # 步骤，buildGoModule 直接可编。同一份源码与 vendor 出两个产物（gui 参数）：
 #   - gui = true：桌面版，经 cgo 链接系统 webview（Linux 下 GTK3 + WebKitGTK 4.1），
-#     闭包约 970 MiB，故只给有图形会话的主机（desktop/laptop，见 gui 层 apps/utilities）
-#   - gui = false：纯终端版，即上游 `make cli` 的形态（nogui tag + CGO_ENABLED=0，
-#     无 cgo 依赖），无图形会话的主机用这份（wsl，见 hosts/wsl/default.nix）
-# 上游 Makefile 在 Linux 上主动加 gtk3 tag：Wails 默认走 GTK4 + WebKitGTK 6，
-# 该 tag 是为兼容老发行版。本包的 nixpkgs 两个 WebKitGTK 版本都有，这里沿用
-# gtk3 与上游 release-linux 保持一致（ldd 落在 gtk+3 / webkitgtk+abi=4.1）。
+#     闭包约 970 MiB，故只给有图形会话的主机（desktop/laptop）
+#   - gui = false：纯终端版（nogui tag + CGO_ENABLED=0），给无图形会话的主机（wsl）
+# 上游 Makefile 在 Linux 上主动加 gtk3 tag（Wails 默认 GTK4 + WebKitGTK 6），
+# 这里沿用 gtk3 与上游 release-linux 保持一致。
 #
-# GUI 版还须带 gst-plugins-good：WebKitGTK 给每个 <video>（静音的也算）建
-# audio sink —— MediaPlayerPrivateGStreamer::createAudioSink 用 autoaudiosink，
-# 它在 gst-plugins-good 的 libgstautodetect.so 里。插件目录不在环境里就创建
-# 失败，WebKit 直接 RELEASE_ASSERT abort（WebKitWebProcess SIGABRT，窗口留白）。
-# nixpkgs 的 Tauri 应用由 cargo-tauri hook 自动写 GST_PLUGIN_SYSTEM_PATH_1_0，
-# Wails 没有对应 hook；又不能包一层 shell wrapper —— 那会改掉 os.Executable()，
-# 破坏 magpie 往 ~/.local/share/applications/magpie.desktop 写 magpie:// 条目
-# 的判定（它把绝对值 exe 路径钉进 Exec=）。所以改为在 Go 的 package main 里
-# 注入一个 init：启动时把本包闭包内的插件目录补进环境，Wails 之后拉起的
-# WebKitWebProcess 会继承。只带 core + base + good 就够本仓库的用途
-# （WebM 的 matroska/vpx/vorbis/opus 与 autoaudiosink 都在其中）；-bad 会多
-# 背约 290 MiB，只为 fakeaudiosink 兜底，不值得。
+# GUI 版还须带 gst-plugins-good：WebKitGTK 给每个 <video> 建 audio sink，
+# 插件目录不在环境里就创建失败，WebKit 直接 abort（窗口留白）。nixpkgs 的 Tauri
+# 应用由 cargo-tauri hook 自动写 GST_PLUGIN_SYSTEM_PATH_1_0，Wails 没有对应 hook；
+# 又不能包 shell wrapper（会改掉 os.Executable()，破坏 magpie:// 条目的判定），
+# 故在 Go 的 package main 里注入一个 init 补上插件目录。
 #
-# metadata.platforms 只声明 linux：终端版在 darwin 上理论可编，但本机没有 darwin
-# 构建器可验证，先不给 macbook 装机（要装另说）。
+# metadata.platforms 只声明 linux（终端版在 darwin 上理论可编，但本机没有 darwin
+# 构建器可验证）。
 #
 # doCheck = false：上游 internal/proc 的测试扫描源码树里的 os/exec 调用，而 nix
-# 的 vendoring 把依赖铺进 vendor/，扫描必然命中 vendor 内的第三方代码，测试在
-# nix 下必挂（不是本包配置问题，也不是真实回归）。
+# 的 vendoring 把依赖铺进 vendor/，扫描必然命中 vendor 内的第三方代码。
 #
 # 升级不走 `magpie update`（自带的后台自更新会替换自己的二进制，store 只读，
 # 必然失败），改的是这个文件：

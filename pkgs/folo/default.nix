@@ -65,7 +65,7 @@
   vulkan-loader,
   wayland,
   xdg-utils,
-}:
+}@deps:
 let
   version = "1.18.0";
 
@@ -74,19 +74,16 @@ let
     hash = "sha256-/zFx2FF2ijeZuFaCTRjs4fIUxvOJk58T7y7LieAaaEs=";
   };
 
-  app = stdenvNoCC.mkDerivation {
-    pname = "folo-unwrapped";
-    inherit version src;
+  meta = {
+    description = "AI-powered RSS reader";
+    homepage = "https://github.com/RSSNext/Folo";
+    license = lib.licenses.agpl3Only;
+    platforms = [ "x86_64-linux" ];
+  };
 
-    nativeBuildInputs = [ dpkg ];
-
-    unpackPhase = ''
-      runHook preUnpack
-      # dpkg-deb -x 会尝试恢复 setuid（chrome-sandbox 是 rwsr-xr-x），
-      # 在构建沙箱里必失败；走 fsys-tarfile 并让 tar 忽略同权限位。
-      dpkg-deb --fsys-tarfile $src | tar -x --no-same-permissions
-      runHook postUnpack
-    '';
+  app = (import ../lib).mkDebPayload deps {
+    pname = "folo";
+    inherit version src meta;
 
     installPhase = ''
       runHook preInstall
@@ -98,12 +95,6 @@ let
       runHook postInstall
     '';
 
-    meta = {
-      description = "AI-powered RSS reader";
-      homepage = "https://github.com/RSSNext/Folo";
-      license = lib.licenses.agpl3Only;
-      platforms = [ "x86_64-linux" ];
-    };
   };
 
   fhs = buildFHSEnv {
@@ -205,11 +196,7 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  meta = with lib; {
-    description = "AI-powered RSS reader";
-    homepage = "https://github.com/RSSNext/Folo";
-    license = licenses.agpl3Only;
-    platforms = [ "x86_64-linux" ];
+  meta = meta // {
     mainProgram = "folo";
   };
 }
