@@ -116,6 +116,9 @@
             (mkHomeManager { profile = ./modules/home-manager/profiles + "/${role}.nix"; })
           ];
         };
+
+      # 自维护包 overlay：overlays.default 与 packages.* 共用同一实例
+      customOverlay = import ./overlays { inherit inputs; };
     in
     {
       # ==========================================
@@ -159,18 +162,19 @@
       # 外部 flake 复用。两者与系统级注入（modules/nixos/core 与 modules/darwin/base
       # 的 nixpkgs.overlays）共用同一份 overlays/default.nix，包清单只维护这一处。
       # nix flake check 会求值 packages.*；验证源码哈希和构建步骤仍需要实际构建包。
-      overlays.default = import ./overlays { inherit inputs; };
+      overlays.default = customOverlay;
 
       packages =
         let
-          overlay = import ./overlays { inherit inputs; };
-
           # overlay 定义的属性名（取 attrNames 不会求值各包的 value）。
           # 只挑这些名字，**不要**对整个 pkgs 做 filterAttrs —— 那会强制求值
           # nixpkgs 里每个包（含求值即报错的 pseudo-package），与自维护包无关。
           customNames =
             system:
-            builtins.attrNames (overlay nixpkgs.legacyPackages.${system} nixpkgs.legacyPackages.${system});
+            let
+              pkgs = nixpkgs.legacyPackages.${system};
+            in
+            builtins.attrNames (customOverlay pkgs pkgs);
 
           # 必须开 allowUnfree：dalibre 上游没有 LICENSE 文件（README 只列第三方
           # 许可），按 nixpkgs 约定判为 unfree；系统侧由 core 模块的
@@ -181,7 +185,7 @@
             import nixpkgs {
               inherit system;
               config.allowUnfree = true;
-              overlays = [ overlay ];
+              overlays = [ customOverlay ];
             };
         in
         myLib.forAllSystems (
