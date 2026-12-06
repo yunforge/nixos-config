@@ -8,8 +8,9 @@ let
   # - 域名按后缀匹配（写 "ts.net" 即匹配所有 <tailnet>.ts.net），不支持
   #   "*.ts.net" 这类通配；
   # - IPv6 直接写地址，不要加方括号；CIDR 需 libcurl >= 7.86（NixOS 满足）。
-  # 国内镜像直连更快（实测经代理约慢 9 倍）；cache.nixos.org 反而经代理更快，
-  # 故不列入。
+  # 国内镜像直连更快更稳（代理到海外 CDN 常掉到 0.1–0.3 MB/s，镜像直连
+  # 贴住 ~11 MB/s 线速）；代理规则虽会把国内域名分流直连，显式列入可避免
+  # 规则变化带来额外开销。cache.nixos.org 反而经代理更快，故不列入。
   noProxyList = lib.concatStringsSep "," [
     "localhost"
     "127.0.0.1"
@@ -29,8 +30,14 @@ let
     "gitee.io"
     "gitcode.com"
     "gitcode.net"
-    # 国内 Nix 镜像：直连快于代理
+    # 国内 Nix / PyPI / crates / Go 镜像：直连快于代理
     "mirrors.ustc.edu.cn"
+    "mirrors.aliyun.com"
+    # npm 镜像：后缀匹配同时覆盖 registry.npmmirror.com 与 cdn.npmmirror.com
+    "npmmirror.com"
+    # Go 模块代理 / Docker Hub 路径镜像：直连快于代理
+    "goproxy.cn"
+    "swr.cn-north-4.myhuaweicloud.com"
   ];
   proxyEnv = {
     http_proxy = proxyUrl;

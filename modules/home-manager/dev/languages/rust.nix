@@ -5,6 +5,14 @@
   ...
 }:
 myLib.languageModule config "rust" "启用 Rust 开发环境" {
+  home.file.".cargo/config.toml".text = ''
+    [source.crates-io]
+    replace-with = "ustc"
+
+    [source.ustc]
+    registry = "sparse+https://mirrors.ustc.edu.cn/crates.io-index/"
+  '';
+
   # Rust 环境
   home.packages = with pkgs; [
     # Rust 工具链

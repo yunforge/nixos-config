@@ -20,6 +20,12 @@ let
   });
 in
 myLib.languageModule config "node" "启用 Node.js 开发环境" {
+  home.file.".npmrc".text = ''
+    registry=https://registry.npmmirror.com/
+  '';
+
+  home.sessionVariables.FNM_NODE_DIST_MIRROR = "https://npmmirror.com/mirrors/node/";
+
   # Node.js 环境（版本交给 fnm，shell 初始化见 common/shell/fish.nix）
   home.packages = with pkgs; [
     fnmFixed

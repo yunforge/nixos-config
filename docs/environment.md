@@ -41,6 +41,29 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 
 > 注意：Python 使用 `uv` 作为首选包管理器（替代 pip/poetry）。
 
+### 包源镜像
+
+| 工具 | 配置位置 | 镜像 |
+| --- | --- | --- |
+| nix | `modules/shared/nix.nix` 的 `substituters` | 中科大优先 |
+| pip | `~/.config/pip/pip.conf` | 中科大 PyPI |
+| uv | `~/.config/uv/uv.toml` | 中科大 PyPI（uv 不读 pip.conf） |
+| npm / pnpm / yarn v1 | `~/.npmrc` | npmmirror |
+| fnm（Node 发行版） | `home.sessionVariables.FNM_NODE_DIST_MIRROR`（`node.nix`） | npmmirror Node 镜像 |
+| cargo | `~/.cargo/config.toml` | 中科大 sparse 索引 |
+| go | `home.sessionVariables.GOPROXY`（`go.nix`） | goproxy.cn（阿里云 goproxy 兜底） |
+| podman / docker | `virtualisation.containers.registries.settings` | 华为云 SWR 路径镜像（docker.io） |
+
+这些域名都在 `modules/nixos/networking/proxy.nix` 的 `no_proxy` 白名单里，
+代理规则变化时也不会绕回海外线路。Docker Hub 走华为 `ddn-k8s` 路径镜像，
+Podman 会自动重写镜像地址，镜像不可用时回退 Docker Hub；代理保留给 GitHub
+Releases 等没有国内镜像的源。
+
+pip/npm/cargo/uv 的配置文件由 Home Manager 生成，手工修改会在下次激活时被覆盖；
+项目需要别的源时，在项目里放 `.npmrc` / `.cargo/config.toml` / `pip.conf` /
+`uv.toml` 做项目级覆盖。fnm 的 Node 发行版下载由 `FNM_NODE_DIST_MIRROR`
+控制，不受 `.npmrc` 影响。
+
 ## 项目环境
 
 **项目环境**：每个项目通过 `flake.nix` 定义开发定制环境。

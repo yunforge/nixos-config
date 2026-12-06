@@ -17,6 +17,21 @@ in
       podman
     ];
 
+    # Docker Hub 中国镜像站：华为 SWR 的 ddn-k8s
+    virtualisation.containers.registries.settings = {
+      registry = [
+        {
+          prefix = "docker.io";
+          location = "docker.io";
+          mirror = [
+            {
+              location = "swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io";
+            }
+          ];
+        }
+      ];
+    };
+
     virtualisation.podman = {
       enable = true;
       dockerCompat = true;

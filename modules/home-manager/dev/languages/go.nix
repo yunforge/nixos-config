@@ -5,7 +5,8 @@
   ...
 }:
 myLib.languageModule config "go" "启用 Go 开发环境" {
-  # Go 环境
+  home.sessionVariables.GOPROXY = "https://goproxy.cn|https://mirrors.aliyun.com/goproxy|direct";
+
   home.packages = with pkgs; [
     go
     gopls # go lsp

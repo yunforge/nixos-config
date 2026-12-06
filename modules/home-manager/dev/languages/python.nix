@@ -5,6 +5,18 @@
   ...
 }:
 myLib.languageModule config "python" "启用 Python 开发环境" {
+  xdg.configFile."pip/pip.conf".text = ''
+    [global]
+    index-url = https://mirrors.ustc.edu.cn/pypi/simple
+  '';
+
+  xdg.configFile."uv/uv.toml".text = ''
+    [[index]]
+    name = "ustc"
+    url = "https://mirrors.ustc.edu.cn/pypi/simple"
+    default = true
+  '';
+
   # Python 环境
   home.packages = with pkgs; [
     # 解释器与下面的包集必须同源，否则 PATH 里的 python3 与 site-packages 版本错配，
