@@ -20,7 +20,9 @@ myLib.guiAppModule config "embedded" "启用嵌入式单片机开发环境（ARM
     ])
     # === ARM Cortex-M/R 工具链（STM32 等）===
     ++ (with pkgs; [
-      gcc-arm-embedded # ARM 预编译交叉工具链（arm-none-eabi-gcc/ld/gdb + newlib）
+      # 自带 include/gdb/jit-reader.h 与 gcc/gdb 的 man 手册，和主机工具链同名但内容不同；
+      # gcc/gdb wrapper 已是 lowPrio（10），这里设为 11 让它们全部胜出，避免 buildEnv 合并 profile 时报硬冲突。
+      (lib.setPrio 11 gcc-arm-embedded) # ARM 预编译交叉工具链（arm-none-eabi-gcc/ld/gdb + newlib）
       pyocd # Python 调试烧录（CMSIS-DAP/DAPLink 等）
       probe-rs-tools # Rust 调试烧录（ST-Link/J-Link/CMSIS-DAP），配合 cargo-embed
     ])
