@@ -94,21 +94,24 @@ let
     sleep=${pkgs.coreutils}/bin/sleep
     cat=${pkgs.coreutils}/bin/cat
     od=${pkgs.coreutils}/bin/od
-    head=${pkgs.coreutils}/bin/head
     tr=${pkgs.coreutils}/bin/tr
-    find=${pkgs.findutils}/bin/find
+    basename=${pkgs.coreutils}/bin/basename
+    readlink=${pkgs.coreutils}/bin/readlink
     grep=${pkgs.gnugrep}/bin/grep
 
     log() {
       printf '[%s] [edid-reprobe] %s\n' "$($date -Is)" "$*" >&2
     }
 
-    # 连接器 debugfs 目录用的是 connector->name（DP-2/DP-3），不是 sysfs 的 card1-DP-2；
-    # 实测完整路径是 /sys/kernel/debug/dri/0000:01:00.0/DP-3/edid_override
-    # （中间那层是 PCI 名，不是 minor 号），故这里按名字找而不是写死路径。
+    # 连接器 debugfs 目录用的是 connector->name（DP-2/DP-3），不是 sysfs 的
+    # card1-DP-2；上一层的显卡目录名是 PCI 地址（dev_name），实测完整路径是
+    # /sys/kernel/debug/dri/0000:01:00.0/DP-3/edid_override（不是 minor 号）。
+    # PCI 地址从 /sys/class/drm/<card>/device 符号链接推导，按显卡精确匹配；
+    # 旧实现按连接器名 find | head -1，多 GPU 且连接器重名时会选错卡。
     find_override() {
-      $find /sys/kernel/debug/dri -maxdepth 3 -type f -name edid_override 2>/dev/null |
-        $grep -E "/$1/edid_override$" | $head -1
+      pci=$($readlink -f "/sys/class/drm/$1/device" 2>/dev/null) || return 0
+      override=/sys/kernel/debug/dri/$($basename "$pci")/$2/edid_override
+      [ -f "$override" ] && printf '%s\n' "$override"
     }
 
     # niri（经 smithay 的 udev backend）只跟踪 sysname 匹配 card[0-9] 的显卡设备本身，
@@ -137,13 +140,16 @@ let
         $grep -qx "$expected" "$sys/modes" 2>/dev/null
       }
 
-      # NVIDIA 合成 stub 的签名：manufacturer "NVD"(0x3ac4) + product 0x0000；
-      # 两块屏真实 EDID 分别是 HWV(0x22f6)/0x6e4e 与 ICD(0x2464)/0x753c。
-      is_stub_edid() {
-        [ "$($od -An -j8 -N4 -tx1 "$sys/edid" 2>/dev/null | $tr -d ' \n')" = "3ac40000" ]
+      # 没有可用 EDID 的两种形态：sysfs 读出空文件（读取失败），或 NVIDIA 合成
+      # stub（manufacturer "NVD"(0x3ac4) + product 0x0000）；两块屏真实 EDID 分别
+      # 是 HWV(0x22f6)/0x6e4e 与 ICD(0x2464)/0x753c。取 base block 偏移 8 起的
+      # 厂商/产品字段，空文件时 od 无输出。
+      has_no_usable_edid() {
+        sig=$($od -An -j8 -N4 -tx1 "$sys/edid" 2>/dev/null | $tr -d ' \n')
+        [ -z "$sig" ] || [ "$sig" = "3ac40000" ]
       }
 
-      override=$(find_override "$drm")
+      override=$(find_override "$card" "$drm")
 
       # 显示器断电/拔线：撤销 override，让状态重新完全由 RM 的真实 HPD 决定，
       # 免得下次上电时面板还没就绪就被塞进原生模式。
@@ -158,8 +164,8 @@ let
       # 健康路径必须静默退出。
       has_expected_mode && return 0
 
-      if ! is_stub_edid; then
-        log "$connector 缺 $expected，但 EDID 不是 NVIDIA stub，跳过"
+      if ! has_no_usable_edid; then
+        log "$connector 缺 $expected，但已有可用 EDID，跳过"
         return 0
       fi
 
@@ -172,7 +178,7 @@ let
         return 1
       }
 
-      log "$connector 已连接但 EDID 是 NVIDIA 合成 stub（无 $expected），等显示器就绪后注入真实 EDID"
+      log "$connector 已连接但 EDID 不可用（stub 或空，无 $expected），等显示器就绪后注入真实 EDID"
 
       # 用 ddc detect 的结果做"面板已就绪 + 身份匹配"的判据：detect 能按身份列出
       # 本屏，本身就说明该屏 DDC 已成功读出 EDID（身份串来自 EDID），无需再探
@@ -252,10 +258,23 @@ in
 
   systemd.services.edid-reprobe = {
     description = "检出 NVIDIA stub EDID 时注入面板真实 EDID，修复冷启动后分辨率塌陷";
+    unitConfig = {
+      # debugfs 由 sys-kernel-debug.mount 提供；systemd 服务默认 After=sysinit.target，
+      # 而该挂载是 Before/WantedBy=sysinit.target，正常已排在其后。显式 RequiresMountsFor
+      # 只是把隐含顺序写实，并保证挂载失败时不会带着空 debugfs 空跑。
+      RequiresMountsFor = "/sys/kernel/debug";
+      # 失败后自动重试：单次运行最坏要等 readyTimeout（显示器 scaler 可能起得慢），
+      # 窗口过后失败不应依赖下一次 udev change 事件（可能永远不来）。
+      # 设为 0 关掉默认 5 次/10 秒的启动限流，否则连续失败会很快被永久卡在 failed。
+      StartLimitIntervalSec = 0;
+    };
     serviceConfig = {
       Type = "oneshot";
       # oneshot 默认无启动超时；脚本自带上限（每屏最多等 readyTimeout），这里再兜一层
       TimeoutStartSec = totalTimeout;
+      Restart = "on-failure";
+      # 单轮内部本来就带 5s 轮询；失败后退避 60s，避免持续性失败频繁刷日志/重复注入
+      RestartSec = 60;
       ExecStart = "${reprobe}";
     };
   };
