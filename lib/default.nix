@@ -98,6 +98,8 @@ in
     config = lib.mkIf (config.myHome.gui.apps.${name}.enable && config.myHome.gui.enable) settings;
   };
 
+  # 角色配置的公共接线：profile 只声明角色需要的模块组合与域开关。
+  # 导入哪些能力层由调用方通过 modules 显式给出（lib 不感知 modules/ 的目录结构）。
   homeProfile =
     {
       platform,
