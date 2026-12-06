@@ -8,7 +8,7 @@ myLib.languageModule config "others" "启用其他语言的开发环境（LSP、
   # 其他语言开发工具
   home.packages = with pkgs; [
     # === bash ===
-    bash-language-server # bash lsp
+    bash-language-server # 语言服务器
     shellcheck # 诊断
     shfmt # 格式化
 
@@ -40,9 +40,5 @@ myLib.languageModule config "others" "启用其他语言的开发环境（LSP、
     # === markdown ===
     marksman # markdown lsp
     ltex-ls-plus # markdown lsp，提供拼写和语法检查
-
-    # === Latex ===
-    # texlive.combined.scheme-full
-    # texlab # LaTeX 语言服务器
   ];
 }
