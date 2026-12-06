@@ -12,6 +12,9 @@
 { myLib, ... }:
 myLib.homeProfile {
   platform = ../platform/darwin.nix;
-  modules = [ ../gui/apps/shared ];
+  modules = [
+    ../dev
+    ../gui/apps/shared
+  ];
   gui = true;
 }

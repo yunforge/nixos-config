@@ -12,7 +12,10 @@
 { myLib, osConfig, ... }:
 myLib.homeProfile {
   platform = ../platform/linux.nix;
-  modules = [ ../gui ];
+  modules = [
+    ../dev
+    ../gui
+  ];
   gui = true;
   desktop = osConfig.mySystem.desktop.enable;
 }

@@ -5,4 +5,5 @@
 { myLib, ... }:
 myLib.homeProfile {
   platform = ../platform/linux.nix;
+  modules = [ ../dev ];
 }

@@ -7,7 +7,7 @@
 
 ```text
 flake.nix / flake.lock      # 唯一入口：inputs + 各主机输出 + overlays/packages/checks + devShell/formatter
-├─ lib/                     # 跨模块共享函数（wrapQtXWayland）与平台枚举（forAllSystems）
+├─ lib/                     # 跨模块共享函数（Qt/XWayland 包装、模块工厂、主题常量）与平台枚举
 ├─ hosts/<host>/            # 每台主机 = 声明文件 + nixos-generate-config 产物；只放该主机的差异
 ├─ modules/
 │  ├─ nixos/                # NixOS 系统层
@@ -133,6 +133,9 @@ HM 侧导入：common + dev + `gui/apps/shared`（跨平台 GUI 应用配置）+
   `myHome.gui.enable`（GUI 应用）、`myHome.desktop.enable`（Linux 桌面会话）。
   这些开关由角色 profile 用 `mkDefault` 给出，主机可用 `mkForce` 覆盖。
   工作站的 `myHome.desktop.enable` 默认跟随 `mySystem.desktop.enable`；GUI 应用单独控制。
+- 叶子选项由 `lib/` 的模块工厂统一生成：语言为 `myHome.dev.languages.<name>.enable`
+  （`languageModule`），GUI 应用为 `myHome.gui.apps.<name>.enable`（`guiAppModule`）；
+  两者都只在各自域开关打开时生效。
 
 **选项清单不在文档里维护**：`rg 'mkEnableOption|mkOption' modules/` 是唯一权威。
 手抄的表一定会漂，所以这里没有它。

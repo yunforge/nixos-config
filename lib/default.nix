@@ -89,8 +89,8 @@ in
   inherit wrapQtXWayland enabledOption;
 
   languageModule = config: name: description: settings: {
-    options.myHome.cli.dev.${name}.enable = enabledOption description;
-    config = lib.mkIf (config.myHome.cli.dev.${name}.enable && config.myHome.dev.enable) settings;
+    options.myHome.dev.languages.${name}.enable = enabledOption description;
+    config = lib.mkIf (config.myHome.dev.languages.${name}.enable && config.myHome.dev.enable) settings;
   };
 
   guiAppModule = config: name: description: settings: {
@@ -106,7 +106,7 @@ in
       desktop ? false,
     }:
     {
-      imports = [ ../modules/home-manager/dev ] ++ modules ++ [ platform ];
+      imports = modules ++ [ platform ];
       myHome = lib.mapAttrs (_: value: { enable = lib.mkDefault value; }) {
         cli = true;
         dev = true;
