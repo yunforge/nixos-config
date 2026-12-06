@@ -13,7 +13,7 @@
 | 主机 | 系统 | 角色 | 说明 |
 |------|------|------|------|
 | `desktop` | x86_64-linux | workstation | 台式机，Niri + KDE Plasma 6（默认登录 Plasma），RTX 3060Ti + 4K@150Hz，开 Steam |
-| `laptop` | x86_64-linux | workstation | 笔记本，同一套桌面（纯 Niri，无 Plasma 会话），MX150 / PRIME offload、TLP |
+| `laptop` | x86_64-linux | workstation | 笔记本，KDE Plasma 桌面（与 desktop 同一套；未启用 niri 会话），MX150 / PRIME offload、TLP |
 | `server` | x86_64-linux | server | 无桌面无 GUI，SSH 只允许密钥认证 |
 | `wsl` | x86_64-linux | wsl | WSL2，CLI-only，带代理地址探测 |
 | `macbook` | aarch64-darwin | macbook | nix-darwin + Homebrew cask，与 Linux 侧共享用户配置 |

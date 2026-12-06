@@ -76,8 +76,8 @@ override 已于 2026-10-25 退役（X11 下 fcitx5-gtk 的候选窗由 classicui
 （`fcitx5-gtk` 的 `gtk3/fcitxtheme.cpp::Theme::paint`）拼九宫格画候选窗，classicui 只提供候选数据。
 **根因**：GTK 先把整块 paint 录制进 cairo recording surface（`gtk_snapshot_append_cairo`），1.5 倍缩放
 发生在回放阶段，录制上下文里 CTM 是单位阵、`device_scale=1.0` ⇒ 在 `paint` 里读缩放再按设备像素量化
-切线是**拿不到真值**的（该方案已实现并真机实测无效）。**修复**：`pkgs/fcitx5-gtk/nine-slice-overlap.patch`
-（经 `overlays/default.nix` 的 `fcitx5-gtk` override 生效）让相邻瓦片沿共享切线重叠 1 逻辑像素 +
+切线是**拿不到真值**的（该方案已实现并真机实测无效）。**当时的修复**：`pkgs/fcitx5-gtk/nine-slice-overlap.patch`（该补丁文件已随 2026-10-25 退役一并删除，
+下列描述仅保留根因记录；若未来重新启用 popover 路径需按此法恢复补丁）让相邻瓦片沿共享切线重叠 1 逻辑像素 +
 `CAIRO_EXTEND_PAD`，不依赖读取缩放；九片改在 `cairo_push_group` 内用 `CAIRO_OPERATOR_SOURCE` 绘制、
 `alpha` 最后整体应用一次（否则半透明的高亮美术在重叠处叠两次 alpha，切口会出现 3 列亮带）。
 真机 A/B（同一批 10 组输入、仓库自建产物）未打补丁 7/7 出缝、打补丁 0/8，且高亮行切口列回到与邻列同值。
