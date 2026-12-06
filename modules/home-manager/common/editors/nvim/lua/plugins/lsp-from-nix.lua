@@ -8,13 +8,20 @@
 -- 连 * 一起关，避免任何 server 再进 mason 的运行时下载。对应命令由各 lang extra
 -- 声明、二进制由 dev/languages/*.nix 提供，两边各自独立、都需要在。
 --
--- 系统级装齐了配套二进制：vtsls、pylsp/python-lsp-server、
+-- 系统级装齐了配套二进制：vtsls、pyright/ruff、
 -- gopls、clangd、nil、marksman、docker-compose-language-service、taplo、
 -- vscode-langservers-extracted→jsonls/yamlls。缺的话补进对应的 dev/languages 模块。
 return {
   {
     "neovim/nvim-lspconfig",
     opts = function(_, opts)
+      -- LazyVim 允许 servers.<name> = true 作为简写（内部同样按 true → {} 处理）；
+      -- 先归一成 table，下面的赋值与深合并才安全。
+      for name, server in pairs(opts.servers) do
+        if server == true then
+          opts.servers[name] = {}
+        end
+      end
       for name, server in pairs(opts.servers) do
         if name ~= "*" and type(server) == "table" then
           server.mason = false
