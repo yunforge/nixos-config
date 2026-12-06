@@ -10,8 +10,9 @@ myLib.languageModule config "cpp" "启用 C/C++ 开发环境" {
   home.packages =
     with pkgs;
     [
-      # 编译器工具链（只用 clang，避免与 gcc 冲突）
-      clang # c/c++ lsp
+      # 编译器工具链：GCC 同时提供 cc / gcc / g++ / c++。
+      # Go 模块依赖这里的 gcc 作为 cgo 默认 CC，不要换成 clang。
+      gcc # C/C++ 编译器
       cmake # 跨平台构建系统生成器
       cmake-language-server # cmake lsp
       gnumake
@@ -27,11 +28,13 @@ myLib.languageModule config "cpp" "启用 C/C++ 开发环境" {
       ccache # 编译缓存，加速重复编译
 
       # 调试和分析工具
-      lldb # LLVM 调试器
+      lldb # LLVM 调试器（可调试 gcc 产物；若想 GNU 工具链一致可换 gdb）
 
       # 代码质量和静态分析
       cppcheck # C++ 静态分析工具
-      clang-tools # 包含 clang-format, clang-tidy, clangd
+      # clang 编译器已换成 gcc，但 clangd / clang-format / clang-tidy 仍用得上；
+      # clang-tools 只装这些工具，不提供 clang 编译器和 cc，故与 gcc 不冲突。
+      clang-tools # clangd + clang-format + clang-tidy
 
       # 构建依赖管理
       pkg-config # 编译时依赖配置工具
