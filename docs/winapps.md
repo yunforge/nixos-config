@@ -661,7 +661,7 @@ journalctl -u redsocks -n 30 --no-pager
 | 客户机 DNS 返回 `198.18.x.x` | 正常：mihomo fake-ip；连接仍会被 redsocks 映射回域名 |
 | 客户机 `curl` 通、某个程序仍不通 | 该程序走 UDP/QUIC 或自带 DoH：UDP/443 已被 DROP（浏览器会回落 TCP），纯 UDP 应用不在覆盖范围（§10.4） |
 | 期望 Clash 的 TUN 模式覆盖客户机 | TUN 只接管宿主自身流量；客户机由本模块的 redsocks 透明转发覆盖，不需要 TUN |
-| 改过 libvirt 网络定义（网桥名/网段） | 模块假定网桥名 `virbr0`、redsocks 监听 `192.168.122.1`；改名/改网段后需同步 `modules/nixos/networking/proxy-vm.nix` |
+| 改过 libvirt 网络定义（网桥名/网段） | 网桥地址由服务启动时解析，改网段无需改 Nix；模块只在 `proxy-vm.nix` 假定网桥名 `virbr0`，改网桥名时同步该处的 `bridge` 常量 |
 | 仍按旧文档配了手动代理 | 也能用：透明规则对私网地址 RETURN，手动代理照常走 socat；两套可并存 |
 
 ---

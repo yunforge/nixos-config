@@ -29,7 +29,8 @@ let
   transparentProxyEnabled = cfg.enable && cfg.transparentForVms;
 
   # libvirt 默认网络（network 'default'，autostart = yes）的网桥。本仓库未自定义
-  # libvirt 网络，故沿用默认名；若日后改了网络定义，此处需同步。
+  # libvirt 网络，故沿用默认名；若日后改了网桥名，此处需同步（转发与 redsocks
+  # 共用这一常量，网桥地址则在各自启动时运行时解析）。
   bridge = "virbr0";
 
   # 重试间隔：virbr0 未就绪时按此周期重启（libvirtd 为 socket 激活，网桥随
@@ -49,6 +50,33 @@ let
 
   proxyJump = "PREROUTING -i ${bridge} -j LIBVIRT_PROXY";
   quicDrop = "-i ${bridge} -p udp --dport 443 -j DROP";
+
+  # redsocks 配置模板：local_ip 必须是网桥当前地址，而声明式配置在构建期求值、
+  # 拿不到运行时地址，故先写占位符，由启动脚本解析网桥地址后替换。
+  redsocksConfTemplate = pkgs.writeText "redsocks.conf.in" ''
+    base {
+      log_debug = off;
+      log_info = off;
+      log = stderr;
+
+      daemon = off;
+      redirector = iptables;
+
+      user = redsocks;
+      group = redsocks;
+    }
+
+    redsocks {
+      local_ip = @BRIDGE_ADDR@;
+      local_port = ${toString redsocksPort};
+
+      ip = 127.0.0.1;
+      port = ${toString cfg.port};
+      type = socks5;
+
+      disclose_src = false;
+    }
+  '';
 in
 {
   options.mySystem.proxy.exposeToVms = lib.mkEnableOption "把主机代理转发到 libvirt 网桥（供客户机手动配置代理）";
@@ -133,22 +161,47 @@ in
     # 「连上了但没有响应」。详见 docs/quirks.md。
     services.redsocks = lib.mkIf transparentProxyEnabled {
       enable = true;
-      redsocks = [
-        {
-          ip = "192.168.122.1";
-          port = redsocksPort;
-          proxy = "127.0.0.1:${toString cfg.port}";
-          type = "socks5";
-          # 不启用模块自带的 iptables 规则：那些规则挂在 OUTPUT 上，会连宿主
-          # 自己的流量一起劫持；virbr0 的 PREROUTING 规则由本模块显式管理
-          redirectCondition = false;
-        }
-      ];
+      # 只借用上游模块创建的用户/组；配置与启动命令由下方单元在运行时生成
+      # （local_ip 要取网桥地址，构建期无法得知），故留空避免多生成一份静态
+      # 配置，也不会挂上游的 OUTPUT 劫持规则（virbr0 的规则由本模块管理）。
+      redsocks = [ ];
     };
 
-    # redsocks 绑定 virbr0 的地址；libvirtd 是 socket 激活的，开机时该地址
-    # 可能尚未出现，绑定失败后必须继续重试（NixOS 模块默认没有 Restart）
-    systemd.services.redsocks = lib.mkIf transparentProxyEnabled bridgeRetry;
+    # redsocks 监听网桥地址，而该地址只有运行时才知道（且随 libvirt 网络定义
+    # 变化）。故覆盖上游固定的启动命令：解析地址、替换模板后再启动；网桥未就绪
+    # 时退出，由 Restart 重试（libvirtd 是 socket 激活的，开机时地址可能未出现）。
+    systemd.services.redsocks = lib.mkIf transparentProxyEnabled (
+      bridgeRetry
+      // {
+        script = lib.mkForce ''
+          bridge=${bridge}
+          port=${toString redsocksPort}
+          proxy=127.0.0.1:${toString cfg.port}
+
+          # 与 libvirt-proxy-forward 同一套解析逻辑：网桥当前的 IPv4 地址既是
+          # 客户机看到的网关，也是 REDIRECT 改写后的目标地址。
+          addr=$(ip -4 -o addr show dev "$bridge" 2>/dev/null | awk '{ split($4, a, "/"); print a[1]; exit }')
+          if [ -z "$addr" ]; then
+            echo "$(date '+%F %T') redsocks: 网桥 $bridge 无 IPv4 地址（libvirt 默认网络未就绪），${toString retrySec}s 后重试" >&2
+            exit 1
+          fi
+
+          sed "s/@BRIDGE_ADDR@/$addr/" ${redsocksConfTemplate} > /run/redsocks/redsocks.conf
+          echo "$(date '+%F %T') redsocks: 监听 $addr:$port -> $proxy（仅本网桥）"
+          exec ${pkgs.redsocks}/bin/redsocks -c /run/redsocks/redsocks.conf
+        '';
+        path = [
+          pkgs.iproute2
+          pkgs.gawk
+          pkgs.coreutils
+          pkgs.gnused
+        ];
+        serviceConfig = bridgeRetry.serviceConfig // {
+          Type = "simple";
+          RuntimeDirectory = "redsocks";
+        };
+      }
+    );
 
     # 透明转发规则只在防火墙脚本里维护，不引入 nftables 后端切换。REDIRECT 在
     # PREROUTING 中把目的地址改写成入接口（virbr0）的地址，故 redsocks 监听
