@@ -17,7 +17,8 @@ sudo nixos-rebuild switch --flake ~/Projects/nixos-config#desktop
 # 一次性（Windows 侧）：建 VM → 装 Win11 Pro → 运行装机盘里的 WINAPPS-SETUP.bat → 重启
 #                        （墙内默认已透明代理，无需再配 Windows 系统代理；见 §10.4）
 # 一次性（Linux 侧）：填 Windows 账户密码，然后扫描并生成应用入口
-printf '%s' '你的Windows账户密码' > ~/.config/winapps/rdp-pass && chmod 600 ~/.config/winapps/rdp-pass
+# 先读入变量再落盘：密码不会出现在命令行 / shell 历史（fish / bash / zsh 通用）
+read -s pw && printf '%s' "$pw" > ~/.config/winapps/rdp-pass && chmod 600 ~/.config/winapps/rdp-pass
 winapps-setup --user
 
 # 日常
@@ -267,7 +268,8 @@ virsh -c qemu:///system domifaddr RDPWindows     # 确认 IP（DHCP 会变，脚
 ### 7.1 写入 Windows 密码（唯一不托管的输入）
 
 ```bash
-printf '%s' '你的Windows账户密码' > ~/.config/winapps/rdp-pass && chmod 600 ~/.config/winapps/rdp-pass
+# 先读入变量再落盘：密码不会出现在命令行 / shell 历史（fish / bash / zsh 通用）
+read -s pw && printf '%s' "$pw" > ~/.config/winapps/rdp-pass && chmod 600 ~/.config/winapps/rdp-pass
 ```
 
 `winapps.conf` 里配的是 `RDP_ASKPASS`，FreeRDP 通过

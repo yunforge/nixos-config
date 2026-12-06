@@ -280,7 +280,7 @@ in
     # 密码文件是唯一不托管的输入，缺失时明确提示而非静默失败
     home.activation.winappsRdpPasswordCheck = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       if [ ! -f "${rdpPassFile}" ]; then
-        warnEcho "WinApps 尚未设置 Windows 密码，请执行：printf '%s' '你的密码' > ${rdpPassFile} && chmod 600 ${rdpPassFile}"
+        warnEcho "WinApps 尚未设置 Windows 密码，请执行（密码不会进入 shell 历史）：read -s pw && printf '%s' \"$pw\" > ${rdpPassFile} && chmod 600 ${rdpPassFile}"
       fi
     '';
   };
