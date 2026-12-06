@@ -11,6 +11,12 @@ let
   desktopCfg = config.myHome.desktop;
   niriConfigPath = "${osConfig.mySystem.configDir}/modules/home-manager/gui/desktop/linux/niri/config";
 
+  # 助手脚本必须用会话实际运行的二进制：niri 的 `msg` 走 IPC，协议以运行中的
+  # 版本为准。pkgs.niri 与 programs.niri.package 现在同源，但系统侧对它做了
+  # overrideAttrs（见 modules/nixos/desktop/niri/default.nix），以后若换版本，
+  # 用 pkgs.niri 可能发出对方不认识的请求。
+  niriBin = osConfig.programs.niri.package;
+
   # Niri 从 cursor.kdl 导出 XCURSOR_THEME / XCURSOR_SIZE。Qt Wayland 把尺寸
   # 当逻辑像素，satellite 转发的 X11 光标也由 Niri 按输出缩放。
   # Qt 平台主题用 qtbase 自带的 gtk3（platformthemes/libqgtk3.so）：它从 GTK 的
@@ -223,10 +229,10 @@ let
   niriCloseAll = pkgs.writeShellScriptBin "niri-close-all" ''
     set -u
     ${pkgs.jq}/bin/jq -r '.[].id' \
-      < <(${pkgs.niri}/bin/niri msg -j windows 2>/dev/null) \
+      < <(${niriBin}/bin/niri msg -j windows 2>/dev/null) \
       | while read -r id; do
-          ${pkgs.niri}/bin/niri msg action focus-window "$id" >/dev/null 2>&1 || continue
-          ${pkgs.niri}/bin/niri msg action close-window    >/dev/null 2>&1
+          ${niriBin}/bin/niri msg action focus-window "$id" >/dev/null 2>&1 || continue
+          ${niriBin}/bin/niri msg action close-window    >/dev/null 2>&1
         done
   '';
 
@@ -243,30 +249,49 @@ let
   # 到剪贴板。临时文件在脚本退出时删掉 —— `noctalia msg annotate <文件>` 会在
   # 返回前把图读进内存，之后再删不影响编辑器。
   #
-  # niri 的截图是异步的（PNG 编码在子线程），IPC 返回时文件可能还没写完，
-  # 故轮询到文件大小连续两次不变再继续；超时则报错退出。
+  # niri 的截图是异步的（PNG 编码在子线程），IPC 返回时文件可能还没写完。
+  # 轮询到文件大小连续两次不变再继续；5 秒内仍未稳定就报错退出，不能把
+  # 写了一半的 PNG 交给标注器。大小稳定后再校验 PNG 的终止块（IEND 固定在
+  # 文件末尾 12 字节）：负载高时写入可能中途停顿超过轮询间隔，只看大小会误判。
   niriScreenshotWindow = pkgs.writeShellScriptBin "niri-screenshot-window" ''
     set -u
     tmpdir="$(${pkgs.coreutils}/bin/mktemp -d)"
     trap '${pkgs.coreutils}/bin/rm -rf "$tmpdir"' EXIT
     shot="$tmpdir/window.png"
 
-    ${pkgs.niri}/bin/niri msg action screenshot-window \
+    ${niriBin}/bin/niri msg action screenshot-window \
       --write-to-disk true --path "$shot" >/dev/null 2>&1 || {
         ${pkgs.libnotify}/bin/notify-send -u critical "截图失败" "niri 未能执行窗口截图"
         exit 1
       }
 
+    stable=0
     prev=-1
     for _ in $(${pkgs.coreutils}/bin/seq 100); do
       cur="$(${pkgs.coreutils}/bin/stat -c %s "$shot" 2>/dev/null || echo 0)"
-      if [ "$cur" -gt 0 ] && [ "$cur" = "$prev" ]; then break; fi
+      if [ "$cur" -gt 0 ] && [ "$cur" = "$prev" ]; then
+        stable=1
+        break
+      fi
       prev="$cur"
       ${pkgs.coreutils}/bin/sleep 0.05
     done
 
     if [ ! -s "$shot" ]; then
       ${pkgs.libnotify}/bin/notify-send -u critical "截图失败" "窗口截图文件未生成"
+      exit 1
+    fi
+    if [ "$stable" -ne 1 ]; then
+      ${pkgs.libnotify}/bin/notify-send -u critical "截图失败" "窗口截图超时（文件仍在写入）"
+      exit 1
+    fi
+
+    # PNG 末尾 12 字节 = 长度 0 + "IEND" + 固定 CRC 0xAE426082
+    pngTail="$(${pkgs.coreutils}/bin/tail -c 12 "$shot" \
+      | ${pkgs.coreutils}/bin/od -An -v -tx1 \
+      | ${pkgs.coreutils}/bin/tr -d ' \n')"
+    if [ "$pngTail" != "0000000049454e44ae426082" ]; then
+      ${pkgs.libnotify}/bin/notify-send -u critical "截图失败" "窗口截图文件不完整"
       exit 1
     fi
 
