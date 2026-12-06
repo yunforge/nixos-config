@@ -21,7 +21,7 @@ let
   # 也翻不回来），再关掉启动时「优先加载已下载 asar」的分支。升级改走 nixpkgs。
   # 根因与移除条件见 docs/quirks.md。
   obsidianNoUpdater = obsidian.overrideAttrs (
-    finalAttrs: previousAttrs: {
+    _: previousAttrs: {
       postInstall = (previousAttrs.postInstall or "") + ''
         rm -rf obsidian-app
         asar extract $out/share/obsidian/app.asar obsidian-app

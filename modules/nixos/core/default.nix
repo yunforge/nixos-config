@@ -222,7 +222,7 @@ in
             # 不缺文件，不动）。上游修好 fileset 后整段 let 可删；多并的文件对
             # 修好的上游是幂等的。
             msimeLibFixed = prev.lib.extend (
-              lself: lprev: {
+              _: lprev: {
                 fileset = lprev.fileset // {
                   toSource =
                     args@{ root, fileset }:

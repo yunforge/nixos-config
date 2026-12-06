@@ -53,7 +53,7 @@ let
   # Splash 由系统级包 whitesur-plasma-splash 提供，SDDM 主题由
   # whitesur-sddm-theme 提供，注销界面由下面构造的用户级 shell 包提供；故这里
   # 裁掉 look-and-feel 与 sddm。
-  whitesurKde = pkgs.whitesur-kde.overrideAttrs (old: {
+  whitesurKde = pkgs.whitesur-kde.overrideAttrs (_: {
     pname = "whitesur-kde-plasma";
 
     installPhase = ''

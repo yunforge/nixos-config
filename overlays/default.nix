@@ -34,7 +34,7 @@ final: prev:
   # ABI 不变，因此 inputs.msime 那份插件 overlay 仍与系统 Fcitx5 同源可用。
   # 根因与移除条件见 docs/quirks.md。
   fcitx5 = prev.fcitx5.overrideAttrs (
-    finalAttrs: previousAttrs: {
+    _: previousAttrs: {
       patches = (previousAttrs.patches or [ ]) ++ [ ../pkgs/fcitx5/nine-slice-align.patch ];
     }
   );

@@ -31,7 +31,7 @@ flake.nix / flake.lock   # 唯一入口：inputs、各主机输出、overlays、
 │  └─ home-manager/      # 用户层：common / dev / gui / platform / profiles
 ├─ overlays/ + pkgs/     # nixpkgs 未收录的自维护包（唯一注入点 + 包本体）
 ├─ assets/               # fastfetch 配置等产品资产
-├─ tests/                # 需要真机验证的脚本（如 tmux 会话持久化）
+├─ tests/                # 测试与静态检查脚本（tmux 持久化、文档链接检查）
 └─ docs/                 # 子系统深度说明，索引见 docs/README.md
 ```
 

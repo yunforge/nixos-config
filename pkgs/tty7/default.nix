@@ -49,7 +49,6 @@ deps@{
   zstd,
 }:
 let
-  channel = "nightly";
   tag = "nightly";
   version = "26.10.1-nightly.202611202336";
 

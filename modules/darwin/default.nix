@@ -1,8 +1,5 @@
 # macOS (nix-darwin) 模块
-{ lib, config, ... }:
-let
-  cfg = config.mySystem.darwin;
-in
+{ lib, ... }:
 {
   options.mySystem.darwin.enable = lib.mkOption {
     type = lib.types.bool;

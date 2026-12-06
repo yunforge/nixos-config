@@ -245,9 +245,41 @@
               '';
         in
         {
-          x86_64-linux = lib.mapAttrs' (
-            host: _: lib.nameValuePair "niri-validate-${host}" (mkNiriValidate host)
-          ) niriHosts;
+          x86_64-linux =
+            lib.mapAttrs' (host: _: lib.nameValuePair "niri-validate-${host}" (mkNiriValidate host)) niriHosts
+            // {
+              # deadnix：未使用的绑定是 Nix 死代码最常见的形态。扫描 flake 源树，
+              # 有发现即构建失败。与格式检查互补，静态守住「删除后遗留的绑定」。
+              deadnix =
+                pkgs.runCommand "deadnix-check"
+                  {
+                    nativeBuildInputs = [ pkgs.deadnix ];
+                  }
+                  ''
+                    deadnix --fail --no-lambda-pattern-names ${self}
+                    touch "$out"
+                  '';
+
+              # 测试脚本与文档链接的静态检查：不需要真机，CI 每次都会跑。
+              shellcheck =
+                pkgs.runCommand "shellcheck-tests"
+                  {
+                    nativeBuildInputs = [ pkgs.shellcheck ];
+                  }
+                  ''
+                    shellcheck ${self}/tests/tmux-persistence.sh
+                    touch "$out"
+                  '';
+              doc-links =
+                pkgs.runCommand "doc-links-check"
+                  {
+                    nativeBuildInputs = [ pkgs.python3 ];
+                  }
+                  ''
+                    python3 ${self}/tests/check-doc-links.py ${self}
+                    touch "$out"
+                  '';
+            };
         };
 
       # ==========================================
