@@ -166,6 +166,10 @@ in
     nixpkgs.config.permittedInsecurePackages = [
       # zotero 10 的运行时 Firefox ESR 140 已于 2026-10-13 EOL（nixpkgs 标记 insecure）
       "firefox-esr-140-bin-unwrapped-140.17.0esr"
+
+      # EIDE（VS Code 扩展）的 unify_builder 目标框架为 net6.0；
+      # .NET 6 已于 2024-11 EOL，nixpkgs 标记 insecure。
+      "dotnet-runtime-6.0.36"
     ];
 
     # NUR overlay 与自定义包 overlay 由共享模块 ../../shared/nix.nix 统一注入
@@ -283,6 +287,16 @@ in
     environment.systemPackages = with pkgs; [
       wget
     ];
+
+    # EIDE 的 unify_builder 在输出 hex 时硬编码调用 /bin/bash；
+    # NixOS 只创建 /bin/sh，这里补一个 /bin/bash 符号链接。
+    system.activationScripts.binbash = {
+      text = ''
+        mkdir -p /bin
+        ln -sfn ${pkgs.bashInteractive}/bin/bash /bin/bash
+      '';
+      deps = [ "binsh" ];
+    };
 
     system.stateVersion = "26.05";
   };

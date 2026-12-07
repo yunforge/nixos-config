@@ -62,6 +62,12 @@ myLib.guiAppModule config "embedded" "启用嵌入式开发环境（ARM/AVR/RISC
       # 相同会让 buildEnv 报硬冲突；压低到 12 让主机 gdb 的副本胜出。
       (lib.setPrio 12 sdcc) # Small Device C Compiler（8051/STM8/Z80 等）
     ])
+    # === EIDE（VS Code 嵌入式 IDE）===
+    ++ (with pkgs; [
+      # EIDE 3.27.x 的构建器 unify_builder 目标框架为 net6.0，
+      # 扩展从 PATH 调用 dotnet；仅需运行时，不需要 SDK。
+      dotnet-runtime_6
+    ])
     # === RP2040 / RP2350（树莓派 Pico）===
     ++ (with pkgs; [
       picotool # Pico 固件工具
