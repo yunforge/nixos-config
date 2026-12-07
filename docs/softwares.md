@@ -48,7 +48,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | AI 编程 | Claude Code、pi-coding-agent、CodeX、herdr |
 | Git | git、lazygit、GeeTree（大型仓库 Git 客户端，`pkgs/geetree`） |
 | 容器 | Distrobox + Podman、lazydocker |
-| 嵌入式 | PlatformIO（STM32 / ESP32 / AVR / RP2040 工程框架）、gcc-arm-embedded、pyocd、probe-rs、esptool / espflash、avrdude（配 avr-gcc 交叉链）、picotool、stlink |
+| 嵌入式 | PlatformIO（STM32 / ESP32 / AVR / RP2040 工程框架）、交叉链（arm-none-eabi / armv7l-gnueabihf / aarch64-linux-gnu / riscv64-none-elf / avr-gcc + avr-libc）、SDCC（8051/STM8/Z80）、pyocd、probe-rs、esptool / espflash、avrdude、picotool、stlink |
 | 数据库 | HeidiSQL |
 
 ## 生产力与笔记
