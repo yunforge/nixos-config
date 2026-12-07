@@ -50,6 +50,13 @@ in
       # FTDI：FT232/FT2232 等 USB-UART/JTAG 桥
       SUBSYSTEM=="usb", ATTR{idVendor}=="0403", GROUP="users", MODE="0660"
 
+      # === MCU 内建 USB（芯片自带的 USB 外设，不经外置桥）===
+      # 乐鑫 ESP32-S2/S3/C3 原生 USB-Serial/JTAG（esptool / espflash、idf.py monitor）
+      SUBSYSTEM=="usb", ATTR{idVendor}=="303a", GROUP="users", MODE="0660"
+      # Arduino 官方板：ATmega16U2/32U4 的 USB 串口与 DFU（Uno/Mega/Leonardo/Micro）
+      SUBSYSTEM=="usb", ATTR{idVendor}=="2341", GROUP="users", MODE="0660"
+      SUBSYSTEM=="usb", ATTR{idVendor}=="2a03", GROUP="users", MODE="0660"
+
       # === 串口子设备（/dev/ttyUSB*、/dev/ttyACM*）===
       # usb 规则只改 USB 节点本身，不会波及内核创建的 tty 子设备；这些节点默认归 dialout 组。
       # ATTRS{idVendor}（复数）会沿 tty 节点的父设备链上溯到 USB 设备，故可按厂商授权串口。
@@ -65,6 +72,15 @@ in
       SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", GROUP="users", MODE="0660"
       SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", GROUP="users", MODE="0660"
       SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", GROUP="users", MODE="0660"
+      # MCU 内建 USB CDC：ESP32-S2/S3/C3 原生 USB-JTAG（ttyACM）、Arduino 官方板（ttyACM）
+      SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", GROUP="users", MODE="0660"
+      SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", GROUP="users", MODE="0660"
+      SUBSYSTEM=="tty", ATTRS{idVendor}=="2a03", GROUP="users", MODE="0660"
+
+      # === 主板/PCIe 原生 UART（/dev/ttyS*）===
+      # 原生串口没有 USB 父设备，上面按 ATTRS{idVendor} 上溯的规则匹配不到，
+      # 只能按内核名授权；默认同样归 dialout。
+      SUBSYSTEM=="tty", KERNEL=="ttyS[0-9]*", GROUP="users", MODE="0660"
     '';
   };
 }
