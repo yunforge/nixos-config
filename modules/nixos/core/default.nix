@@ -157,6 +157,9 @@ in
     # 允许非自由软件
     nixpkgs.config.allowUnfree = true;
 
+    # SEGGER J-Link 为 unfree 软件；安装即表示接受 SEGGER 的许可条款
+    nixpkgs.config.segger-jlink.acceptLicense = true;
+
     # xunlei-uos（nixpkgs 的 FHS 包装）仍依赖 GTK2，而 nixpkgs master 已给 gtk+
     # 标记 broken。只放行 gtk+ 本身并静默其 broken 警告，不用 allowBroken 全局
     # 放行其它被标记的包（风险见 docs/quirks.md）。
@@ -170,6 +173,10 @@ in
       # EIDE（VS Code 扩展）的 unify_builder 目标框架为 net6.0；
       # .NET 6 已于 2024-11 EOL，nixpkgs 标记 insecure。
       "dotnet-runtime-6.0.36"
+
+      # segger-jlink 完整包依赖 Qt4 GUI 库（headless 变体不含 JLinkExe），
+      # nixpkgs 将 segger-jlink-qt4 标记 insecure。
+      "segger-jlink-qt4-970"
     ];
 
     # NUR overlay 与自定义包 overlay 由共享模块 ../../shared/nix.nix 统一注入

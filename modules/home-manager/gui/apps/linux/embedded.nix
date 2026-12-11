@@ -67,6 +67,9 @@ myLib.guiAppModule config "embedded" "启用嵌入式开发环境（ARM/AVR/RISC
       # EIDE 3.27.x 的构建器 unify_builder 目标框架为 net6.0，
       # 扩展从 PATH 调用 dotnet；仅需运行时，不需要 SDK。
       dotnet-runtime_6
+      # EIDE 从 PATH 查找 JLinkExe 生成 J-Link 器件列表；nixpkgs 的
+      # segger-jlink-headless 不含可执行文件，必须用完整包（依赖 Qt4）。
+      segger-jlink
     ])
     # === RP2040 / RP2350（树莓派 Pico）===
     ++ (with pkgs; [
