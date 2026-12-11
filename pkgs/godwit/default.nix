@@ -7,15 +7,8 @@
 # soup / libsecret / GStreamer 全部在运行时 dlopen，DT_NEEDED 只有 libc，
 # 必须给它一套完整的 FHS 运行时。
 #
-# ⚠️ 正文空白修复：Godwit 1.44.0 的 go.mod 仍锁 mygo v0.10.0，而 GDK 在 NixOS
-# 下可能报告非法屏幕 DPI（-1/0/1/2），WebKitGTK 2.50+ 据此算出负的页面缩放，
-# 邮件正文页从不布局。mygo v0.11.0 已修复但尚未进入 Godwit 发布版。这里用
-# LD_PRELOAD 把非法分辨率改成 96，效果等同升级 mygo。注意返回类型必须是 gdouble
-# （见 gdk-res-shim.c）。上游修复进入 Godwit 后可删除这个 shim（见 docs/quirks.md）。
-#
-# ⚠️ 窗口首次 configure 可能拿到非法尺寸，mygo 的 WebKit surface 画不出来，
-# 表现为整窗黑。包装器会在窗口出现后通过 niri / KWin 触发一次尺寸变化，
-# 强制重新 configure。
+# 正文空白问题（GDK 报告非法屏幕 DPI，WebKitGTK 算出负页面缩放）已由上游
+# mygo v0.11.1（egoist/mygo#2180）修复，1.45.1 起随包携带，无需再叠 LD_PRELOAD。
 #
 # 升级步骤：
 #   1. curl -sIL https://godwit.email/download/linux-amd64 看重定向到哪个版本；
@@ -24,14 +17,11 @@
 {
   lib,
   stdenvNoCC,
-  stdenv,
   fetchurl,
   dpkg,
   buildFHSEnv,
   writeShellScriptBin,
   writeShellScript,
-  writeText,
-  python3,
   webkitgtk_4_1,
   gtk3,
   glib,
@@ -77,11 +67,11 @@
   wayland,
 }@deps:
 let
-  version = "1.44.0";
+  version = "1.45.1";
 
   src = fetchurl {
     url = "https://dl.godwit.email/godwit_${version}_amd64.deb";
-    hash = "sha256-PjdmoopIiJ70IdM3jphS658pdBY8E7E8/+H1RrMu7zc=";
+    hash = "sha256-oEce1WiODjmPrm5NtXSmqfs1ZTRTE8hkmqT6JnWJi/0=";
   };
 
   meta = {
@@ -105,23 +95,6 @@ let
       runHook postInstall
     '';
 
-  };
-
-  # 把 GDK 分辨率固定为 96，等价于 mygo v0.11 的修复，无需重编译 Godwit。
-  resolutionShim = stdenv.mkDerivation {
-    pname = "godwit-gdk-res-shim";
-    version = "1";
-    dontUnpack = true;
-    buildPhase = ''
-      runHook preBuild
-      $CC -shared -fPIC -O2 -o gdk-res-shim.so ${./gdk-res-shim.c} -ldl
-      runHook postBuild
-    '';
-    installPhase = ''
-      runHook preInstall
-      install -Dm755 gdk-res-shim.so $out/lib/gdk-res-shim.so
-      runHook postInstall
-    '';
   };
 
   runtimePkgs =
@@ -181,100 +154,10 @@ let
 
     targetPkgs = runtimePkgs;
 
-    # $out/usr/lib 是 usrmerge 的软链（指向 /usr/lib），不能往下 mkdir；
-    # 放到 usr/share（真实目录）里。
-    extraBuildCommands = ''
-      mkdir -p $out/usr/share/godwit
-      cp ${resolutionShim}/lib/gdk-res-shim.so $out/usr/share/godwit/
-    '';
-
     runScript = writeShellScript "godwit-run" ''
-      export LD_PRELOAD="/usr/share/godwit/gdk-res-shim.so''${LD_PRELOAD:+:$LD_PRELOAD}"
       exec ${app}/opt/godwit/godwit "$@"
     '';
   };
-
-  # 窗口出现后给合成器一次 configure，让 mygo 用合法尺寸重建 WebKit surface。
-  nudge = writeShellScriptBin "godwit-nudge" ''
-        set -u
-
-        cache="''${XDG_CACHE_HOME:-$HOME/.cache}"
-        mkdir -p "$cache" 2>/dev/null || exit 0
-
-        kwin_nudge() {
-          local delta="$1" qdbus_bin sid t V
-          qdbus_bin="$(command -v qdbus 2>/dev/null || command -v qdbus6 2>/dev/null || true)"
-          [ -z "$qdbus_bin" ] && return 1
-          cat > "$cache/.godwit-nudge.js" <<EOF
-    var wins = workspace.windowList();
-    for (var i = 0; i < wins.length; i++) {
-        var w = wins[i];
-        if (String(w.resourceClass).toLowerCase() === "godwit") {
-            var g = w.frameGeometry;
-            w.frameGeometry = { x: g.x, y: g.y, width: g.width, height: g.height + ($delta) };
-            break;
-        }
-    }
-    EOF
-          sid="$("$qdbus_bin" org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript \
-              "$cache/.godwit-nudge.js" "godwit-nudge-$$-$delta" 2>/dev/null)"
-          [ -n "$sid" ] || return 1
-          for t in $(seq 1 20); do
-            V="$("$qdbus_bin" org.kde.KWin "/Scripting/Script$sid" 2>/dev/null)"
-            if [ -n "$V" ] && ! printf '%s' "$V" | grep -q '^Error'; then
-              "$qdbus_bin" org.kde.KWin "/Scripting/Script$sid" org.kde.kwin.Script.run >/dev/null 2>&1
-              "$qdbus_bin" org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript \
-                  "godwit-nudge-$$-$delta" >/dev/null 2>&1
-              return 0
-            fi
-            sleep 0.3
-          done
-          "$qdbus_bin" org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript \
-              "godwit-nudge-$$-$delta" >/dev/null 2>&1
-          return 1
-        }
-
-        if [ -n "''${NIRI_SOCKET:-}" ]; then
-          niri_bin="$(command -v niri 2>/dev/null || true)"
-          py="$(command -v python3 2>/dev/null || true)"
-          if [ -n "$niri_bin" ] && [ -n "$py" ]; then
-            for i in $(seq 1 30); do
-              sleep 1
-              wid=$("$niri_bin" msg --json windows 2>/dev/null | "$py" -c '
-    import sys, json
-    for w in json.load(sys.stdin):
-        if w.get("app_id") == "godwit":
-            print(w["id"]); break
-    ' 2>/dev/null)
-              [ -n "''${wid:-}" ] && break
-            done
-            if [ -n "''${wid:-}" ]; then
-              h=$("$niri_bin" msg --json windows 2>/dev/null | "$py" -c '
-    import sys, json
-    want = sys.argv[1]
-    for w in json.load(sys.stdin):
-        if str(w.get("id")) == want:
-            print(w["layout"]["window_size"][1]); break
-    ' "$wid" 2>/dev/null)
-              if [ -n "''${h:-}" ]; then
-                "$niri_bin" msg action set-window-height --id "$wid" $((h + 1)) >/dev/null 2>&1
-                sleep 1
-                "$niri_bin" msg action set-window-height --id "$wid" "$h" >/dev/null 2>&1
-                exit 0
-              fi
-            fi
-          fi
-        fi
-
-        for a in 1 2 3; do
-          sleep 3
-          if kwin_nudge 1 && { sleep 1; kwin_nudge -1; }; then
-            rm -f "$cache/.godwit-nudge.js"
-            exit 0
-          fi
-        done
-        rm -f "$cache/.godwit-nudge.js"
-  '';
 
   launcher = writeShellScriptBin "godwit" ''
     export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -289,7 +172,6 @@ let
     export GIO_USE_VFS=local
     export GIO_MODULE_DIR="''${GIO_MODULE_DIR:-/nonexistent}"
 
-    ${nudge}/bin/godwit-nudge &
     exec ${fhs}/bin/godwit-fhs "$@"
   '';
 in

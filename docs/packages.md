@@ -34,7 +34,7 @@ Dalibre 和 Pulse 共用 MyGo 预编译包的构建步骤，各自在包定义�
 | `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.18.0` | `1.18.0` | 最新（与 nixpkgs 同版；改为仓库内跟官方 deb） |
 | `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.8.3` | `0.8.3` | 最新（闭源，无源码） |
 | `bennu` | [nsjsv/Bennu](https://github.com/nsjsv/Bennu) | release 资产（deb） | `0.6.1` | `0.6.1` | 最新（Rust + Iced，2026-12-05 从 `~/Apps` 迁入） |
-| `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | release 资产（官网 deb） | `1.44.0` | `1.44.0` | 最新（仍锁 mygo v0.10.0，叠 LD_PRELOAD 修 GDK 分辨率） |
+| `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | release 资产（官网 deb） | `1.45.1` | `1.45.1` | 最新（内置 mygo v0.11.1，正文空白修复已上游化，shim 已移除） |
 | `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | release 资产（官网 deb） | `0.2.441` | `0.2.441` | 最新（原生 Rust，static-pie 服务器需特殊处理） |
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202611202336` | 同左 | 最新 |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1` | `0.3.1` | 最新（带 Niri 快捷键补丁 + 界面字体跟随系统补丁） |
@@ -312,9 +312,9 @@ curl -sIL https://godwit.email/download/linux-amd64 | grep -i '^location:' | tai
 nix store prefetch-file --json --hash-type sha256 https://dl.godwit.email/godwit_<版本>_amd64.deb
 ```
 
-改 `pkgs/godwit/default.nix` 的 version + hash。**不要删 `gdk-res-shim.c`**：Godwit 1.44.0
-仍锁 mygo v0.10.0，正文空白问题靠这个 LD_PRELOAD 修复；上游升级 mygo 到 v0.11+ 后才可移除。
-改 shim 时注意 `gdk_screen_get_resolution()` 返回 `gdouble`，实现必须返回 `double`。
+改 `pkgs/godwit/default.nix` 的 version + hash。1.45.1 起上游内置 mygo v0.11.1
+（含 egoist/mygo#2180 的 GDK 分辨率修复），不再需要 LD_PRELOAD shim；升级时可用
+`go version -m opt/godwit/godwit` 确认 deb 内嵌的 mygo 版本。
 
 ### 官网 deb（`winc`）
 
