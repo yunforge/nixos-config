@@ -1,11 +1,11 @@
 # typora —— Markdown 编辑器（上游 Typora，v2 目前只发 beta 通道）
 #
 # 为什么自己打包：nixpkgs 的 typora 仍钉在 1.14.9；上游 2.0 只在 beta apt 仓库
-# 发布（当前 2.0.0~beta4），nixpkgs 尚未收录。2.0 转正后可继续用本包（改
+# 发布（当前 2.0.0~beta5），nixpkgs 尚未收录。2.0 转正后可继续用本包（改
 # upstreamVersion 与哈希即可），或回退到 prev.typora。
 #
-# 版本号里的 `~`：deb 版本是 2.0.0~beta4，而 Nix store 路径不允许 `~`，故
-# derivation 的 version 写成 2.0.0-beta4；URL 里保留上游原样的 upstreamVersion。
+# 版本号里的 `~`：deb 版本是 2.0.0~beta5，而 Nix store 路径不允许 `~`，故
+# derivation 的 version 写成 2.0.0-beta5；URL 里保留上游原样的 upstreamVersion。
 #
 # 布局不能压平：Electron 的 app.asar、libffmpeg.so、icudtl.dat、locales 等都在
 # opt/Typora 与二进制同级，二进制也以 $ORIGIN 找它们，故整目录放进 $out/opt。
@@ -59,8 +59,8 @@
   util-linux,
 }:
 let
-  upstreamVersion = "2.0.0~beta4";
-  version = "2.0.0-beta4";
+  upstreamVersion = "2.0.0~beta5";
+  version = "2.0.0-beta5";
 
   # DT_NEEDED 能解析到的库；autoPatchelfHook 用它们改 RPATH。
   libraries = [
@@ -112,7 +112,7 @@ stdenv.mkDerivation {
       "https://downloads.typoraio.cn/v2/linux/apt/pool/main/t/typora-beta/typora-beta_${upstreamVersion}_amd64.deb"
       "https://download.typora.io/v2/linux/apt/pool/main/t/typora-beta/typora-beta_${upstreamVersion}_amd64.deb"
     ];
-    hash = "sha256-Vs+dEqathE63PFNnVELbSvhgSw0M5tWZlNYCrubQ5/g=";
+    hash = "sha256-bX0J6lEtNgKyGuxTd+rQSfTCQw6QuKUnaBB4und0Mp0=";
   };
 
   # 没有源码可解包，deb 在 buildPhase 里展开。

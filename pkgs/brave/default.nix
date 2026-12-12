@@ -82,12 +82,12 @@
   dejavu_fonts,
 }@deps:
 let
-  version = "1.100.62";
+  version = "1.101.63";
 
   # 上游 stable 的 deb；SHA256 与 apt Packages 元数据逐字一致。
   src = fetchurl {
     url = "https://brave-browser-apt-release.s3.brave.com/pool/main/b/brave-browser/brave-browser_${version}_amd64.deb";
-    hash = "sha256-4nkzEZy96h7/5VsDF3u4OQmkFKl3YUS9LdSi6MoTcVU=";
+    hash = "sha256-jbM7GhDiKXbR9f1fEN5DybnI3EWi3n/NJx4g5t5lA5Y=";
   };
 
   meta = {

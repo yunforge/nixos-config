@@ -10,13 +10,11 @@
 #
 # 目录约束（不要合并/挪动）：
 #   - winc 与 winc-pty 必须同在 $out/bin：终端助手按主程序同级路径查找。
-#   - lib/winc/winc-server-<OS>-<arch> 必须留在 <exe>/../lib/winc：Remote 模块
-#     推送到远端主机时按这个相对布局取预编译服务器。
 #
-# lib/winc 下的服务器是 static-pie：auto-patchelf 只跳过 ET_EXEC 且无 .interp 的
-# 经典静态程序，不跳过 static-pie；patchelf --set-rpath 会重写段表并破坏其自重定位。
-# 因此关闭自动 patchelf，在 postFixup 里只对 $out/bin 手动执行；同时 dontStrip，
-# 让服务器与 deb 内文件逐字节一致。
+# 0.2.991 起上游不再在 deb 里附带 lib/winc/winc-server-*（Remote 模块的预编译
+# 服务器），两个可执行文件都是普通动态 PIE，交给 autoPatchelfHook 正常处理即可。
+# 旧版本曾因 static-pie 服务器关闭自动 patchelf 并在 postFixup 只 patch $out/bin；
+# 若上游重新引入该目录，需要恢复那套处理。
 #
 # 应用内 Sparkle 自动更新对 store 无效（会把新版本写回只读目录），升级改这里。
 #
@@ -42,12 +40,12 @@
   libxrandr,
 }:
 let
-  version = "0.2.441";
+  version = "0.2.991";
 
   # 上游只发 x86_64 与 aarch64 的 Linux 资产；本仓库只钉 x86_64。
   src = fetchurl {
     url = "https://winc.si/releases/Winc-${version}-linux-x64.deb";
-    hash = "sha256-SVwNT9DWbQGwFc2U/vuGi5vpr5dLqkYGUkl2H3J+GwA=";
+    hash = "sha256-zh6d4JptBTSJqJL70vAStBwF1st7H2yYQRSVKUlp+Kg=";
   };
 
   # dlopen 取用的库：写进 RPATH，dlopen 才能从主程序找到。
@@ -80,10 +78,6 @@ stdenv.mkDerivation {
   dontConfigure = true;
   dontBuild = true;
 
-  # 见文件头：static-pie 的服务器不能被 patchelf 重写，也不能被 strip 改写。
-  dontAutoPatchelf = true;
-  dontStrip = true;
-
   installPhase = ''
     runHook preInstall
 
@@ -93,10 +87,6 @@ stdenv.mkDerivation {
     # winc 与 winc-pty 必须同级（终端助手按主程序目录查找）。
     install -Dm755 extracted/usr/bin/winc $out/bin/winc
     install -Dm755 extracted/usr/bin/winc-pty $out/bin/winc-pty
-
-    # Remote 模块的预编译服务器，保留 deb 的 ../lib/winc 相对布局。
-    mkdir -p $out/lib/winc
-    cp -a extracted/usr/lib/winc/. $out/lib/winc/
 
     install -Dm644 extracted/usr/share/applications/winc.desktop \
       $out/share/applications/winc.desktop
@@ -121,11 +111,6 @@ stdenv.mkDerivation {
     done
 
     runHook postInstall
-  '';
-
-  # 只 patch 两个动态可执行文件；lib/winc 下的 static-pie 服务器保持原样。
-  postFixup = ''
-    autoPatchelf -- $out/bin
   '';
 
   meta = {

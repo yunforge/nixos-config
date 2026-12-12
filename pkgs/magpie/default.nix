@@ -48,16 +48,16 @@ let
 in
 buildGoModule rec {
   pname = if gui then "magpie" else "magpie-cli";
-  version = "0.1.5692";
+  version = "0.1.6320";
 
   src = fetchFromGitHub {
     owner = "yetone";
     repo = "magpie";
     rev = "v${version}";
-    hash = "sha256-96xGTFn8YjxJnak1d2QluFHT6RlhX5DLgzKDEsD9CrA=";
+    hash = "sha256-kOAJW6YRG3AOcboqBYjq/P9N55Jk8xeKODMoGgfPJ3A=";
   };
 
-  vendorHash = "sha256-RFTnIdshJAUbLBIgrjD2f6JPpz7V9MGLyNFlXnLH8D0=";
+  vendorHash = "sha256-VN9WBtHeitiZdik/Ea+YQIkspKZVxdiTceakRbCeBDg=";
 
   tags =
     if gui then
@@ -160,8 +160,11 @@ buildGoModule rec {
     	}
     }
     GO
-    sed -i 's/^\tconn.Signal(ch)$/\tconn.Signal(ch)\n\tgo reTintWhenPortalUp(f)/' internal/gui/traytip_linux.go
-    grep -q 'go reTintWhenPortalUp(f)' internal/gui/traytip_linux.go || {
+    # 只注入 watchTrayScheme（f 是 func(light bool)）；同一文件里的
+    # watchTrayHosts 也有 conn.Signal(ch)，但它的 f 是 func()，一并匹配会编译失败。
+    sed -i '/^func watchTrayScheme/,/^}/ s/^\tconn.Signal(ch)$/\tconn.Signal(ch)\n\tgo reTintWhenPortalUp(f)/' \
+      internal/gui/traytip_linux.go
+    [ "$(grep -c 'go reTintWhenPortalUp(f)' internal/gui/traytip_linux.go)" = 1 ] || {
       echo 'magpie: reTintWhenPortalUp hook not applied (traytip_linux.go changed upstream?)' >&2
       exit 1
     }

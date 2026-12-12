@@ -14,14 +14,14 @@ Dalibre 和 Pulse 共用 MyGo 预编译包的构建步骤，各自在包定义�
 
 ## 清单
 
-版本核对于 2026-12-06；`winc` 于 2026-12-05 从 `~/Apps` 迁入并核对（全部包与上游最新一致）。
+版本核对于 2026-12-12；`winc` 于 2026-12-05 从 `~/Apps` 迁入并核对。
 `typora` 于 2026-12-06 新增，跟上游 2.0 beta 通道（nixpkgs 仍是 1.14.9）；
 `mactahoe-*` 四个无消费方的主题包已于 2026-12-06 删除（git 历史可找回）。
 
 | 属性名 | 上游 | 钉法 | 当前钉住 | 上游最新 | 状态 |
 |--------|------|------|----------|----------|------|
-| `magpie` / `magpie-cli` | [yetone/magpie](https://github.com/yetone/magpie) | tag | `v0.1.5692` | `v0.1.5692` | 最新 |
-| `mcpp-m` | [mcpp-community/mcpp](https://github.com/mcpp-community/mcpp) | release 资产 | `2026.11.27.1` | `2026.11.27.1` | 最新 |
+| `magpie` / `magpie-cli` | [yetone/magpie](https://github.com/yetone/magpie) | tag | `v0.1.6320` | `v0.1.6320` | 最新 |
+| `mcpp-m` | [mcpp-community/mcpp](https://github.com/mcpp-community/mcpp) | release 资产 | `2026.12.12.1` | `2026.12.12.1` | 最新 |
 | `flclash` | [concord-net/FlClash](https://github.com/concord-net/FlClash) | release 资产（deb） | `0.9.5` | `0.9.5` | 最新（0.9.4 渲染回归已在 0.9.5 修复） |
 | `dalibre` | [djyde/dalibre](https://github.com/djyde/dalibre) | release 资产（tar.gz） | `0.8.0` | `0.8.0` | 最新（unfree：上游无 LICENSE 文件） |
 | `pulse` | [egoist/pulse-feedback](https://github.com/egoist/pulse-feedback) | release 资产（tar.gz） | `0.1.31` | `0.1.31` | 最新（unfree：只有反馈仓库、无 LICENSE 文件） |
@@ -30,16 +30,16 @@ Dalibre 和 Pulse 共用 MyGo 预编译包的构建步骤，各自在包定义�
 | `whitesur-plasma-splash` | 同上（子目录 `plasma/look-and-feel/`） | 跟随 `whitesur-kde` | 同上 | — | 派生包，不用单独升级 |
 | `whitesur-sddm-theme` | 同上（子目录 `sddm/WhiteSur-6.2`） | 跟随 `whitesur-kde` | 同上 | — | 派生包，不用单独升级 |
 | `pingfang-sc` | [yunforge/Font-PingFang](https://github.com/yunforge/Font-PingFang)（本人 fork 的 macOS 苹方镜像，只取 `SC/*.otf`） | commit（静态镜像，不打 tag） | `497d8df`（2019-10-07） | 同一 commit | 最新（unfree：苹果字体不可再分发，自用） |
-| `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | release 资产（apt deb） | `1.100.62` | `1.100.62` | 最新 |
-| `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.18.0` | `1.18.0` | 最新（与 nixpkgs 同版；改为仓库内跟官方 deb） |
-| `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.8.3` | `0.8.3` | 最新（闭源，无源码） |
+| `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | release 资产（apt deb） | `1.101.63` | `1.101.63` | 最新 |
+| `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.19.0` | `1.19.0` | 最新（与 nixpkgs 同版；改为仓库内跟官方 deb） |
+| `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.9.2` | `0.9.2` | 最新（闭源，无源码） |
 | `bennu` | [nsjsv/Bennu](https://github.com/nsjsv/Bennu) | release 资产（deb） | `0.6.1` | `0.6.1` | 最新（Rust + Iced，2026-12-05 从 `~/Apps` 迁入） |
 | `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | release 资产（官网 deb） | `1.45.1` | `1.45.1` | 最新（内置 mygo v0.11.1，正文空白修复已上游化，shim 已移除） |
-| `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | release 资产（官网 deb） | `0.2.441` | `0.2.441` | 最新（原生 Rust，static-pie 服务器需特殊处理） |
+| `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | release 资产（官网 deb） | `0.2.991` | `0.2.991` | 最新（0.2.991 起 deb 不再附带 lib/winc 服务器） |
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202611202336` | 同左 | 最新 |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1`（f7d901b） | `0.3.1` | 最新（界面字体跟随系统已上游化，见 [#6](https://github.com/pannanxu/transel/pull/6)。仅保留 Niri 快捷键补丁） |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `1.5.0` | 最新（覆盖 nixpkgs 的 0.11.0） |
-| `typora` | [Typora v2](https://v2.typora.io) | 官网 beta apt 仓库（deb） | `2.0.0~beta4` | `2.0.0~beta4` | 最新（beta 通道；nixpkgs 仍是 1.14.9，overlay 仅在 Linux 覆盖） |
+| `typora` | [Typora v2](https://v2.typora.io) | 官网 beta apt 仓库（deb） | `2.0.0~beta5` | `2.0.0~beta5` | 最新（beta 通道；nixpkgs 仍是 1.14.9，overlay 仅在 Linux 覆盖） |
 | `windows-vm-media` | virtio-win（nixpkgs）+ WinApps `oem/` | 跟随 flake 输入 | — | — | 不手工升级 |
 
 各包的**为什么这么打包**写在 `pkgs/<包名>/default.nix` 文件头，这里不重复。
@@ -336,9 +336,12 @@ nix hash convert --hash-algo sha256 --to sri <hex>
 ```
 
 改 `pkgs/winc/default.nix` 的 version + hash，然后 `nix build .#winc`。
-**不要**对整个 `$out` 跑 `autoPatchelfHook`：`lib/winc/winc-server-*` 是 static-pie，
-`patchelf --set-rpath` 会破坏其自重定位；包内已设 `dontAutoPatchelf`，只在
-`postFixup` 里 patch `$out/bin`。`dontStrip` 也必须保留，否则服务器与 deb 不再逐字节一致。
+
+0.2.991 起 deb 只含 `usr/bin/winc` 与 `usr/bin/winc-pty`（都是普通动态 PIE），
+不再附带 `lib/winc/winc-server-*`，`autoPatchelfHook` 正常处理即可。旧版本曾因
+static-pie 服务器设 `dontAutoPatchelf` 并在 `postFixup` 只 patch `$out/bin`；
+若上游重新引入该目录，需要恢复那套约束（否则 `patchelf --set-rpath` 会破坏
+static-pie 的自重定位）。
 
 ### 预编译 nightly（`tty7`）
 

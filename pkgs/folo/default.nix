@@ -67,11 +67,11 @@
   xdg-utils,
 }@deps:
 let
-  version = "1.18.0";
+  version = "1.19.0";
 
   src = fetchurl {
     url = "https://github.com/RSSNext/Folo/releases/download/desktop/v${version}/Folo-${version}-linux-x64.deb";
-    hash = "sha256-/zFx2FF2ijeZuFaCTRjs4fIUxvOJk58T7y7LieAaaEs=";
+    hash = "sha256-6h8exY8luXFIY47nr3ybFv+F+rAF2gS+UM0IosrQzjQ=";
   };
 
   meta = {
