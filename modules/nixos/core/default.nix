@@ -44,7 +44,6 @@ in
     # Boot
     # ==========================================
     boot.loader.systemd-boot.enable = lib.mkIf (!config.boot.isContainer) (lib.mkDefault true);
-    # 保留历史版本数量：10
     boot.loader.systemd-boot.configurationLimit = lib.mkDefault 10;
     # 菜单停留 1 秒：默认 5 秒纯属等待，1 秒仍够按方向键选中旧代际；
     # 各主机可用 lib.mkForce 覆盖。
@@ -95,11 +94,6 @@ in
       # root 由 nixpkgs 提供，此处只加主用户
       trusted-users = [ primaryUser ];
     };
-
-    # 硬件加速（Mesa/Vulkan 用户态驱动）。是「硬件能力」而非系统基础：
-    # 服务器（mySystem.hardware.enable 不开）不需要图形栈，放在 hardware 域
-    # 聚合（../hardware/default.nix）用 mkDefault 给默认值，core 本身不启用。
-    # 保留此处引用关系说明：desktop 域的 niri / 硬件域的 NVIDIA 都依赖它。
 
     # FHS 兼容：所有 NixOS 主机的系统基础（服务器也要跑闭源/预编译二进制）
     programs.nix-ld.enable = true;
@@ -182,21 +176,16 @@ in
     # NUR overlay 与自定义包 overlay 由共享模块 ../../shared/nix.nix 统一注入
     # （与 darwin 同源）。此处只加水杉输入法的 Fcitx5 插件：插件加载进 fcitx5
     # 进程，必须按本系统的 nixpkgs 构建，才能与系统上的 Fcitx5 出自同一份
-    # （消费方见 ../desktop）。msimeLibFixed 补上游 nix 打包 fileset 白名单漏掉的
-    # 根目录文件（见下方注释与 docs/quirks.md）。
+    # （消费方见 ../desktop）。
     nixpkgs.overlays = [
-      (final: prev: {
+      (final: _prev: {
         msime-fcitx5 =
           let
-            # msime 0.16.0 的 Cargo.lock 新增两个 git 依赖（llama-cpp-rs 与
-            # tauri-nspanel）。上游 nix 打包没给 outputHashes，crane 便退回
-            # builtins.fetchGit { submodules = true; }——求值期联网，且 Nix 用
-            # allRefs 抓子模块的全部 ref（llama.cpp 有 2.8 万个），实测 600 MB
-            # 拉到一半 eof，rebuild 直接失败在求值阶段。补上 outputHashes 后
-            # crane 改走 pkgs.fetchgit（浅抓、固定输出、可缓存）。
-            # 哈希由 nix-prefetch-git --fetch-submodules 实算，升级 msime 后
-            # Cargo.lock 的 rev 变了要重算（命令见 docs/quirks.md）。
-            # 上游补上 outputHashes 后整段可删。
+            # Cargo.lock 里的两个 git 依赖（llama-cpp-rs、tauri-nspanel）上游
+            # 没给 outputHashes；缺失时 crane 会退回求值期联网的
+            # builtins.fetchGit（allRefs + submodules），慢且不可缓存。
+            # 升级 msime 改变 rev 后，用 nix-prefetch-git --fetch-submodules
+            # 重算；上游在 platforms/linux/nix 补上后整段可删。
             msimeGitOutputHashes = {
               "git+https://github.com/utilityai/llama-cpp-rs.git?rev=0364f5da1c6a6ee37f507031f116ce4a09b28594#0364f5da1c6a6ee37f507031f116ce4a09b28594" =
                 "sha256-7jI4+6tJ6s69ojMeqUbDHbbUfmlMbnecpvWrTM7iLEM=";
@@ -224,38 +213,8 @@ in
                 crane = msimeCrane;
                 rust-overlay = inputs.msime.inputs.rust-overlay;
               }).packages;
-            # 上游 nix 打包全靠 lib.fileset 白名单选源码，而 2026-10-24/25 的提交
-            # 让 crates 与 packages/ui 引用了白名单外的两个根目录文件
-            # （symbols.tsv 与 keyboard-skin-presets.json）。文件在上游 git 树里存在、
-            # 构建树里没有 → cargo 报 include_str! 找不到、vite 报 Module not found。
-            # 给这层 lib 的 fileset.toSource 包一层把两个文件并进白名单，经
-            # .override { lib } 作用于 host-api/mcp/desktop 三个包（fcitx5 自身 src
-            # 不缺文件，不动）。上游修好 fileset 后整段 let 可删；多并的文件对
-            # 修好的上游是幂等的。
-            msimeLibFixed = prev.lib.extend (
-              _: lprev: {
-                fileset = lprev.fileset // {
-                  toSource =
-                    args@{ root, fileset }:
-                    lprev.fileset.toSource (
-                      args
-                      // {
-                        fileset = lprev.fileset.unions [
-                          fileset
-                          (root + "/resources/keyboard-skin-presets.json")
-                          (root + "/plugins/phrase_table/latex-symbols/symbols.tsv")
-                        ];
-                      }
-                    );
-                };
-              }
-            );
           in
-          msimePkgs.msime-fcitx5.override {
-            settingsWindow = msimePkgs.msime-desktop.override { lib = msimeLibFixed; };
-            "msime-host-api" = msimePkgs.msime-host-api.override { lib = msimeLibFixed; };
-            "msime-mcp" = msimePkgs.msime-mcp.override { lib = msimeLibFixed; };
-          };
+          msimePkgs.msime-fcitx5;
       })
     ];
 

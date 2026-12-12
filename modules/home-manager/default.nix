@@ -7,7 +7,7 @@
 #             - apps/shared/   跨平台 GUI 应用配置（ghostty / vscode）
 #             - apps/linux/    Linux 专属 GUI 应用
 #             - desktop/linux/ Linux 桌面会话（niri / noctalia / 主题）
-#   platform/ 平台专属适配（linux / darwin）
+#   platform/ Linux 用户级适配（linux）
 #   profiles/ 角色配置：决定某类设备需要哪些能力
 #             （workstation / server / wsl / macbook，由各主机经 flake.nix 导入）
 #
@@ -63,10 +63,8 @@
     home.enableNixpkgsReleaseCheck = false;
 
     # overlay 说明：useGlobalPkgs = true（见 flake.nix 的 mkHomeManager）后，
-    # HM 复用系统级 nixpkgs 实例——NUR 与自定义包（主题 / mcpp 等）由
-    # modules/nixos/core 与 modules/darwin/base 在系统级统一注入，本模块不维护
-    # nixpkgs.overlays / allowUnfree：在这里抹掉 HM 与 nixpkgs 的 API 差异会
-    # 把两边的版本绑定死，别再引入。
+    # HM 复用系统级 nixpkgs 实例——NUR 与自定义包由 modules/shared/nix.nix
+    # 统一注入，本模块不维护 nixpkgs.overlays / allowUnfree。
   };
 
   # 公共层：所有主机（server / wsl / macbook 也装）无条件导入；

@@ -12,7 +12,7 @@
 #   1. 改 tag / version；
 #   2. nix store prefetch-file --json --hash-type sha256 \
 #        https://github.com/cmzy/geetree/releases/download/<tag>/GeeTree_amd64.deb
-#   3. 用上游 SHA256SUMS 交叉核对（updateScript 里也是这么做的）。
+#   3. 用上游 SHA256SUMS 交叉核对。
 deps@{
   lib,
   stdenv,

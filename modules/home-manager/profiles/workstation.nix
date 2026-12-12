@@ -7,8 +7,8 @@
 #   + Linux 专属 GUI 应用（浏览器 / 通讯 / 媒体 / 开发 / 嵌入式 …）
 #   + Linux 桌面会话（Niri / Noctalia / 主题 / WinApps）
 #
-# 主机（hosts/desktop、hosts/laptop）不再自己拼这套组合，只声明硬件与显示器
-# 等真实差异。服务器 / WSL / MacBook 不导入本文件，因此不会被动继承工作站能力。
+# 主机（hosts/desktop、hosts/laptop）只声明硬件与显示器等真实差异。
+# 服务器 / WSL / MacBook 不导入本文件，因此不会被动继承工作站能力。
 { myLib, osConfig, ... }:
 myLib.homeProfile {
   platform = ../platform/linux.nix;

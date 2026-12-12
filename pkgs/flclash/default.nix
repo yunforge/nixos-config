@@ -1,16 +1,8 @@
-# flclash —— 基于 ClashMeta 的多平台代理客户端（上游 concord-net/FlClash，原 chen08209/FlClash）
+# flclash —— 基于 ClashMeta 的多平台代理客户端（上游 concord-net/FlClash）
 #
-# 为什么自己打包：nixpkgs 在 26.05 分支收录过 flclash（0.8.92），2026-08-17 以
-# 「用户少 + 无人维护」为由从 master 移除，pkgs/top-level/aliases.nix 里留了
-# throw 的墓碑。本仓库的 nixpkgs 输入跟 master，故 `pkgs.flclash` 一度不存在。
-# 烂掉的是 nixpkgs 那份打包，不是软件本身——上游活得好好的（现为 v0.9.5，5.9 万
-# star，GPL-3.0；0.9.4 的 NVIDIA 渲染回归已在 0.9.5 修复，见 docs/packages.md）。
-#
-# 为什么用上游预编译 deb 而不是源码构建：nixpkgs 那份走
-# flutter335.buildFlutterApplication 从源码编，每个上游版本要同步三份钉子
-# （pubspec.lock.json、git-hashes.json、core 的 vendorHash），任一没跟上就构建
-# 失败 —— 这正是它在 nixpkgs 里停更的原因。上游给每个版本发 deb 与 SHA256SUMS，
-# 故这里只钉版本 + 一个哈希。
+# nixpkgs 已移除 flclash 并留下 throw，本仓库的 nixpkgs 跟 master，故自维护。
+# 上游每个版本发预编译 deb 与 SHA256SUMS，这里只取 Linux 的两个 deb，升级只改
+# 版本 + 两个哈希。
 #
 # 目录布局不能改：上游 lib/common/path.dart 用
 #   dirname(Platform.resolvedExecutable) 拼出 FlClashCore 与 FlClashHelperService，
@@ -24,10 +16,8 @@
 #   - TUN 模式依赖 FlClashHelperService 提权（上游 Linux 包装给 setuid root），
 #     Nix store 不允许 setuid，故只有「系统代理」模式可用。本仓库客户机的透明
 #     转发走 redsocks + mihomo，不依赖 TUN，不受影响。
-#   - 与 clash-verge-rev 同为 Clash 内核的 GUI，会抢同一批端口（7890/7897/1053），
-#     两者只能同时开一个。2026-10-28 起本仓库的代理客户端已从 clash-verge-rev
-#     换成 FlClash：两者端口布局相同（mixed-port 7897、dns listen 0.0.0.0:1053），
-#     仓库的 proxy*.nix 不用改。
+#   - FlClash 的 mixed-port 是 7897、DNS 监听 0.0.0.0:1053，与仓库 proxy*.nix
+#     的默认值一致，不要改动这两个端口。
 #
 # 升级步骤：
 #   1. 改 version；

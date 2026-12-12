@@ -15,7 +15,7 @@
 
 | 设备 | common | dev | gui apps | 桌面会话 |
 |------|--------|-----|----------|----------|
-| desktop / laptop | ✓ | ✓ | shared + linux | ✓（Niri / Noctalia / 主题 …） |
+| desktop / laptop | ✓ | ✓ | shared + linux | ✓（desktop: Niri + Plasma；laptop: Plasma；主题） |
 | server | ✓ | ✓ | ✗ | ✗ |
 | wsl | ✓ | ✓ | ✗ | ✗（无 Linux 桌面会话） |
 | macbook | ✓ | ✓ | shared（macOS 用 Homebrew 安装） | ✗（macOS 自己的桌面） |
@@ -32,12 +32,12 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 
 | 语言 | 工具 | LSP / 辅助 |
 | --- | --- | --- |
-| Go | `go` | gopls |
-| Node.js | `volta`（`node`/`npm` 通过 `volta install` 安装）、`pnpm` | biome、vtsls、astro-language-server、svelte-language-server、angular-language-server、eslint |
-| Rust | `rustc`、`cargo` | rust-analyzer、rustfmt、clippy、cargo-watch/audit/outdated/nextest、taplo、cargo-cross |
+| Go | `go`、`delve` | gopls、goimports、gofumpt、golangci-lint |
+| Node.js | `volta`（`node`/`npm` 通过 `volta install` 安装）、`pnpm`、`vitejs` | biome、prettier、vtsls、astro / svelte / angular language server、eslint |
+| Rust | `rustc`、`cargo`、`sccache` | rust-analyzer、rustfmt、clippy、taplo；cargo-watch / audit / outdated / nextest / deny / expand / edit / llvm-cov / machete / flamegraph / update / cross |
 | Python | `python3`（**跟随 nixpkgs 默认，不钉版本**，升级 flake 时整体平移）、`uv` | ruff、pyright、pre-commit、pytest（cov / asyncio）、ipdb、huggingface-hub |
-| C/C++ | `gcc`、`cmake`、`ninja`、`mcpp-m` | clangd / clang-format / clang-tidy（clang-tools）、cppcheck、gdb、lldb、bear；Linux 另装 valgrind、perf、flamegraph、hotspot、strace、ltrace |
-| 其他 | bash / lua / nix / markdown / yaml / kdl | bash-language-server、lua-language-server、nil、marksman、ltex-ls-plus、yaml-language-server、kdlfmt |
+| C/C++ | `gcc`、`gnumake`、`lld`、`cmake`、`ninja`、`pkg-config`、`ccache`、`mcpp-m` | clangd / clang-format / clang-tidy（clang-tools）、cmake-language-server、cppcheck、gdb、lldb、bear；Linux 另装 valgrind、perf、flamegraph、hotspot、strace、ltrace |
+| 其他 | bash / lua / nix / markdown / yaml / kdl / docker | bash-language-server、shellcheck、shfmt、fish-lsp、lua-language-server、stylua、nil、statix、marksman、ltex-ls-plus、yaml-language-server、vscode-langservers、eslint、docker language server、kdlfmt |
 
 > 注意：Python 使用 `uv` 作为首选包管理器（替代 pip/poetry）。
 
@@ -61,8 +61,8 @@ common 与 dev 里的 Linux 专属工具由各叶子模块用 `lib.optionals std
 | podman / docker | `virtualisation.containers.registries.settings` | 华为云 SWR 路径镜像（docker.io） |
 
 这些域名都在 `modules/nixos/networking/proxy.nix` 的 `no_proxy` 白名单里，
-代理规则变化时也不会绕回海外线路。例外是 `hf-mirror.com`：实测经代理约 9.5 MB/s、
-直连约 6.8 MB/s（10–50 MB 分片），故不加入白名单、留在代理路径上。Docker Hub 走华为 `ddn-k8s` 路径镜像，
+代理规则变化时也不会绕回海外线路。例外是 `hf-mirror.com`：经代理更快，故不加入
+白名单、留在代理路径上。Docker Hub 走华为 `ddn-k8s` 路径镜像，
 Podman 会自动重写镜像地址，镜像不可用时回退 Docker Hub；代理保留给 GitHub
 Releases 等没有国内镜像的源。
 
@@ -77,24 +77,15 @@ pip/npm/cargo/uv 的配置文件由 Home Manager 生成，手工修改会在下�
 
 **项目环境**：每个项目通过 `flake.nix` 定义开发定制环境。
 
-项目环境的优先级是最高的，其中的依赖会覆盖全局环境中的同名依赖。
+项目环境的优先级最高，其中的依赖会覆盖全局环境中的同名依赖。
 
 ### nix shell
 
 ```bash
-$ hello
-fish: 未知的命令：hello
-
-# 1. 进入一个包含 hello 的临时环境
-$ nix shell nixpkgs#hello
-$ hello
-世界你好！
-
-# 2. 退出环境
-$ exit
-
-# 3. 直接运行 cowsay，用完即走
-nix run nixpkgs#cowsay -- "Hello, Nix!"
+nix shell nixpkgs#hello   # 进入含 hello 的临时 shell
+hello
+exit
+nix run nixpkgs#cowsay -- "Hello, Nix!"   # 直接运行，用完即走
 ```
 
 - `nix shell`：用于进入到一个含有指定 Nix 包的环境并为它打开一个交互式 shell。
@@ -122,8 +113,7 @@ distrobox 默认拿宿主 `$HOME` 当容器 home，两个方向都会出问题�
 系统层的 Distrobox 开关，并写
 `~/.config/distrobox/distrobox.conf`，设 `container_home_prefix = ~/.distrobox`：
 新容器的 `HOME` 与 `XDG_*` 全部落在 `~/.distrobox/<name>`，宿主的 fish 配置和宿主
-PATH 都不再被卷入。容器里 `distrobox` 可能有自己的 fish（arch/ubuntu 里装了），
-读的是容器 home 里 `/etc/skel` 复制出来的默认配置。
+PATH 都不再被卷入；容器里的 fish 读取容器 home 中由 `/etc/skel` 复制的默认配置。
 
 该键只在 `distrobox create` 时写进容器配置，改完必须重建容器（容器里手动装的包会丢，
 先记下来）：
@@ -138,5 +128,5 @@ distrobox-export --app <app>                 # 之前导出到宿主菜单的重
 ```
 
 注意隔离的是“默认写入位置”，不是权限边界：宿主 `$HOME` 仍以同一 UID 挂载在容器里
-（`/home/yunforge`，进程可用 `$DISTROBOX_HOST_HOME` 拿到），`~/Projects` 照旧能访问。
+（可用 `$DISTROBOX_HOST_HOME` 取到），`~/Projects` 照旧能访问。
 真要互不干扰，就别在容器里用 `--user` / `-g` 装东西。

@@ -11,10 +11,9 @@
 # 目录约束（不要合并/挪动）：
 #   - winc 与 winc-pty 必须同在 $out/bin：终端助手按主程序同级路径查找。
 #
-# 0.2.991 起上游不再在 deb 里附带 lib/winc/winc-server-*（Remote 模块的预编译
-# 服务器），两个可执行文件都是普通动态 PIE，交给 autoPatchelfHook 正常处理即可。
-# 旧版本曾因 static-pie 服务器关闭自动 patchelf 并在 postFixup 只 patch $out/bin；
-# 若上游重新引入该目录，需要恢复那套处理。
+# deb 只含两个普通动态 PIE 可执行文件，交给 autoPatchelfHook 正常处理。
+# 若上游重新引入 lib/winc/winc-server-*（static-pie），需要关闭自动 patchelf
+# 并只 patch $out/bin，避免破坏其自重定位。
 #
 # 应用内 Sparkle 自动更新对 store 无效（会把新版本写回只读目录），升级改这里。
 #

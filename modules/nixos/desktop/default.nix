@@ -14,7 +14,7 @@ in
 
   # 显示器逻辑缩放（Niri 的 fractional scaling 值，如 4K 屏的 1.5）。
   # AWT 的 sun.java2d.uiScale 只接受整数，由 env.nix 向上取整后喂给 JVM。
-  # 默认从下方 monitors 首项派生（单一数据源），主机可显式覆盖。
+  # 实际值在 config 段从 monitors 首项派生（单一数据源），主机可显式覆盖。
   options.mySystem.desktop.scale = lib.mkOption {
     type = lib.types.numbers.positive;
     default = 1;
@@ -70,9 +70,7 @@ in
   ];
 
   config = lib.mkIf cfg.enable {
-    # 误用防护：desktop.enable 开而 hardware.enable 关时，Mesa/Vulkan 图形栈
-    # （hardware.graphics，仅随 hardware 域启用）不会装上，niri 会静默失去
-    # 加速能力。nvidia-base.nix 的 assertion 是同类先例。
+    # 误用防护：desktop 域依赖 hardware 域的 Mesa/Vulkan 图形栈。
     assertions = [
       {
         assertion = config.mySystem.hardware.enable;
@@ -84,8 +82,8 @@ in
       }
     ];
 
-    # 逻辑缩放从主显示器（monitors 首项）派生：env.nix 的 AWT/xcursor 推导与
-    # niri 的 per-output scale 共用同一数据源
+    # 逻辑缩放从主显示器（monitors 首项）派生：env.nix 的 AWT uiScale 与
+    # niri 的 per-output scale 共用同一数据源。
     mySystem.desktop.scale = lib.mkDefault (
       if cfg.monitors == [ ] then 1 else (lib.head cfg.monitors).scale
     );
@@ -106,15 +104,10 @@ in
     services.dbus.packages = [ pkgs.bennu ];
     xdg.mime.defaultApplications."inode/directory" = "bennu.desktop";
 
-    # 以下三项原先由 GNOME 会话模块顺带打开（mkDefault），本仓库不装 GNOME 会话后
-    # 显式声明——它们与 GNOME 无关，是桌面/音视频栈真正需要的：
+    # 桌面/音视频栈需要的基础服务（与具体桌面环境无关）：
     services.upower.enable = lib.mkDefault true; # 电源/电量状态（Noctalia 电量控件、笔记本）
     services.avahi.enable = lib.mkDefault true; # mDNS 局域网发现（LocalSend、网络打印机）
     security.rtkit.enable = lib.mkDefault true; # PipeWire 实时优先级（缺它时高负载下会垚音）
-    # 故意不跟着开的（GNOME 曾经顺带打开，均已确认本机无用）：colord（ICC 色彩
-    # 管理）、geoclue2（浏览器定位）、services.hardware.bolt（雷电设备授权）、
-    # power-profiles-daemon（笔记本用 TLP、游戏用 gamemode）、
-    # services.gnome.gnome-remote-desktop（RDP 服务端，要远程访问时单独开）
 
     # 输入法（系统层面）
     i18n.inputMethod = {
@@ -130,7 +123,7 @@ in
           # 词库不随包，装后由每个用户跑一次 `msime-linux-setup --download`
           # 或打开「水杉输入法」设置完成首次配置（见 docs/input.md）
           msime-fcitx5
-          # 候选词窗主题不在此选择：仓库不托管 classicui.conf，用 fcitx5 内置默认
+          # 候选窗主题不在此选择：仓库不托管 classicui.conf，由用户自行配置
         ];
       };
     };
@@ -138,12 +131,10 @@ in
     # 确保 fcitx5 在登录时自动启动
     services.xserver.desktopManager.runXdgAutostartIfNone = true;
 
-    # 输入法环境变量：不设 GTK_IM_MODULE/QT_IM_MODULE——原生 Wayland 应用
-    # 走 text-input-v3 → niri（input-method-v2 中转）→ fcitx5 classicui 画
-    # 候选窗，即上游在 fcitx5-gtk PR #44 指明的路线。XWayland 应用不靠全局
-    # 变量：Qt 侧由 lib.wrapQtXWayland 按应用注入，其余 X11 应用靠 XIM。
-    # 注意：nixpkgs 的 fcitx5 模块把 XMODIFIERS 只写进 environment.variables
-    # （登录 shell 可见、到不了图形会话），因此这里仍需手动补齐。
+    # 输入法环境变量：不设 GTK_IM_MODULE/QT_IM_MODULE——原生 Wayland 走
+    # text-input-v3 → niri → fcitx5；XWayland 的 Qt 应用由 lib.wrapQtXWayland
+    # 注入，其余 X11 应用靠 XIM。nixpkgs 的 fcitx5 模块只把 XMODIFIERS 写进
+    # environment.variables（到不了图形会话），故在此补齐。
     environment.sessionVariables = {
       XMODIFIERS = "@im=fcitx";
       SDL_IM_MODULE = "fcitx";

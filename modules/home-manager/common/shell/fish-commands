@@ -5,10 +5,9 @@ sudo nixos-rebuild switch --flake ~/Projects/nixos-config#laptop  | 更新 lapto
 # niri 相关
 niri validate                                            | 解析 niri 配置文件并查看错误信息
 
-# noctalia 快捷键速查（keymap 插件）
-noctalia msg panel-toggle blackbartblues/keymap:panel              | 打开 keymap 插件快捷键查看面板
-noctalia msg plugin blackbartblues/keymap:niri-service all refresh | 重新解析 niri 配置中的快捷键
-noctalia msg plugins list                                          | 列出已安装的 noctalia 插件
+# 快捷键速查（Mod+K）
+noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet | 打开快捷键速查面板
+noctalia msg plugins list                                    | 列出已安装的 noctalia 插件
 
 # tmux 相关
 tmux list-keys                                           | 查看tmux所有快捷键
@@ -19,7 +18,7 @@ tmux kill-session -t <name>                              | 关闭指定会话
 tmux new -A -s main                                      | 接入/新建固定主页会话（重启后能落到同一个会话）
 tmux-persist-save                                        | 立即存一次会话快照（无 server 时安全跳过）
 tmux-persist-start                                       | 手动跑一次"登录恢复"（排错用）
-ls -t ~/.local/state/tmux/resurrect | head                 | 看最近的会话快照（tmux_resurrect_*.txt）
+ls -t ~/.local/state/tmux/resurrect                      | 看最近的会话快照（tmux_resurrect_*.txt，按时间排序）
 systemctl --user status tmux-persist                     | 看登录恢复/注销保存的日志
 systemctl --user list-timers tmux-persist-save           | 看定时保存的下一次触发时间
 bash ~/Projects/nixos-config/tests/tmux-persistence.sh   | 跑持久化冒烟测试（隔离 socket，不动真实会话）
@@ -34,5 +33,5 @@ git revert <commit_id>                                   | 生成一个反向提
 sensors                                                  | 查看CPU温度/风扇转速 
 yt-dlp --yes-playlist 'PLAYLIST_URL'                     | 播放列表下载
 
-# 显示器上电后塌成 640x480：期望看到"第 N 次重读后恢复"且桌面自己跳回 4K 
-journalctl -u edid-reprobe -o short-iso | tail          | 显示器分辨率恢复
+# 显示器上电后塌成 640x480 时排查
+journalctl -u edid-reprobe -o short-iso -n 10            | 查看最近的 EDID 自愈日志

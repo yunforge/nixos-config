@@ -1,5 +1,5 @@
 # Yazi — 终端文件管理器
-# 主题用 yazi 自带的默认 flavor（Noctalia 不再统一渲染各应用主题）。
+# 主题用 yazi 自带的默认 flavor。
 {
   lib,
   config,

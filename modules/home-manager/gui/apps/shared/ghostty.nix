@@ -1,16 +1,11 @@
 # Ghostty 终端配置
 #
-# 跨平台共享边界：这是「用户配置」层。
-#   Linux：程序由 HM 的 programs.ghostty 安装（enable ⇒ home.packages）
-#   macOS：程序由 modules/darwin/gui.nix 的 Homebrew cask（`brew install --cask ghostty`）
-#          安装，本模块只负责生成 ~/.config/ghostty（settings / 着色器）。
-# Ghostty 的包在 nixpkgs 仅支持 Linux（meta.platforms 全是 linux），故 macOS 上
-# 不能也不必走 HM 装包——配置同一份，安装方式按平台分开。
+# 跨平台共享边界：这是用户配置层。
+#   Linux：程序由 HM 的 programs.ghostty 安装
+#   macOS：程序由 modules/darwin/gui.nix 的 Homebrew cask 安装，本模块只生成配置。
 #
-# 主题：`theme = "Catppuccin Frappe"`，ghostty 自带、固定暗色。Noctalia 自
-# 2026-11-17 起已不再渲染任何应用主题文件，终端配色只由这里决定。
-# 运行中的窗口不重读配置（ghostty 无外部 reload 入口），改完按 ctrl+shift+, 或新开窗口。
-# 其它取值（字体、内置着色器、quick terminal、shell 集成等）见各条注释。
+# 主题固定 Catppuccin Frappe；Noctalia 模板为空，终端配色只由这里决定。
+# 运行中的窗口不重读配置，改完按 ctrl+shift+, 或新开窗口。
 {
   lib,
   config,
@@ -62,12 +57,8 @@ in
         # 只影响 Linux：macOS 走 CoreText，该键对 macOS 无效，故不按平台分支。
         freetype-load-flags = "no-hinting,no-force-autohint,no-monochrome,no-autohint,no-light";
 
-        # 背景保持不透明（1.0）：半透明与模糊都交给 niri 的 window-rule，见
-        # gui/desktop/linux/niri/config/visual/frosted-glass.kdl 那条规则的注释（含对比度算据）。
-        #
-        # 试过 ghostty 自己压背景（0.80）+ niri 侧 opacity 1.0：文字确实更清晰，但
-        # **玻璃基本看不出来**（暗区背后 0.8×#303446 与纯色几乎无差），且 niri 的
-        # 透明度对已开窗口即时生效、ghostty 的要重开才生效。故回到 niri 侧整体透明度。
+        # 背景保持不透明：半透明与模糊交给 niri 的 window-rule，
+        # 见 gui/desktop/linux/niri/config/visual/frosted-glass.kdl（含对比度算据）。
         background-opacity = 1.0;
         # 内边距 x=8 y=6
         window-padding-x = 8;

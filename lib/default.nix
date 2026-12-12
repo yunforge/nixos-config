@@ -114,17 +114,17 @@ in
     config = lib.mkIf (config.myHome.gui.apps.${name}.enable && config.myHome.gui.enable) settings;
   };
 
-  # 角色配置的公共接线：profile 只声明角色需要的模块组合与域开关。
-  # 导入哪些能力层由调用方通过 modules 显式给出（lib 不感知 modules/ 的目录结构）。
+  # 角色配置的公共接线：profile 只声明模块组合与域开关。
+  # platform 为 null 时不导入平台适配层。
   homeProfile =
     {
-      platform,
+      platform ? null,
       modules ? [ ],
       gui ? false,
       desktop ? false,
     }:
     {
-      imports = modules ++ [ platform ];
+      imports = modules ++ lib.optional (platform != null) platform;
       myHome = lib.mapAttrs (_: value: { enable = lib.mkDefault value; }) {
         cli = true;
         dev = true;

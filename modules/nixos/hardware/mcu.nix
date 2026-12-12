@@ -5,9 +5,8 @@
 #   - 内核随后创建的 /dev/ttyUSB*、/dev/ttyACM* 是独立的 tty 子设备，usb 规则不会传递给它们；
 #     50-udev-default.rules 把 tty[A-Z]*[0-9] 归入 dialout 组，主用户不在该组 → 串口监视/烧录
 #     EACCES。必须另写 SUBSYSTEM=="tty" 规则，用 ATTRS{idVendor} 沿父设备链上溯到 USB 厂商。
-# 曾用 uaccess 标签方案（logind 按活跃会话自动下发 ACL），实测不生效：节点保持 root:root 664、
-# 无 ACL 条目，st-info/openocd 用 libusb 直连 /dev/bus/usb 时写权限被拒（access error），
-# 故改为确定性 group/mode 授权（工具见 modules/home-manager/gui/apps/linux/embedded.nix）。
+# 不用 uaccess 标签：logind 按活跃会话下发 ACL，对 libusb 直连 /dev/bus/usb 的写权限
+# 不生效；故采用确定性的 group/mode 授权（工具见 gui/apps/linux/embedded.nix）。
 { lib, config, ... }:
 let
   cfg = config.mySystem.hardware;

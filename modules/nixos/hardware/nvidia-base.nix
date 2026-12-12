@@ -35,8 +35,8 @@ in
       # nixpkgs 的 NVIDIA 模块注入同一参数。
       # VRAM 保存/恢复参数也交给 nixpkgs：powerManagement.enable 会注入
       # NVreg_PreserveVideoMemoryAllocations=1；开了 powerManagement.kernelSuspendNotifier
-      # 的主机再由它注入 NVreg_UseKernelSuspendNotifiers=1。2026-11-18 从 S3 唤醒黑屏，
-      # 根因之一就是这里手写的 notifier 参数与 /proc + systemd 服务路径同时在跑。
+      # 的主机再由它注入 NVreg_UseKernelSuspendNotifiers=1。手写这些参数会与
+      # /proc + systemd 服务路径并存，S3 唤醒后可能黑屏。
       boot.kernelParams = [
         # /tmp 在 tmpfs 上时 VRAM 暂存会占内存，统一落到磁盘
         "nvidia.NVreg_TemporaryFilePath=/var/tmp"

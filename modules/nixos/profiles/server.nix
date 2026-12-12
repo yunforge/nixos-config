@@ -11,7 +11,7 @@
 {
   # ── 服务器安全策略 ──────────────────────────────────────────────
   # core 的 SSH 默认允许密码认证（为局域网登录保留）。服务器面向不可信网络，
-  # 必须改用密钥认证：关掉密码登录，只留端口 22（firewall 由 core 放行）。
+  # 必须改用密钥认证；防火墙由 core 统一放行 22 与 3425（Magpie）。
   services.openssh.settings = {
     PasswordAuthentication = lib.mkForce false;
     KbdInteractiveAuthentication = lib.mkForce false;

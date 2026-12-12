@@ -1,8 +1,7 @@
 # folo —— AI RSS 阅读器（上游 RSSNext/Folo）
 #
-# 为什么自己打包：2026-12-03 起从 ~/Apps 迁入本仓库统一维护。nixpkgs 虽已收录
-# folo，但这里直接跟上游官方 release deb，版本与上游发布对齐、不受 nixpkgs 更新
-# 节奏影响。
+# 为什么自己打包：nixpkgs 虽已收录 folo，但这里直接跟上游官方 release deb，
+# 版本与上游发布对齐，不受 nixpkgs 更新节奏影响。
 #
 # 为什么用 buildFHSEnv：Electron 的 deb 声明了 gtk3 / nss / atspi / gbm /
 # xcb-dri3 / notify / drm / xdg-utils，运行时还会 dlopen libsecret、pulse、

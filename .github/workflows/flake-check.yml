@@ -1,12 +1,7 @@
 name: "Flake checks"
 
-# 两种触发共用同一套检查，区别只在 flake.lock 的新鲜度：
-#   push / PR  → 验已提交的 flake.lock
-#   schedule（每天 03:40 CST）/ workflow_dispatch
-#              → 先把 nixpkgs 刷到 master HEAD 再验，提前发现锁文件之外的上游回归。
-#
-# 主机清单不在这里硬编码（原 flake-check / flake-update-check 各有一份矩阵，
-# 新增主机要改三处才不漏）：dry-build 从 flake 输出枚举，新增主机只改 flake.nix。
+# push / PR 验证已提交的 flake.lock；schedule / 手动触发先更新 nixpkgs 再验证。
+# dry-build 从 flake 输出枚举主机，新增主机只需改 flake.nix。
 on:
   push:
     branches:
@@ -25,10 +20,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # 求值检查：确认所有 flake 输出可求值，NixOS/darwin 配置可推导出 toplevel。
-  # 注意 nix flake check 只验证 darwinConfigurations 输出存在，不强制求值
-  # config.system.build.toplevel（跑在 Linux 上还会跳过 aarch64-darwin），
-  # 所以 darwin 主机还要靠下面的 dry-run 兜底。
+  # 求值检查。nix flake check 不强制求值 darwin toplevel（Linux 上还会跳过
+  # aarch64-darwin），由 dry-build 兜底。
   evaluate:
     runs-on: "ubuntu-latest"
     steps:
@@ -36,11 +29,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: "DeterminateSystems/determinate-nix-action@v3"
-      # checkout 是一次性的，这里写 flake.lock 只影响 CI 工作区，不会回灌仓库
+      # 仅滚动通道刷新，只影响 CI 工作区，不会回灌仓库
       - name: "刷新 nixpkgs 到 master HEAD（仅滚动通道）"
         if: github.event_name != 'push' && github.event_name != 'pull_request'
         run: nix flake update nixpkgs
-      # nixfmt-tree 只格式化 Nix 源码。滚动检查前已主动更新 flake.lock。
+      # nixfmt-tree 只格式化 Nix 源码；产生 diff 即失败。
       - name: "格式检查（nix fmt，产生 diff 即失败）"
         run: |
           nix fmt
@@ -48,8 +41,7 @@ jobs:
       - name: "nix flake check"
         run: nix flake check --no-write-lock-file
 
-  # 干跑构建：计算各主机 system.build.toplevel 的完整闭包，只求值不真正构建。
-  # 逐台继续而非 fail-fast，某台失败时能直接看出是哪台。
+  # 干跑构建：只求值、不构建；逐台继续以便看出哪台失败。
   dry-build:
     runs-on: "ubuntu-latest"
     steps:
@@ -63,9 +55,7 @@ jobs:
       - name: "dry-run build 每台主机"
         run: |
           set -euo pipefail
-          # 向 flake 要主机清单：只存在于 flake.nix 一处，新增主机不会漏验
-          # 每句都要 || exit 1：命令替换的退出码只取最后一句，否则第一句枚举失败
-          # 会被第二句的成功掩盖，那几台主机会被静默跳过（假绿）
+          # 从 flake.nix 枚举主机；每句 || exit 1，避免枚举失败被静默跳过（假绿）
           targets=$(
             nix eval --raw --no-write-lock-file .#nixosConfigurations \
               --apply 'x: builtins.concatStringsSep " " (builtins.map (n: "nixosConfigurations.${n}") (builtins.attrNames x))' || exit 1

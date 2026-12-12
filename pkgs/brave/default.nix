@@ -1,8 +1,7 @@
 # brave —— Chromium 基座的隐私浏览器（上游 brave/brave-browser）
 #
-# 为什么自己打包：nixpkgs 于 2026-11-03 以「无维护者认领、无法及时修复安全问题」
-# 为由把 brave / brave-origin 改成硬 throw。本仓库跟 nixpkgs master，需要它就得
-# 自维护。上游 Linux 官方渠道是 apt 仓库
+# 为什么自己打包：nixpkgs 已把 brave / brave-origin 改成硬 throw，本仓库跟
+# nixpkgs master，需要它就得自维护。上游 Linux 官方渠道是 apt 仓库
 # `brave-browser-apt-release.s3.brave.com`（stable 频道），只发 deb。
 #
 # 为什么用 buildFHSEnv：Chromium 的 deb 依赖一整套 FHS 布局的运行时库

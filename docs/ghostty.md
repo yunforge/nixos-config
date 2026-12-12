@@ -6,11 +6,9 @@
 
 ## 光标拖尾
 
-`custom-shader = [ "~/.config/ghostty/shader/cursor_trail.glsl" ]` —— 单个「最简单的
-Kitty 样式拖尾」：光标移动时在上一位置与当前位置之间拖出一条四边形残影，颜色取当前光标色
-（`iCurrentCursorColor`，同 Kitty `cursor_trail` 默认取光标背景色），越靠后越淡，动画结束消失。
-没有彩虹、没有粒子。可调常量在着色器顶部：`DURATION`（时长，默认 0.3s）、
-`TRAIL_MAX_OPACITY`（拖尾最大不透明度，默认 0.35）。
+`custom-shader = [ "~/.config/ghostty/shader/cursor_trail.glsl" ]` 启用单个 Kitty 样式
+光标拖尾：残影取当前光标色，随移动淡出。可调 `DURATION`（默认 0.3s）与
+`TRAIL_MAX_OPACITY`（默认 0.35）。
 改动后 `ctrl+shift+,`（reload config）或新窗口即可看到。
 
 ## 主题
@@ -19,13 +17,11 @@ Kitty 样式拖尾」：光标移动时在上一位置与当前位置之间拖�
 
     theme = "Catppuccin Frappe"
 
-它就是仓库工作区一族（Catppuccin Frappe）的那套 16 色，与 Noctalia 调色板
-`dark.terminal` 色槽同值，所以终端与 nvim / yazi / btop / eza / fish 仍是同一套配色。
+与 Noctalia `dark.terminal` 色槽同值；nvim / bat 使用同族的 Catppuccin Frappe，
+eza / fish 跟随终端 ANSI 色，yazi / btop 使用各自内置主题。
 
-**不由 Noctalia 渲染**：Noctalia 自 2026-11-17 起已停用全部应用主题模板
-（`settings.theme.templates` 清空），终端配色只由 ghostty 自己的 `theme` 决定。
-这样也避免了旧模板把 `theme =` 就地改写回 `noctalia`、而配置在本仓库是 HM 只读 store
-软链（报「只读文件系统」）的问题。
+**不由 Noctalia 渲染**：仓库已关闭 Noctalia 的应用主题模板（`settings.theme.templates`
+为空），终端配色只由 ghostty 自己的 `theme` 决定。
 
 ⚠️ 已在运行的窗口不重读主题（ghostty 无外部 reload 入口）：按 `ctrl+shift+,`（reload config）
 或新开窗口/分屏即可。
@@ -33,7 +29,7 @@ Kitty 样式拖尾」：光标移动时在上一位置与当前位置之间拖�
 ## 窗口装饰与磨砂玻璃
 
 - `window-decoration = auto` + `gtk-titlebar = false`：窗口装饰交给 niri
-  （本仓库走 `prefer-no-csd` + 自绘圆角/阴影，见 `docs/themes.md`）。
+  （`prefer-no-csd` + 合成器圆角/阴影，见 `docs/themes.md`）。
 - 终端**自身**保持不透明（`background-opacity = 1.0`）；半透明与模糊由 niri 的
   window-rule 施加，见 `modules/home-manager/gui/desktop/linux/niri/config/visual/frosted-glass.kdl`：
   `opacity 0.80` + `blur`，匹配 `^(ghostty|com\.mitchellh\.ghostty)$`。

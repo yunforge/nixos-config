@@ -31,7 +31,7 @@
   autoPatchelfHook,
   # 必须用 patchelfUnstable（0.19.x）：nixpkgs 默认的 0.15.2 改写 0.6.0 这个 Go
   # 二进制时会把 DYNAMIC/INTERP 挪进第一个 R E 的 PT_LOAD（PT_DYNAMIC 指向不可写
-  # 映射），ld.so 在 dl_main 里直接 SIGSEGV_ACCERR。0.5.x 布局不同、侥幸无害。
+  # 映射），ld.so 在 dl_main 里直接 SIGSEGV_ACCERR。
   # 见 docs/quirks.md（与 pulse 同根因）。
   patchelfUnstable,
   makeDesktopItem,

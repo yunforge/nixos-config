@@ -1,10 +1,7 @@
 # WhiteSur SDDM 登录主题（vinceliuice，macOS Big Sur 风格）
 #
 # 取自 WhiteSur-kde 的 `sddm/WhiteSur-6.2`（Qt 6 / Plasma 6 变体），
-# 只装深色 `WhiteSur-dark` 一套；用户会话已切到 WhiteSur 浅色，登录界面
-# 暂时保持深色，避免本轮只改桌面外观时连带影响 greeter。
-#
-# 与 MacTahoe 登录主题同源（都是 KDE Breeze 登录主题的改造版），运行时需要
+# 只装深色 `WhiteSur-dark` 一套。运行时需要
 # `plasma-workspace` / `libplasma` / `plasma5support` / `kirigami` /
 # `qt5compat` / `qtsvg` 的 QML 模块，见 modules/nixos/desktop/sddm.nix 的
 # `extraPackages`。

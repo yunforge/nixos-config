@@ -80,8 +80,7 @@ in
       lla = "eza -la --header";
     };
 
-    # cd 的现代替代；接管内置 cd（--cmd cd）并注入补全，包也由模块安装，
-    # 故 home.packages 里不再重复列。
+    # cd 的现代替代；接管内置 cd（--cmd cd）并注入补全，包由模块安装。
     programs.zoxide = {
       enable = true;
       # 本可省（默认跟随 programs.fish.enable），写明是为了让依赖关系一眼可见
@@ -156,9 +155,8 @@ in
       };
     };
 
-    # 现代 CLI 工具：bat / ripgrep / fd / jq 一律走 programs.<name>，
-    # 不再在 home.packages 里裸装 —— 模块负责装包，并把「配置放哪」也定下来
-    # （别名、hook、环境变量由模块接线，见各自的注释）。
+    # 现代 CLI 工具：bat / ripgrep / fd / jq 一律走 programs.<name>；
+    # 模块负责装包，并把配置位置、别名、hook 与环境变量一并接线。
     # 配色统一跟终端调色板（Noctalia 渲染的那 16 色，见 docs/themes.md）：bat 用
     # Catppuccin Frappe/Latte（终端 16 色的同源上游），jq 直接用 ANSI 槽号。
 
@@ -243,8 +241,7 @@ in
     };
 
     # man 的现代替代。它有官方 HM 模块，故走 programs.<name>。
-    # ⚠️ 模块装的是 Rust 实现的 tealdeer（命令名仍叫 tldr），与原先裸装的
-    # pkgs.tldr（Python 客户端）不是同一个程序：缓存从 ~/.cache/tldr 换到
+    # ⚠️ 模块装的是 Rust 实现的 tealdeer（命令名仍叫 tldr）：缓存位于
     # ~/.cache/tealdeer，配置落在 ~/.config/tealdeer/config.toml。
     programs.tealdeer = {
       enable = true;

@@ -43,12 +43,11 @@ in
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
         iotop # 按进程查看磁盘 I/O（需 root）
         powertop # 功耗/唤醒源分析（需 root）
-        # perf 已提升为顶层包（linuxPackages*.perf 仅是带 evaluation warning 的别名），
-        # 直接用 pkgs.perf，不再从 kernelPackages 里取。
+        # 用顶层 pkgs.perf；linuxPackages*.perf 只是带 evaluation warning 的别名。
         perf # Linux 性能分析（perf_events）
       ];
 
-    # lazygit：包由模块提供（上面 home.packages 里不再列）。
+    # lazygit：包由模块提供。
     # settings 非空 ⇒ HM 接管 ~/.config/lazygit/config.yml（首次激活会把 lazygit 自己写的
     # 那个空文件备成 .hm-bak），所以在 UI 里改的配置不会持久 —— 改配置回这里。
     # delta 只作为 lazygit 的 diff renderer；git 本体（`git diff` / `git log`）没配 pager。
@@ -101,15 +100,14 @@ in
       };
     };
 
-    # btop：终端系统监控。主题用 btop 自带的 Default：
-    # Noctalia 已不再统一渲染各应用主题（2026-11-17），不再生成
-    # ~/.config/btop/themes/noctalia.theme。要换主题就改 color_theme 为
+    # btop：终端系统监控。主题用 btop 自带的 Default（Noctalia 不生成
+    # ~/.config/btop/themes/noctalia.theme）。要换主题就改 color_theme 为
     # share/btop/themes/ 下的名字（如 onedark、tokyo-night）。
     #
     # theme_background 保持 false：让 btop 的背景始终跟随终端，而不是把某个
     # 主题的 main_bg 再硬编码一份——以后改终端主题的背景色时不会两者脱节。
     programs.btop = {
-      # 包由本模块提供，故上面 home.packages 里不再列 btop
+      # 包由本模块提供
       enable = true;
       settings = {
         color_theme = "Default";
@@ -133,8 +131,8 @@ in
 
     # fastfetch 亮/暗两套：只有配置 jsonc 一份变体（亮色那份的 10 阶渐变是**重算**的，
     # 色相/彩度与暗色相同，算据写在那个文件的注释里），由 theme-apply 翻软链。
-    # logo 不在这条轴上：用 fastfetch 内置的 Arch 字符图（ANSI cyan），两份 jsonc
-    # 相同，不再部署图片。
+    # logo 不在这条轴上：用 fastfetch 内置的 Arch 字符图（ANSI cyan），两份
+    # jsonc 相同，不部署图片。
     home.file = {
       # 初始值走亮色那份（与 noctalia.nix 的 theme.mode 一致）；登录时 theme-apply 再按当前模式翻软链。
       ".config/fastfetch/config.jsonc" = {

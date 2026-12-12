@@ -1,8 +1,7 @@
 # yt-dlp — 视频/音频下载器
 #
 # settings 由 HM 模块渲染成 $XDG_CONFIG_HOME/yt-dlp/config（长选项形式，布尔 = 有无
-# --no- 前缀，见 home-manager/modules/programs/yt-dlp.nix）。包也由该模块提供，
-# 故 default.nix 的 home.packages 里不再单独列 yt-dlp。
+# --no- 前缀，见 home-manager/modules/programs/yt-dlp.nix）。包也由该模块提供。
 {
   lib,
   config,

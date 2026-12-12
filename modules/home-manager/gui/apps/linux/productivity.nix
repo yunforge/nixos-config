@@ -7,18 +7,12 @@
 }:
 let
 
-  # Obsidian 1.15.1 的官方安装器使用 Electron 43。在 Electron 45 上，
-  # onBeforeRequest 收到没有 frame 的请求时，读取 frame.origin 会抛出异常。
-  # nixpkgs 现已直接在包内固定 electron_43，原先的
-  # `override { electron = pkgs.electron_43; }` 不再适用且已无必要。
+  # nixpkgs 已固定 Electron 版本，无需 override。
   obsidian = pkgs.obsidian;
 
-  # Obsidian 关闭内置更新器：它会把新版 asar 下到 ~/.config/obsidian/ 并优先
-  # 加载，绕过 nixpkgs 的打包改动（上游 asar 没有 nixpkgs 修 PDF 阅读器的
-  # corsEnabled 补丁）；2026-10-24 该外来 bundle 与用户目录里累积的 V8 code
-  # cache 混用，渲染进程 `webFrame is not a function` 直接黑屏（删 Code Cache
-  # 即恢复，已 A/B 复现）。三处改动：`disable` 初值与赋值都给真值（设置项
-  # 也翻不回来），再关掉启动时「优先加载已下载 asar」的分支。升级改走 nixpkgs。
+  # 关闭 Obsidian 内置更新器：它会下载新版 asar 并优先加载，绕过 nixpkgs
+  # 的打包改动。三处替换分别禁用更新开关与启动时的已下载 asar 优先分支；
+  # 升级统一走 nixpkgs。
   # 根因与移除条件见 docs/quirks.md。
   obsidianNoUpdater = obsidian.overrideAttrs (
     _: previousAttrs: {
@@ -47,12 +41,9 @@ myLib.guiAppModule config "productivity" "启用生产力应用（笔记、文�
     typora # markdown 编辑器（自维护 2.0 beta，见 pkgs/typora）
   ];
 
-  # 思源笔记是 Electron 应用，其 package.json 的 desktopName 为 "org.b3log.siyuan"，
-  # Electron 启动时会自动调用 app.setDesktopName()，该值经 Wayland xdg_toplevel.set_app_id
-  # 成为窗口 app_id。而 nixpkgs 包提供的 siyuan.desktop 未设置 StartupWMClass，
-  # 导致 KDE / niri 的任务栏匹配不到应用，图标回退为 application-x-executable（齿轮图标）。
-  # 通过 StartupWMClass 把窗口 app_id 关联回 siyuan.desktop，即可命中 Icon=siyuan。
-  # 注意：生效需重新登录（KWin / niri 在会话启动时读取桌面条目）。
+  # 思源是 Electron 应用，Wayland app_id 为 org.b3log.siyuan；nixpkgs 的桌面
+  # 条目没有 StartupWMClass，任务栏匹配不到图标。补上后即可命中 Icon=siyuan。
+  # 生效需重新登录（KWin / niri 在会话启动时读取桌面条目）。
   xdg.desktopEntries.siyuan = {
     name = "SiYuan";
     comment = "Refactor your thinking";

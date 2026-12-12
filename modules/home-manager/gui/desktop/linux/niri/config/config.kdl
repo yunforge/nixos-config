@@ -1,39 +1,31 @@
-// ~/.config/niri/config.kdl — niri 主配置文件
+// ~/.config/niri/config.kdl — niri 主配置
+// 本目录由 Home Manager 软链到 git 仓库；~/.config 下的 include 由 HM 生成。
 
-// 核心配置：输入设备、自启程序、显示器
+// 输入、自启、按主机生成的显示器配置
 include "core/input.kdl"
 include "core/startup.kdl"
-// 与 niri-colors 同理：显示器配置按主机区分，无法放进被 symlink 的共享目录
 include "~/.config/niri-outputs/outputs.kdl"
 
-// niri 会话专有的环境变量（XCURSOR_* / QT_QPA_PLATFORMTHEME），由 HM 生成。
-// 不放系统级 sessionVariables：那会顺带改写 KDE Plasma 的光标与 Qt 主题。
+// niri 会话专有环境变量（Qt 平台主题）与按需生成的 Transel 绑定；光标由 visual/cursor.kdl 导出。
 include "~/.config/niri-colors/environment.kdl"
 
 // 视觉效果：动画、模糊、磨砂玻璃、布局、光标、概览
 include "visual/animations.kdl"
 include "visual/blur.kdl"
 include "visual/frosted-glass.kdl"
-// layout.kdl：结构（间距、焦点环宽度、阴影参数…）由 HM 生成；窗口装饰颜色不再由
-// Noctalia 渲染（2026-11-17），用 niri 内置默认。niri 把两个 layout{} 段合并。
+// layout.kdl 提供间距、焦点环与阴影等结构；overview.kdl 提供概览底色（亮/暗两态）。
 include "~/.config/niri-colors/layout.kdl"
 include "visual/cursor.kdl"
-// overview.kdl：概览底色，Noctalia 的 niri 模板不管这一项，仍由 HM 按亮/暗两态生成
 include "~/.config/niri-colors/overview.kdl"
 
-// 快捷键：系统、导航、应用
+// 快捷键与窗口规则
 include "binds/system.kdl"
 include "binds/navigation.kdl"
 include "binds/apps.kdl"
-
-// 窗口规则
 include "windowrules.kdl"
 
 // 隐藏客户端装饰
 prefer-no-csd
-
-// 截图走 Noctalia 自带截图（见 binds/system.kdl），niri 的 screenshot 动作
-// 不再绑定，故这里没有 screenshot-path。
 
 // xwayland-satellite 集成
 xwayland-satellite {
@@ -41,8 +33,5 @@ xwayland-satellite {
    path "xwayland-satellite"
 }
 
-// 旧的 Noctalia 窗口装饰颜色文件（焦点环 / 标签指示器 / 插入提示 / 最近窗口高亮）。
-// 模板已停用（2026-11-17），文件不再生成，装饰色改用 niri 内置默认。
-// include 保留 optional：文件不存在时 niri 只打一条 warn；普通 include 会让整份配置
-// 加载失败（niri 对 include 既不 glob 也不容错）。
+// Noctalia 运行时的装饰色文件；存在才加载，不纳入版本控制。
 include "noctalia.kdl" optional=true

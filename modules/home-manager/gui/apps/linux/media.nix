@@ -86,9 +86,8 @@ myLib.guiAppModule config "media" "启用媒体和录屏应用" {
   ];
 
   # FlClash 由 systemd 用户服务托管，而不是 xdg-autostart：generator 生成的
-  # 单元固定 Restart=no，进程一旦退出（niri 重启、core 失联、SIGKILL）代理
-  # 就永久消失，只能重启系统（2026-12-05 定位，见 docs/quirks.md）。应用内的
-  # 「开机自启」开关（autoLaunch）仍须保持关闭，否则会多拉起一个实例。
+  # 单元固定 Restart=no，进程退出后代理不会恢复。应用内「开机自启」保持关闭，
+  # 否则会多拉起一个实例。见 docs/quirks.md。
   systemd.user.services.flclash = {
     Unit = {
       Description = "FlClash 代理客户端";

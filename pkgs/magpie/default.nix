@@ -3,7 +3,7 @@
 # nixpkgs 未收录，故自维护。上游是单个 Go 程序，界面是手写 HTML，没有前端构建
 # 步骤，buildGoModule 直接可编。同一份源码与 vendor 出两个产物（gui 参数）：
 #   - gui = true：桌面版，经 cgo 链接系统 webview（Linux 下 GTK3 + WebKitGTK 4.1），
-#     闭包约 970 MiB，故只给有图形会话的主机（desktop/laptop）
+#     闭包较大，故只给有图形会话的主机（desktop/laptop）
 #   - gui = false：纯终端版（nogui tag + CGO_ENABLED=0），给无图形会话的主机（wsl）
 # 上游 Makefile 在 Linux 上主动加 gtk3 tag（Wails 默认 GTK4 + WebKitGTK 6），
 # 这里沿用 gtk3 与上游 release-linux 保持一致。

@@ -1,19 +1,14 @@
 .vscode/
 
-# Agent 工具（Codex 等）在会话开始时于工作区根自建的目录，内容不属于仓库
+# Agent 工具（Codex 等）在工作区自建的目录
 .agents/
 .codex/
 .claude/
 .pi/
 
-# nix build 默认在工作区根留 result 软链；它会让 git 树变脏，
-# 使 self.rev 退化为 null、system.configurationRevision 变成 "dirty"，
-# 代际无法回溯 commit（见 AGENTS.md「滚动升级的可追溯性」）。
+# nix build 的 result 软链会让 git 树变脏，configurationRevision 变成 "dirty"
 result
 
-# ~/.config/niri 是指向本仓库 niri/config 的 mkOutOfStoreSymlink，
-# noctalia 的 niri 模板会在运行时往这里写 noctalia.kdl（窗口装饰颜色）。
-# 它是运行时产物、不属于仓库状态，忽略掉以免 git 树变脏。
-# ⚠️ 文件一旦被 git 追踪，gitignore 就失效：不要把它提交进仓库
-# （07f63ed 曾误提交过，2026-10 已 git rm --cached 移除索引）。
+# ~/.config/niri 软链到本仓库；Noctalia 运行时可能在此写 noctalia.kdl。
+# 属运行时产物，不要追踪（一旦被追踪，gitignore 即失效）。
 modules/home-manager/gui/desktop/linux/niri/config/noctalia.kdl

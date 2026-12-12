@@ -5,8 +5,8 @@
   ...
 }:
 myLib.languageModule config "python" "启用 Python 开发环境" {
-  # pip 可执行文件已随 uv 工作流移除；此配置只对 venv / pre-commit hook 环境
-  # 内嵌的 pip 生效（uv 不读 pip.conf，uv 的源见下方 uv.toml）。
+  # 此配置只对 venv / pre-commit hook 环境内嵌的 pip 生效
+  # （uv 不读 pip.conf，uv 的源见下方 uv.toml）。
   xdg.configFile."pip/pip.conf".text = ''
     [global]
     index-url = https://mirrors.ustc.edu.cn/pypi/simple

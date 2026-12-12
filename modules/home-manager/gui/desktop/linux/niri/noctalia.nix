@@ -1,9 +1,7 @@
 # Noctalia Shell 用户级配置
 #
-# 不 import 上游 flake 的 homeModules.default：home-manager 自带 programs.noctalia
-# （选项集与上游模块相同，且多出 calendar 账户集成）。上游模块里的
-# `disabledModules = [ "programs/noctalia.nix" ]` 只对旧文件名生效，HM 把该模块改成
-# programs/noctalia/default.nix 后失效，两者同声明 → 求值报 "already declared"。
+# 使用 Home Manager 自带的 programs.noctalia（比上游模块多 calendar 账户集成），
+# 不 import 上游 homeModules.default，避免同一选项重复声明。
 {
   lib,
   config,
@@ -40,55 +38,38 @@ in
     programs.noctalia = {
       enable = true;
 
-      # ⚠️ 这里的 settings 只是**出厂默认值**：GUI 里的改动会写进运行时 state 并
-      # 覆盖本文件对应键。故 bar 的其余布局与插件配置不在此维护（归 GUI）；本模块
-      # 只钉需要在版本控制里确定下来的东西：调色板与少量必须声明式生效的 bar
-      # 默认值。实测被运行时覆盖的键见 docs/themes.md 的"Noctalia"一节。
+      # 这里的 settings 是出厂默认值：GUI 改动会写入运行时 state 并覆盖同键。
+      # 故只声明需要版本控制的调色板与少量 bar 默认值，其余布局归 GUI。
       settings = {
         shell = {
           font_family = lib.mkForce myLib.theme.fontSans;
 
-          # 截图：全机唯一入口是 Noctalia 自带的截图（binds/system.kdl 的 Mod+P /
-          # Mod+Ctrl+P）。这里只钉与默认行为不同的两项：
-          #  - annotate：每次截图都先过内置标注器，Done 才落盘/复制；
-          #  - directory：沿用 ~/Pictures/screenshots（~ 由 Noctalia 展开，
-          #    目录不存在时自建）。默认的空值会存到 XDG 图片目录根下。
-          # 其余键（格式、剪贴板、冻结屏幕、指针等）保持上游默认。
-          # ⚠️ 运行时 settings.toml 里已有 [shell.screenshot] 段时会覆盖这里，
-          # 首次生效需删掉那段再 `noctalia msg config-reload`。
+          # Mod+P 走 Noctalia 区域截图；Mod+Shift+P 由 niri 截窗后交 Noctalia 标注。
+          # annotate 先进入标注器，directory 固定 ~/Pictures/screenshots。
+          # 运行时 settings.toml 的同名段会覆盖这里，首次生效需删除该段后 config-reload。
           screenshot = {
             annotate = true;
             directory = "~/Pictures/screenshots";
           };
         };
         theme = {
-          # 桌面整体亮色。真源仍是 Noctalia 的 theme mode：theme-apply 按它切换
-          # GTK/Qt/图标/niri（见 gui/desktop/linux/themes/variants.nix）；壳层调色板用
-          # 下面 customPalettes.mactahoe.light。想整体切回暗色只改这一行。
+          # 桌面整体亮色。真源是 Noctalia theme mode，theme-apply 按它切换
+          # GTK/Qt/图标/niri；壳层调色板用下面 customPalettes.mactahoe.light。
           mode = "light";
-          # 用下面的自定义调色板，而不是内置/社区方案：只有自定义调色板能同时钉住
-          # "MacTahoe 的中性灰"与"#0088FF 强调色"。
-          # ⚠️ 若 settings.toml 已有 theme.source，本项会被它覆盖，改后需在
-          # Noctalia 外观面板选中一次，或跑
-          #   noctalia msg color-scheme-set custom mactahoe
+          # 自定义调色板才能同时固定中性灰与 #0088FF 强调色。
+          # 运行时 settings.toml 的 theme.source 会覆盖本项。
           source = lib.mkForce "custom";
           custom_palette = lib.mkForce "mactahoe";
 
-          # 模板渲染已于 2026-11-17 停用：Noctalia 不再把调色板写进各应用的主题文件。
-          # 各应用改用自带/终端配色（eza 与 fish 跟随终端 ANSI 16 色，btop 用自带
-          # Default，yazi 用自带默认 flavor，niri 装饰用内置默认色）。这里显式留空，
-          # 防止 HM 模块的默认模板重新启用。
-          # ⚠️ 运行时 settings.toml 里若仍有 [theme.templates] 段，会**覆盖**这里；
-          # 需把运行时那段删一次再 `noctalia msg config-reload`。
+          # 保持为空：Noctalia 只提供自身调色板，应用主题由各应用自带或终端 ANSI 决定。
+          # 运行时 settings.toml 的 [theme.templates] 段会覆盖这里。
           templates = {
             builtin_ids = [ ];
             community_ids = [ ];
           };
         };
         # bar 布局：这四项可以声明式 —— 它们没有密钥。bar 的其余键仍归 GUI。
-        # 取值理由与对比度算据见 docs/themes.md 的「bar 收敛」。
-        # ⚠️ 运行时 state 里已有同键会遮蔽这里，首次生效需把 state 那四行删一次
-        # （见 docs/manager.md）。
+        # 运行时 state 里的同键会遮蔽这里。
         bar.default = {
           background_opacity = 0.30;
           start = [ "workspaces" ];
@@ -102,7 +83,7 @@ in
             "session"
           ];
           # 逐屏覆盖：主机声明 bar = false 的输出在这里被关掉状态栏
-          # （desktop 的 24" DP-3）。表名为输出名，match 同名。
+          # （desktop 的 DP-1、DP-3）。表名为输出名，match 同名。
           monitor = lib.mkIf (barlessMonitors != [ ]) (
             lib.listToAttrs (
               map (
@@ -131,59 +112,42 @@ in
           enable_overdrive = true;
           enable_sounds = false;
           # 不写 sound_volume / volume_change_sound / notification_sound：
-          # 这三个键服务的功能已被 enable_sounds = false 关掉，留着就是死功能的
-          # 旋钮（以后开音效时 GUI 会自己把音量写进 settings.toml）。
+          # 这三个键服务的功能已被 enable_sounds = false 关掉，需要时由 GUI 写入
+          # settings.toml。
           # 注意上面两个也是"出厂默认"而非"本机现状"，约定见 docs/themes.md。
         };
       };
 
-      # 壳层调色板：色值取自旧主题 MacTahoe-Dark 的
-      # share/themes/MacTahoe-Dark/gtk-4.0/gtk.css（括号内是该色在 CSS 里的出现次数）；
-      # 换 WhiteSur（2026-11-22）后仍沿用，niri 装饰现为内置默认、不同源。
-      #
-      # 不用社区方案的 ADW 的理由（逐项对比见 docs/themes.md）：
-      #   mOnSurfaceVariant = mOnSurface → 没有文字层级
-      #   mSecondary 暗海军蓝 → 在 #242424 上几乎不可见
-      #   mTertiary 纯白当强调色 → 与文字色重复
-      #   mPrimary = GNOME 蓝 → 不是壳层的 #0088FF
-      #   mHover 用饱和强调色 → 文档约定是柔和提亮
-      #   mSurfaceVariant 比主面更暗 → 层叠方向反了
-      #
-      # 两套变体都写：dark 取自 MacTahoe-Dark，light 取自 MacTahoe-Light
-      # （见下面 light 块）。当前桌面用 light（mode 见上）。
+      # 壳层调色板：色值取自 MacTahoe 调色板。当前桌面用 light（mode 见上）。
+      # 不采用社区 ADW 方案：其文字层级、强调色与层叠方向不符合本仓库约定。
       customPalettes.mactahoe = {
         dark = {
-          mPrimary = "#0088FF"; # 主强调色 (106)
+          mPrimary = "#0088FF"; # 主强调色
           mOnPrimary = "#FFFFFF";
-          mSecondary = "#2E7CF7"; # 同族第二蓝（按下/深色态）(12)
+          mSecondary = "#2E7CF7"; # 同族第二蓝（按下/深色态）
           mOnSecondary = "#FFFFFF";
-          mTertiary = "#4DACFF"; # 同族亮蓝，供渐变中段 (6)
+          mTertiary = "#4DACFF"; # 同族亮蓝，供渐变中段
           mOnTertiary = "#242424";
-          mError = "#ED5F5D"; # 与 niri 的 urgent-color 同源 (29)
+          mError = "#ED5F5D"; # 与 niri 的 urgent-color 同源
           mOnError = "#FFFFFF";
-          mSurface = "#242424"; # 主面 (73)
-          mOnSurface = "#DEDEDE"; # 主文字 (95)
-          mSurfaceVariant = "#333333"; # 次级面：卡片 / 胶囊底 (54)
-          mOnSurfaceVariant = "#AFAFAF"; # 次级文字 (13)
-          # = MacTahoe 给窗口的 rgba(255,255,255,0.15) 发丝边压在 #242424 上的
-          #   合成值，也就是它自家的"玻璃边缘高光"
+          mSurface = "#242424"; # 主面
+          mOnSurface = "#DEDEDE"; # 主文字
+          mSurfaceVariant = "#333333"; # 次级面：卡片 / 胶囊底
+          mOnSurfaceVariant = "#AFAFAF"; # 次级文字
+          # rgba(255,255,255,0.15) 发丝边压在 #242424 上的合成值
           mOutline = "#454545";
-          # 唯一插值项：MacTahoe 只提供 #242424 与 #333333 两级灰，而悬浮态必须与
-          # 主面、次级面都能区分，故取两者之间
+          # 主面与次级面之间的插值
           mHover = "#3D3D3D";
           mOnHover = "#FFFFFF";
           mShadow = "#000000";
 
-          # 终端色槽属于"工作区"一族而不是壳层。这里是 Catppuccin Frappe，亮色那一份
-          # 是 Latte（见下面 light 块）。模板渲染已于 2026-11-17 停用，该色槽现在只供
-          # Noctalia 的终端调色板使用，不再渲染到 btop / yazi / eza / fish（那些各自
-          # 回落自带默认或跟随终端 ANSI 16 色）。
+          # 终端色槽：Catppuccin Frappe（亮色是 Latte），只供 Noctalia 的终端调色板。
           terminal = rec {
             background = "#303446";
             foreground = "#C6D0F5";
             cursor = "#F2D5CF";
             cursorText = background;
-            # 选区取 Catppuccin 强调色 mauve（见 docs/themes.md 的「双层配色模型」）
+            # 选区取 Catppuccin 强调色 mauve
             selectionBg = "#CA9EE6";
             selectionFg = background;
             normal = {
@@ -203,11 +167,8 @@ in
           };
         };
 
-        # 亮色：角色映射与 GTK 侧同源，取自 MacTahoe-Light/gtk-4.0/gtk.css 的
-        # @define-color（view_bg #ffffff / window_bg #f5f5f5 / window_fg #363636 /
-        # headerbar_fg #575757；强调色与错误色两态同色）。两个推导值沿用暗色那份的口径：
-        #   mOutline = 发丝边 rgba(0,0,0,0.12) 压在 #FFFFFF 上
-        #   mHover   = shade rgba(0,0,0,0.07) 压在 #FFFFFF 上
+        # 亮色：角色映射与 GTK 侧同源（view_bg #ffffff / window_bg #f5f5f5 /
+        # window_fg #363636 / headerbar_fg #575757；强调色与错误色两态同色）。
         light = {
           mPrimary = "#0088FF";
           mOnPrimary = "#FFFFFF";
@@ -225,12 +186,8 @@ in
           mHover = "#EDEDED";
           mOnHover = "#242424";
           mShadow = "#000000";
-          # 终端 16 色：亮色态用 Catppuccin **Latte**（暗色态那份是 Frappe）。
-          # 必须显式填：Noctalia 渲染终端类模板时，若当前模式的色块没有 terminal，
-          # 它会**自行推导**一套，而推导结果色相是错的（实测只填 dark.terminal 时，
-          # 亮色渲染出 palette2 = #0076df —— 绿色槽给成蓝色）。
-          # 语义槽位对齐与 Frappe 那份一致（foreground=text, cursor=rosewater,
-          # selection=mauve），见 docs/themes.md「双层配色模型」。
+          # 终端 16 色用 Catppuccin Latte。必须显式填：当前模式缺少 terminal 时
+          # Noctalia 会自行推导，色相不可靠。槽位与 Frappe 那份一致。
           terminal = rec {
             background = "#EFF1F5";
             foreground = "#4C4F69";

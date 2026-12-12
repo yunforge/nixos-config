@@ -7,8 +7,8 @@
 # soup / libsecret / GStreamer 全部在运行时 dlopen，DT_NEEDED 只有 libc，
 # 必须给它一套完整的 FHS 运行时。
 #
-# 正文空白问题（GDK 报告非法屏幕 DPI，WebKitGTK 算出负页面缩放）已由上游
-# mygo v0.11.1（egoist/mygo#2180）修复，1.45.1 起随包携带，无需再叠 LD_PRELOAD。
+# deb 内置 mygo v0.11.1（含 GDK 屏幕 DPI 修复），无需再叠 LD_PRELOAD。
+# 升级时可用 `go version -m opt/godwit/godwit` 确认内嵌版本。
 #
 # 升级步骤：
 #   1. curl -sIL https://godwit.email/download/linux-amd64 看重定向到哪个版本；

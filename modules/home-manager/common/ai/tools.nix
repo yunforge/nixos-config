@@ -13,11 +13,9 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
-    # AI 编程 CLI 工具链。
-    # 迁移说明：原先这些包混在 common/tools/default.nix 的 home.packages 里，
-    # 现收进本层。claude-code 提供 `claude`（`cc` 别名见下）；pi-coding-agent /
-    # codex / herdr 是其它 Agent 运行时。Linux / macOS 的 nixpkgs 都提供这些
-    # 属性，server / wsl 也照装（与迁移前一致）。
+    # AI 编程 CLI 工具链。claude-code 提供 `claude`（`cc` 别名见下）；
+    # pi-coding-agent / codex / herdr 是其它 Agent 运行时。这些属性在 Linux /
+    # macOS 的 nixpkgs 中都可用，server / wsl 也照装。
     home.packages = with pkgs; [
       claude-code
       pi-coding-agent

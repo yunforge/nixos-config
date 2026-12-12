@@ -14,12 +14,9 @@
 #     产物 $out 只含 SC 的 6 个 OTF（约 81 MB）—— 多出来的 70 MB 是源码树，
 #     不进任何主机的闭包，只在评估时下载一次。
 #
-# 与本机 ~/.local/share/fonts/PingFangSC/ 里手动放的那份逐字节相同（6 个文件
-# sha256 全等，2026-11-27 核对），故切换后视觉零变化。
-#
-# 升级：这个仓库是静态镜像，不跟版本。上游若有新字重 / 新 rev，改 rev 后用
-#   nix build .#pingfang-sc --no-write-lock-file 2>&1 | grep 'got:'
-# 取新哈希。
+# 升级：这个仓库是静态镜像，不跟版本。换 rev 时用
+#   nix flake prefetch --json github:yunforge/Font-PingFang/<rev> | jq -r .hash
+# 取新哈希，并同步 version 日期。
 {
   lib,
   stdenvNoCC,

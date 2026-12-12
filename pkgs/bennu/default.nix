@@ -17,7 +17,7 @@
 #        https://github.com/nsjsv/Bennu/releases/download/<tag>/bennu_<version>-1_amd64.deb
 #   3. 用 GitHub Release 资产的 sha256 摘要核对（与 prefetch 结果一致再写入）。
 #
-# 运行时说明（迁移自 ~/Apps/bennu/local/README.md）：
+# 运行时说明：
 #   - 索引搜索是 opt-in，上游预编译包也不自动启用：
 #     systemctl --user enable --now bennu-search.service
 #   - 接管系统文件选择窗口：在 ~/.config/xdg-desktop-portal/portals.conf 里为
@@ -27,8 +27,6 @@
 #     不随包安装，需要时自行加入系统环境。
 #   - 数据目录：配置 ~/.config/bennu/config.toml，数据 ~/.local/share/bennu/
 #     （state.sqlite 存标签/会话，localsend-identity.pem 用于 LocalSend）。
-#     从旧包 file-manager 升级时，首次启动会迁移 ~/.local/share/file-manager
-#     与 ~/.config/file-manager 到 bennu/。
 #   - 排查：报 cannot open shared object 时把对应 nixpkgs 包加进 libraries
 #     （同一列表用于 autoPatchelfHook 与 RUNPATH）；白屏/建不出渲染上下文先确认
 #     Vulkan ICD 可用，必要时把 mesa 加进 runtimeLibraries 走 EGL/GLES 回退。

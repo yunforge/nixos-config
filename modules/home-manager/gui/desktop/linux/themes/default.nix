@@ -22,11 +22,9 @@ in
   };
 
   config = lib.mkIf (cfg.enable && desktopCfg.enable) {
-    # 下面写的是**初始值**，即亮色那一套：rebuild 后 HM 的 store 软链
-    # 就是它，登录时 theme-apply 再按 Noctalia 当前的 theme mode 覆盖（见 variants.nix）。
-    # GTK 用 WhiteSur-gtk-theme（与 KDE 侧的 WhiteSur 同源），Dark/Light 由
-    # variants.nix 按 Noctalia 的 theme mode 切换。
-    # 图标独立于 GTK 主题：统一用 WhiteSur-light（亮暗不变），见 variants.nix。
+    # 下面写的是初始值（亮色那一套）：rebuild 后 HM 铺 store 软链，登录时
+    # theme-apply 再按 Noctalia 当前的 theme mode 覆盖（见 variants.nix）。
+    # GTK 用 WhiteSur-gtk-theme，亮暗由 variants.nix 切换；图标固定 WhiteSur-light。
     gtk = {
       enable = true;
       # Plasma 的 GTK 同步服务会替换 ~/.gtkrc-2.0，交给它管理以免 HM 激活时冲突。
@@ -42,10 +40,8 @@ in
       cursorTheme = {
         package = pkgs.bibata-cursors;
         name = myLib.theme.cursor;
-        # 24：Bibata 的箭头比 macOS 原版更撑满画布。切回 1.5 倍缩放前的取值
-        # （2 倍缩放下曾降到 20）。改这一个数不够 —— 光标的尺寸是**多处各写一份**
-        # （niri 的 cursor.kdl、GTK 的 variants.nix、niri 的 environment.kdl（XWayland
-        # 物理像素）、SDDM 的 sddm.nix、KDE 的 kde-appearance.nix），改就一起改。
+        # 24：Bibata 的箭头较撑满画布。光标尺寸多处各写一份（cursor.kdl、
+        # variants.nix、environment.kdl、sddm.nix、kde-appearance.nix），改就一起改。
         size = 24;
       };
       font = {
@@ -61,16 +57,10 @@ in
       # 单一文件，亮/暗在同一份里用 @media 切；两个模块同时写该文件会冲突）。
     };
 
-    # 这 4 个路径都加 force 才能让 HM 跳过碰撞检查 —— 否则下一次 rebuild 时
-    # 那几个软链指向变体（不在本 generation 里），HM 会判「would be clobbered」
-    # 直接中断激活。其中前 3 个软链归 theme-apply 运行时接管（按 Noctalia 的
-    # mode 指到亮/暗变体）；gtk-4.0/gtk.css 是模式无关的单一文件，不随 mode 切换。
-    # 不能用 xdg.configFile.… 重写（会和 gtk/qt 模块的同名目标冲突），
-    # 故各设一个独立的 force 标记项（force 项只贡献本路径，不重复铺设）。
-    #
-    # ~/.config/plasma-workspace/env/ 下的脚本（XCURSOR_SIZE、GTK_CSD、
-    # XwaylandClientsScale）已全部移除：KDE 的 X11 缩放选项归 Plasma 系统设置，
-    # 光标则由 kde-appearance.nix 在 rebuild 激活时直接写 kcminputrc，不走登录脚本。
+    # 这几个路径归 theme-apply 运行时接管，软链可能不指向本 generation；force
+    # 跳过 HM 的碰撞检查，否则激活会报 would be clobbered。gtk-4.0/gtk.css 是
+    # 模式无关的单一文件，不随 mode 切换。不能改用 xdg.configFile.… 重写（会和
+    # gtk/qt 模块的同名目标冲突），故各设一个独立的 force 标记项。
     xdg.configFile = {
       "gtk-3.0/settings.ini".force = true;
       "gtk-4.0/settings.ini".force = true;
@@ -113,10 +103,9 @@ in
           qadwaitadecorations-qt6
         ];
       };
-      # 停用 Kvantum：不设 qt.style.name，HM 就不会导出全局 QT_STYLE_OVERRIDE=kvantum。
-      # 该变量经 systemd 用户环境被所有会话继承，而 Kvantum 的 SVG 样式会把 Kirigami/QML
-      # 应用（如 Spectacle）渲成白字压白底、文字不可读（QtWidgets 的 Dolphin 则正常）。
-      # niri 会话走 platformTheme=adwaita 的原生主题；Plasma 会话用 KDE 自己的设置。
+      # 停用 Kvantum 样式：不设 qt.style.name，避免全局导出 QT_STYLE_OVERRIDE=kvantum。
+      # 该变量会被所有会话继承，Kvantum 的 SVG 样式会让 Kirigami/QML 应用白字压白底。
+      # niri 用 environment.kdl 注入的 gtk3 平台主题，Plasma 用 KDE 自己的设置。
       style.name = null;
       kvantum = {
         enable = true;

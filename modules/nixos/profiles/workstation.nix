@@ -9,17 +9,15 @@
 # 驱动与主机专属修复。服务器 / WSL 不导入本文件，因此不会被动继承
 # 工作站的桌面 / 音视频 / 虚拟化配置。
 #
-# 原先由各主机文件写的 mySystem.hardware.enable / desktop.enable，
-# 在这里是角色的默认开关（mkDefault），主机仍可用 mkForce 覆盖。
+# 能力开关在这里给出角色默认值（mkDefault），主机仍可用 mkForce 覆盖。
 { lib, ... }:
 {
   mySystem.hardware.enable = lib.mkDefault true;
   mySystem.desktop.enable = lib.mkDefault true;
 
-  # 虚拟化与代理收口在角色层（原先由各主机逐台打开）：libvirtd 是 WinApps 的
-  # 依赖（distrobox 走 podman、自管），代理是 mihomo 客户机转发的前置条件——
-  # 二者是「工作站」的组合，而非桌面能力本身的要求（server 即便开桌面也不该
-  # 隐式带出它们）。
+  # 虚拟化与代理收口在角色层：libvirtd 是 WinApps 的依赖（distrobox 走 podman、
+  # 自管），代理是 mihomo 客户机转发的前置条件——二者属于「工作站」组合，
+  # 而非桌面能力本身的要求（server 即便开桌面也不应隐式带出它们）。
   mySystem.virtualization.enable = lib.mkDefault true;
   mySystem.proxy.enable = lib.mkDefault true;
   mySystem.proxy.exposeToVms = lib.mkDefault true;

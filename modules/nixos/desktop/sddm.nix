@@ -1,10 +1,9 @@
 # SDDM 登录管理器（Wayland greeter，WhiteSur 换肤）
 #
-# 取代原 GDM：只用 SDDM 做登录器（本体 + Niri / Plasma 会话均在会话菜单里切换），
-# 并且不引入 X server —— SDDM 以 Wayland 模式跑 greeter（Plasma 主机用 kwin，其余用 weston kiosk）。
+# Niri / Plasma 会话均在会话菜单里切换。greeter 以 Wayland 运行（不引入 X server）：
+# Plasma 主机用 kwin，其余用 weston kiosk。
 #
-# 登录界面用自打包的 whitesur-sddm-theme（取自 WhiteSur-kde 的 6.2 变体，
-# 只装深色 WhiteSur-dark；用户会话已切到浅色，登录界面暂时不同步切换）。
+# 登录界面用自打包的 whitesur-sddm-theme（WhiteSur-dark），固定深色，不随会话亮暗切换。
 {
   lib,
   config,
@@ -21,10 +20,8 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
-    # SDDM + Wayland greeter。assertion 要求 xserver.enable 或 wayland.enable 之一为真，
-    # 这里显式打开 wayland，不启用 X server。greeter 合成器不在此指定：启用 Plasma 的
-    # 主机由 plasma6 模块（mkDefault）设为 kwin，纯 niri 主机回落默认的 weston kiosk，
-    # 两者都是 Wayland，不引入 X。
+    # 显式启用 Wayland greeter，不启用 X server。greeter 合成器不在此指定：
+    # Plasma 主机由 plasma6 模块（mkDefault）设为 kwin，纯 niri 主机回落 weston kiosk。
     services.displayManager.sddm = {
       enable = true;
       wayland.enable = true;
@@ -67,12 +64,11 @@ in
       };
     };
 
-    # 主题要进系统 profile 才会落在 ThemeDir=/run/current-system/sw/share/sddm/themes
-    # 下（SDDM 按名字在那里找 WhiteSur-dark）。光标主题 Bibata 已在
-    # modules/nixos/desktop/default.nix 的 systemPackages 里，无需重复声明。
+    # 主题必须进系统 profile，才会落在 SDDM 的 ThemeDir 下。
+    # Bibata 光标已在 desktop/default.nix 的 systemPackages 中，无需重复声明。
     #
-    # whitesur-plasma-splash 提供 Plasma 的启动画面；注销界面由 HM 在用户级
-    # 构造完整 shell 包副本（见 kde-appearance.nix）。纯 niri 主机不需要。
+    # whitesur-plasma-splash 提供 Plasma 启动画面；注销界面由 HM 的
+    # kde-appearance.nix 处理，纯 niri 主机不需要。
     environment.systemPackages = [
       pkgs.whitesur-sddm-theme
     ]

@@ -24,9 +24,8 @@
 
   mySystem = {
     # 两台外接屏：4K 的 ICD GX288UR 接在 DP-2，24" 1080p 的华为 SSN-24 接在 DP-3。
-    # 接口名以 `niri msg outputs` / `kwinoutputconfig.json` 实测为准（2026-12-03 校正：
-    # 此前声明把两块屏的接口写反了，150Hz 模式因此钉在不支持它的 1080p 屏上、4K 实际
-    # 只跑 60Hz）。niri 对未配位置的输出自动排布，这里不钉 position。
+    # 接口名以 `niri msg outputs` / `kwinoutputconfig.json` 实测为准。
+    # niri 对未配位置的输出自动排布，这里不钉 position。
     desktop.monitors = [
       {
         # 4K@150Hz 主力屏，分数缩放 1.5（desktop.scale 由此派生，无需重复声明）。

@@ -1,6 +1,6 @@
 # disktree —— 磁盘占用树状图（上游 tobi/disktree）
 #
-# 为什么自己打包：nixpkgs master 仍停在 0.11.0，上游已发布 1.5.0。本仓库跟
+# 为什么自己打包：nixpkgs 仍停在 0.11.0，上游已发布 1.5.0。本仓库跟
 # nixpkgs master，若不覆盖就只能用旧版；这里从上游 tag 源码构建。
 #
 # GPUI 在编译期链接 fontconfig / freetype / X11 / Wayland / Vulkan 加载器；

@@ -1,13 +1,11 @@
 // 光标配置
 cursor {
-    // 主题，存放路径在 ~/.local/share/icons
+    // 主题位于 ~/.local/share/icons
     xcursor-theme "Bibata-Modern-Ice";
-    // 大小（逻辑像素；Bibata 内嵌 16/20/22/24/28/… 整数档，别的值会取最接近的一档）
-    // Niri 从这里导出 XCURSOR_SIZE 供 XWayland 客户端继承。GTK / SDDM / KDE 各有配置，
-    // 见 modules/home-manager/gui/desktop/linux/themes/default.nix 与 kde-appearance.nix
+    // 逻辑像素；Bibata 取最接近的整数档。Niri 由此导出 XCURSOR_SIZE 给 XWayland。
     xcursor-size 24
-    // 按下键盘按键时将隐藏光标
+    // 键盘输入时隐藏光标
     hide-when-typing
-    // 在无活动后一秒钟隐藏光标
+    // 空闲 1 秒后隐藏光标
     hide-after-inactive-ms 1000
 }

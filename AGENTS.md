@@ -60,7 +60,7 @@
 用户说「**更新系统**」时，除了刷 flake 输入，还要把 `pkgs/` 里的自维护包升到最新
 （它们的版本钉在仓库里，`nix flake update` 带不动）：
 
-1. `nix flake update` 刷新 nixpkgs / HM / noctalia / winapps 等输入；
+1. `nix flake update` 刷新 nixpkgs / HM / winapps 等输入；
 2. 打开 `docs/packages.md`，按清单逐个查上游最新版本，升级落后的包（钉法与取哈希命令都在那篇）；
 3. 验证：`nix fmt` → `nix flake check` → `nix build --dry-run .#<每个自维护包>` →
    受影响主机的 toplevel dry-run；

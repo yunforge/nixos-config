@@ -1,8 +1,8 @@
 # typora —— Markdown 编辑器（上游 Typora，v2 目前只发 beta 通道）
 #
 # 为什么自己打包：nixpkgs 的 typora 仍钉在 1.14.9；上游 2.0 只在 beta apt 仓库
-# 发布（当前 2.0.0~beta5），nixpkgs 尚未收录。2.0 转正后可继续用本包（改
-# upstreamVersion 与哈希即可），或回退到 prev.typora。
+# 发布（当前 2.0.0~beta5），nixpkgs 尚未收录。回退到 nixpkgs 1.x 时删除
+# overlays/default.nix 里的 Linux 覆盖即可。
 #
 # 版本号里的 `~`：deb 版本是 2.0.0~beta5，而 Nix store 路径不允许 `~`，故
 # derivation 的 version 写成 2.0.0-beta5；URL 里保留上游原样的 upstreamVersion。

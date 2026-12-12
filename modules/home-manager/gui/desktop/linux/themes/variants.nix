@@ -1,19 +1,15 @@
 # 亮 / 暗两套外观 —— 单一真源是 Noctalia 的 theme mode
-# （状态栏那个主题图标切的就是它：noctalia msg theme-mode-toggle）
+# （状态栏主题图标：noctalia msg theme-mode-toggle）
 #
-# 为什么需要这一层：主题取值此前全部钉死在 Nix 里，而运行时切换需要**可写的目标
-# 文件**，那几个文件都是 HM 的 store 软链。做法：把**两套变体都生成到 store**，
-# 脚本只把当前模式对应的软链指过去 —— Nix 仍然持有全部取值，运行时只有一个
-# 「哪一套」的选择。
+# 主题取值全部在 Nix 里，运行时只做「选哪套」：两套变体生成到 store，
+# theme-apply 把活文件软链指到当前模式，并写 dconf。
 #
 # 归属约定（一个文件只有一个主人）：
-#   - HM 写初始值（= 亮色，与 noctalia.nix 的 theme.mode 一致）+ 两套变体（~/.config/theme-variants/…）
-#   - theme-apply 只做一件事：把上面那几个软链指到当前模式的变体，并写 dconf
-#   - 于是 rebuild 后回到亮色，登录时的 theme-apply 再按 Noctalia 的模式纠正，
-#     不需要任何「哪套生效中」的状态文件（脚本幂等，见下方 link()）
+#   - HM 写初始值（亮色，与 noctalia.nix 的 theme.mode 一致）+ 两套变体
+#   - theme-apply 只翻软链、写 dconf（脚本幂等，见下方 link()）
+#   - rebuild 后回到亮色，登录时 theme-apply 按 Noctalia 模式纠正
 #
-# 为什么监听**目录**而不是文件：Noctalia 保存 settings.toml 是 temp+rename
-# （实测 toggle 前后 inode 变了），盯文件会漏事件；盯目录能抓到 rename。
+# 监听目录而非文件：Noctalia 保存 settings.toml 是 temp+rename，盯文件会漏事件。
 {
   lib,
   config,
@@ -198,9 +194,8 @@ let
             esac
 
             # 幂等：已经是这个目标就不动，避免 path 单元每次触发都让 niri 重载。
-            # 目标不存在就报错退出：上一次就是把变体路径写少了 .config/，脚本默默把软链
-            # 指到不存在的文件，niri 因为 include 读不到而**整份配置拒绝加载**，
-            # 现象却是「某些改动没生效」，很难往这里想。
+            # 目标不存在就报错退出：路径写错会让软链指空，niri 因 include 失败
+            # 而拒绝加载整份配置，表面现象却是「某些改动没生效」。
             link() {
               if [ ! -e "$2" ]; then
                 echo "theme-apply: 变体不存在：$2（登记的目标路径写错了？）" >&2
