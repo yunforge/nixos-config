@@ -40,17 +40,19 @@ rustPlatform.buildRustPackage {
   src = fetchFromGitHub {
     owner = "pannanxu";
     repo = "transel";
-    rev = "14b01ae9248962373fa66eb8ba1abd1a75bfdcf2";
-    hash = "sha256-gE94YUqFpusGD1FrIoeKwoC95xTj3dTe7LqqDyw9Zq4=";
+    rev = "f7d901b1d363078809b792e76a8f345a2248c73f";
+    hash = "sha256-3JN/RxbXPNm7Ja14vWSr2oHzgGOxYUcA6YRG4jjk0nI=";
   };
 
   cargoHash = "sha256-6+A6rOiol6YiDb6HYUpf0fFUWFwpBxh/LZpMJlBOOCA=";
-  # 界面字体跟随系统：上游把 font_family 写死为虚拟族 `.SystemUIFont`，
-  # Linux 上落到不含中文字体的回退栈。补丁改读 fontconfig 的 sans-serif 首选族。
-  # 该补丁同时改 Cargo.toml / Cargo.lock（新增 yeslogic-fontconfig-sys），
-  # 故须在 vendor 之前应用。
-  cargoPatches = [ ./follow-system-font.patch ];
   patches = [ ./wayland-actions.patch ];
+
+  # 字体单测在 fixup 前运行，preCheck 用 LD_LIBRARY_PATH 让测试程序找到 dlopen 的 fontconfig。
+  preCheck = ''
+    export LD_LIBRARY_PATH="${
+      lib.makeLibraryPath [ fontconfig ]
+    }''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  '';
 
   nativeBuildInputs = [
     pkg-config
@@ -85,6 +87,9 @@ rustPlatform.buildRustPackage {
         libappindicator-gtk3
         vulkan-loader
         wayland
+        # 界面字体跟随系统，程序运行时 dlopen libfontconfig.so.1。
+        # 安装后的程序在 postFixup 加入 fontconfig 的 RUNPATH。
+        fontconfig
       ]
     }
     wrapProgram "$out/bin/transel" --prefix PATH : ${

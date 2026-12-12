@@ -37,7 +37,7 @@ Dalibre 和 Pulse 共用 MyGo 预编译包的构建步骤，各自在包定义�
 | `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | release 资产（官网 deb） | `1.45.1` | `1.45.1` | 最新（内置 mygo v0.11.1，正文空白修复已上游化，shim 已移除） |
 | `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | release 资产（官网 deb） | `0.2.441` | `0.2.441` | 最新（原生 Rust，static-pie 服务器需特殊处理） |
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202611202336` | 同左 | 最新 |
-| `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1` | `0.3.1` | 最新（带 Niri 快捷键补丁 + 界面字体跟随系统补丁） |
+| `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1`（f7d901b） | `0.3.1` | 最新（界面字体跟随系统已上游化，见 [#6](https://github.com/pannanxu/transel/pull/6)。仅保留 Niri 快捷键补丁） |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `1.5.0` | 最新（覆盖 nixpkgs 的 0.11.0） |
 | `typora` | [Typora v2](https://v2.typora.io) | 官网 beta apt 仓库（deb） | `2.0.0~beta4` | `2.0.0~beta4` | 最新（beta 通道；nixpkgs 仍是 1.14.9，overlay 仅在 Linux 覆盖） |
 | `windows-vm-media` | virtio-win（nixpkgs）+ WinApps `oem/` | 跟随 flake 输入 | — | — | 不手工升级 |
@@ -301,7 +301,13 @@ nix hash convert --hash-algo sha256 --to sri <digest 去掉 sha256:>
 
 ### GitHub commit 源码（`transel`）
 
-升级时更新 `version`、对应 tag 的 `rev` 和源码 `hash`，重新计算 `cargoHash`。实际构建 `.#transel` 并验证两个补丁（`wayland-actions.patch`、`follow-system-font.patch`）仍能干净 apply。
+升级时更新 `version`、`rev` 和源码 `hash`，重新计算 `cargoHash`。实际构建 `.#transel`，确认
+`wayland-actions.patch` 仍能干净 apply。
+
+界面字体跟随系统已上游化（[PR #6](https://github.com/pannanxu/transel/pull/6)，合并提交 `f7d901b`）。
+`system_font.rs` 经 `yeslogic-fontconfig-sys`（`dlopen`）取 fontconfig 的 `sans-serif` 首选族。
+字体单测在 fixup 前运行，`preCheck` 通过 `LD_LIBRARY_PATH` 让测试程序找到 dlopen 的 fontconfig。
+安装后的程序在 `postFixup` 加入 fontconfig 的 RUNPATH。升级后用 `patchelf --print-rpath` 确认。
 
 ### 官网 deb（`godwit`）
 
