@@ -4,7 +4,13 @@
 # 语言工具链默认仍提供（便于在服务器上直接排查/构建代码）；只跑服务的服务器
 # 可在主机文件里 mkForce 关掉 myHome.dev.enable。
 { myLib, ... }:
-myLib.homeProfile {
-  platform = ../platform/linux.nix;
-  modules = [ ../dev ];
+{
+  imports = [
+    (myLib.homeProfile {
+      platform = ../platform/linux.nix;
+      modules = [ ../dev ];
+    })
+  ];
+
+  myHome.cli.tools.tmux.persistence.loginTarget = "default.target";
 }

@@ -76,7 +76,7 @@ myHome.cli.tools.tmux.persistence = {
   capturePaneContents = false;   # 是否连滚动历史一起存（快照会随 history-limit 变大）
   saveInterval = 15;             # 定时保存间隔（分钟）
   directory = "${config.home.homeDirectory}/.local/state/tmux/resurrect";
-  loginTarget = "graphical-session.target"; # WSL 角色覆盖为 default.target，见下
+  loginTarget = "graphical-session.target"; # 无图形会话主机（WSL / server）覆盖为 default.target，见下
 };
 ```
 
@@ -103,16 +103,18 @@ myHome.cli.tools.tmux.persistence = {
 直接复用；否则恢复完就收掉占位会话。日常建议固定一个主页会话：
 `tmux new -A -s main`（不存在就建、存在就接入），重启后能落到同一个会话上。
 
-## WSL 的语义差异
+## 无图形会话主机（WSL / server）的语义差异
 
-WSL 没有图形会话，`graphical-session.target` 永远不会激活。因此：
+WSL 与 server 都没有图形会话，`graphical-session.target` 永远不会激活。因此：
 
-- `modules/home-manager/profiles/wsl.nix` 把 `loginTarget` 覆盖为 `default.target`，
-  用户 systemd 实例启动时即拉起 `tmux-persist.service` 并执行登录恢复；用户实例
-  按正常流程停止时执行 ExecStop 保存并 `kill-server`。
-- `hosts/wsl/default.nix` 为默认用户开启 `users.users.<user>.linger`，让用户实例
-  随发行版启动并常驻，不因最后一个登录会话结束而停止（否则关掉最后一个终端就会
-  触发 ExecStop，把 tmux server 一并收掉）。
+- `modules/home-manager/profiles/wsl.nix` 与 `modules/home-manager/profiles/server.nix`
+  把 `loginTarget` 覆盖为 `default.target`，用户 systemd 实例启动时即拉起
+  `tmux-persist.service` 并执行登录恢复；用户实例按正常流程停止时执行 ExecStop
+  保存并 `kill-server`。
+- `hosts/wsl/default.nix` 为默认用户开启 `users.users.<user>.linger`；server 则由
+  `modules/nixos/profiles/server.nix` 在 HM 侧 tmux 持久化启用且 `loginTarget` 为
+  `default.target` 时开启 linger，让用户实例随系统启动并常驻，不因最后一个登录
+  会话结束而停止（否则关掉最后一个终端就会触发 ExecStop，把 tmux server 一并收掉）。
 
 与桌面主机相比有三点不同：
 

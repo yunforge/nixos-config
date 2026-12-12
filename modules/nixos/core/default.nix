@@ -56,7 +56,7 @@ in
     # WSL2 内核由 Windows 宿主提供，容器内设置此项无功能影响
     boot.kernelPackages = lib.mkIf (!config.boot.isContainer) pkgs.linuxPackages_latest;
 
-    # 每周切换到本机工作树和 flake.lock 声明的系统。更新输入由维护者手动完成。
+    # 每周切换到本机仓库固定 HEAD 提交和 flake.lock 声明的系统。更新输入由维护者手动完成。
     # 必须显式指向本机 flake：未设 flake 时 nixos-rebuild 回退 classic 路径，
     # 而本机 NIX_PATH 无 nixos-config，每周的 timer 只会反复失败。
     # 各主机 networking.hostName 与 flake 输出属性同名，据此自动选择目标主机。
@@ -68,8 +68,20 @@ in
       dates = "Sun 12:00";
       # 跳过定时器停用期间错过的运行（例如关机）；挂起后恢复仍由 OnCalendar 处理。
       persistent = false;
-      flake = "${config.mySystem.configDir}#${config.networking.hostName}";
+      flake = "\"git+file://$repo?rev=$rev#${config.networking.hostName}\"";
       flags = [ "--no-update-lock-file" ];
+    };
+
+    systemd.services = lib.mkIf config.system.autoUpgrade.enable {
+      nixos-upgrade.script = lib.mkBefore ''
+        repo=${lib.escapeShellArg config.mySystem.configDir}
+        rev=$(git -C "$repo" rev-parse HEAD)
+        status=$(git --no-optional-locks -C "$repo" status --porcelain --untracked-files=normal)
+        if [ -n "$status" ]; then
+          echo "nixos-upgrade: $repo 存在未提交改动，跳过本次定时重建" >&2
+          exit 0
+        fi
+      '';
     };
 
     # 自动将超过一周的垃圾回收，降低磁盘占用

@@ -7,7 +7,7 @@
 - **国内 Nix 镜像使用 USTC**：`modules/shared/nix.nix` 的 `substituters` 指向
   `mirrors.ustc.edu.cn/nix-channels/store`，`modules/nixos/networking/proxy.nix` 的
   `no_proxy` 同步放行该域名。**移除条件**：更换镜像时两处同步修改。
-- **自动升级固定走本机 flake**：`system.autoUpgrade` 使用 `${config.mySystem.configDir}#${config.networking.hostName}`，主机名必须与 `nixosConfigurations` 属性同名；`flags = [ "--no-update-lock-file" ]`、`upgrade = false`、`allowReboot = false`，锁由维护者手动更新并提交。
+- **自动升级固定走本机 flake**：定时任务先固定本机仓库当前 HEAD 提交，按 `git+file` 指向该 rev，目标主机名必须与 `nixosConfigurations` 属性同名。工作树有未提交改动或未跟踪且未忽略的文件时记日志跳过本次，Git 命令失败则服务失败，检查后工作树再变化不影响本次构建。`flags = [ "--no-update-lock-file" ]`、`upgrade = false`、`allowReboot = false`，锁仍由维护者手动更新并提交，手动升级行为不变。
 - **nixpkgs 已移除 brave**：`pkgs/brave` 从官方 apt deb 自维护；Chromium 的字体 broker 只允许 `/usr/share/fonts`，包内把字体 buildEnv 整体 ro-bind 到该路径并配专用 fontconfig，不能拆。**移除条件**：nixpkgs 重新收录有维护者的 brave，且该 Chromium 版本不再限制字体目录。
 - **nixpkgs 已移除 flclash**：`pkgs/flclash` 从上游 deb 自维护，GUI 与 core 必须同目录；store 不允许 setuid，故 TUN 模式不可用，代理走系统代理模式（客户机透明转发用 redsocks + mihomo，不依赖 TUN）。**移除条件**：nixpkgs 重新收录可用版本。
 - **gtk+ 被标 broken 但 xunlei-uos 仍依赖**：`modules/nixos/core/default.nix` 只对 `"gtk+"` 设置 `problems.handlers."gtk+".broken = "ignore"`，不使用全局 `allowBroken`。**移除条件**：xunlei-uos 迁到 GTK3/4，或 gtk2 被移除后改用自维护包。
@@ -18,7 +18,7 @@
 - **SEGGER J-Link 下载被 AWS WAF 拦截**：nixpkgs 的 fetchurl 收到 `202 x-amzn-waf-action: challenge`。用浏览器下载 `JLink_Linux_V970_x86_64.tgz`，核对 SRI 后执行 `nix-store --add-fixed sha256 <file>` 入 store；`embedded.nix` 使用完整版（headless 变体不含 `JLinkExe`）。**移除条件**：WAF 取消，或 nixpkgs 改用可脚本下载的镜像。
 - **改用户名会重建账户，不是改名**：NixOS 按用户名索引 uid-map 与 subuid；`mySystem.users.<主用户>` 已用 `mkDefault` 钉死 `uid = 1000`、`subIdStart = 100000`。改名仍需手动迁移 `/home/<旧名>` 并刷新 HM 软链；msime 的 `runtime-options.json` 等文件保存绝对 home 路径，用 `grep -rl /home/<旧名> ~/.config/msime-client` 定位替换后再执行 `msime-linux-setup --register`。
 - **WSL2 代理地址探测**：NAT 与 mirrored 两种网络模式的宿主地址不同，`hosts/wsl/proxy.nix` 的 `clash-proxy-env` 用 `pkgs.runtimeShell` 探测回环、默认网关、`resolv.conf` 的 nameserver，成功才写 `/run/clash-proxy/env`，同名 timer 每分钟重探；`nix-daemon`、`nixos-upgrade` 与 fish 读取该文件。**移除条件**：不再需要兼容两种网络模式。
-- **WSL 上 tmux 持久化不随登录启动**：WSL 没有 `graphical-session.target`，`profiles/wsl.nix` 将 `loginTarget` 改为 `default.target`，`hosts/wsl/default.nix` 为用户开启 `linger`；`wsl --shutdown` 不走正常停机，关机前用 `tmux-persist-save`。**移除条件**：WSL 提供图形 target，或模块能自动探测登录目标。
+- **无 GUI 主机上 tmux 持久化不随登录启动**：WSL 与 server 没有 `graphical-session.target`，`profiles/wsl.nix` 与 `profiles/server.nix` 将 `loginTarget` 改为 `default.target`；`hosts/wsl/default.nix` 为用户开启 `linger`，server 则由系统 `profiles/server.nix` 在 HM 侧 tmux 持久化启用且目标为 `default.target` 时开启，避免最后一个 SSH 会话退出触发 ExecStop 收掉 tmux server；`wsl --shutdown` 不走正常停机，关机前用 `tmux-persist-save`。**移除条件**：无 GUI 主机提供图形 target，或模块能自动探测登录目标。
 - **Docker Hub 国内镜像**：`modules/nixos/desktop/distrobox.nix` 将 `docker.io` 指向华为 SWR 的 `ddn-k8s` 路径，Podman 自动重写路径并在失败时回退官方源。**移除条件**：该镜像下线或出现更稳定的公共镜像。
 - **macOS Homebrew 激活会卸载未声明包**：`modules/darwin/gui.nix` 使用 `homebrew.onActivation.cleanup = "uninstall"`，不删除 cask 数据（不用 `zap`）；`autoUpdate` 保持 false，升级走显式 `brew update` / `brew upgrade`。**移除条件**：需要保留手工安装包时改为 `none`，并接受 Homebrew 漂移。
 
@@ -67,7 +67,7 @@
 - **自维护包只发 1024x1024 图标**：hicolor 的 `index.theme` 不列 1024 目录，只装该尺寸会表现为「没有图标」；pulse 与 dalibre 都生成 16–512 标准尺寸并保留 1024。**移除条件**：hicolor 收录 1024，或上游改发标准尺寸。
 - **store 只读导致应用内更新/自启失效**：dalibre、MDM 的「检查更新」会写回自身目录，必然失败；MDM 与 magpie 的「登录自启」写绝对 store 路径，升级被 GC 后失效。升级改 `pkgs/<name>` 的 version/hash；自启由 HM 声明，`Exec` 用 PATH 命令名。**移除条件**：不需要，这是 store 只读的固有约束。
 - **哔哩哔哩重复打开会产生多个托盘图标**：Linux 客户端启动时未获取 Electron 单实例锁；`media.nix` 在应用入口调用 `requestSingleInstanceLock()`。**移除条件**：上游自行把重复启动交给已有实例。
-- **FlClash 自启与存活**：`media.nix` 用 systemd 用户服务（`Restart=on-failure`、`TimeoutStopSec=15s`）替代固定 `Restart=no` 的 xdg-autostart，每 30 秒检查 GUI/core/7897 端口；应用内 `autoLaunch` 必须关闭，否则会各拉起一个实例。**移除条件**：上游自带可靠自愈，且不再写绝对 store 路径。
+- **FlClash 自启与存活**：`media.nix` 用 systemd 用户服务（`Restart=on-failure`、`TimeoutStopSec=15s`）替代固定 `Restart=no` 的 xdg-autostart，每 30 秒检查 GUI/core 与 `mySystem.proxy.port`（用 `timeout` + `/dev/tcp` 做 TCP 探活，避免 `ss` 把 virbr0 等其它监听误判为代理存活）；应用内 `autoLaunch` 必须关闭，否则会各拉起一个实例。**移除条件**：上游自带可靠自愈，且不再写绝对 store 路径。
 - **magpie 桌面项与自启写死绝对 store 路径**：`utilities.nix` 托管 `~/.local/share/applications/magpie.desktop`（`Exec=${pkgs.magpie}/bin/magpie`），并用 `xdg.autostart` 写 `Exec=magpie tray`；不要改用 `xdg.desktopEntries`，它写进 profile 会被 `XDG_DATA_HOME` 的旧文件盖掉。**移除条件**：上游不再把绝对路径钉进 `Exec`。
 - **magpie 播放含 `<video>` 的页面时 WebKit 崩溃**：WebKitGTK 需要 GStreamer 的 `autoaudiosink`，缺插件目录会在创建 audio sink 时 `RELEASE_ASSERT`；包内把 gstreamer + gst-plugins-base/good 带进闭包，并在 Go `init` 写 `GST_PLUGIN_SYSTEM_PATH_1_0`（不用 wrapper，避免改 `os.Executable()`）。**移除条件**：Wails 或 webkitgtk 自动接线。
 - **magpie 托盘白鸟/发虚**：KDE 下 `xdg-desktop-portal` 可能晚于 `magpie tray` 启动，启动时一次性读取 `color-scheme` 失败会画成白图标且 portal 不会补发变更；`pkgs/magpie` 注入 `nixportalwait.go`，portal 上线后重读并重设图标。**移除条件**：上游自行处理 portal 晚起。

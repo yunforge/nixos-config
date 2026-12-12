@@ -3,6 +3,7 @@
   lib,
   myLib,
   config,
+  osConfig,
   pkgs,
   ...
 }:
@@ -107,7 +108,7 @@ myLib.guiAppModule config "media" "启用媒体和录屏应用" {
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
-  # GUI 在、但 core 或 7897 端口消失 = 半死状态（日志里的
+  # GUI 在、但 core 缺失或代理端口不可达 = 半死状态（日志里的
   # transport_disconnected），看门狗负责重启；用户主动退出时不干预。
   systemd.user.services.flclash-healthcheck = {
     Unit.Description = "FlClash 代理内核健康检查";
@@ -117,7 +118,7 @@ myLib.guiAppModule config "media" "启用媒体和录屏应用" {
         set -eu
         ${pkgs.procps}/bin/pgrep -x FlClash >/dev/null || exit 0
         if ! ${pkgs.procps}/bin/pgrep -x FlClashCore >/dev/null \
-           || [ -z "$(${pkgs.iproute2}/bin/ss -ltnH 'sport = :7897')" ]; then
+           || ! ${pkgs.coreutils}/bin/timeout 2 ${pkgs.runtimeShell} -c "exec 3<>/dev/tcp/127.0.0.1/${toString osConfig.mySystem.proxy.port}" 2>/dev/null; then
           ${pkgs.systemd}/bin/systemctl --user restart flclash.service
         fi
       ''}";

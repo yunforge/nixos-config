@@ -1,6 +1,7 @@
 name: "Flake checks"
 
-# push / PR 验证已提交的 flake.lock；schedule / 手动触发先更新 nixpkgs 再验证。
+# push / PR 验证已提交的 flake.lock；schedule / 手动触发先在 prepare-lock 中
+# 更新一次 nixpkgs，两个验证 job 复用同一份更新后的 flake.lock。
 # dry-build 从 flake 输出枚举主机，新增主机只需改 flake.nix。
 on:
   push:
@@ -20,19 +21,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  prepare-lock:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: "ubuntu-latest"
+    outputs:
+      lock: ${{ steps.lock.outputs.data }}
+    steps:
+      - uses: "actions/checkout@v6"
+        with:
+          persist-credentials: false
+      - uses: "DeterminateSystems/determinate-nix-action@v3"
+      - name: "更新 nixpkgs 到 master HEAD（仅滚动通道）"
+        run: nix flake update nixpkgs
+      - name: "导出 flake.lock（base64 单行）"
+        id: "lock"
+        run: |
+          test -s flake.lock
+          echo "data=$(base64 -w0 flake.lock)" >> "$GITHUB_OUTPUT"
+
   # 求值检查。nix flake check 不强制求值 darwin toplevel（Linux 上还会跳过
   # aarch64-darwin），由 dry-build 兜底。
   evaluate:
+    needs: "prepare-lock"
+    if: ${{ !cancelled() && (needs['prepare-lock'].result == 'success' || needs['prepare-lock'].result == 'skipped') }}
     runs-on: "ubuntu-latest"
     steps:
       - uses: "actions/checkout@v6"
         with:
           persist-credentials: false
       - uses: "DeterminateSystems/determinate-nix-action@v3"
-      # 仅滚动通道刷新，只影响 CI 工作区，不会回灌仓库
-      - name: "刷新 nixpkgs 到 master HEAD（仅滚动通道）"
-        if: github.event_name != 'push' && github.event_name != 'pull_request'
-        run: nix flake update nixpkgs
+      - &restore-lock
+        name: "应用滚动通道更新的 flake.lock"
+        if: needs['prepare-lock'].result == 'success'
+        env:
+          LOCK_B64: ${{ needs['prepare-lock'].outputs.lock }}
+        run: |
+          if [ -z "$LOCK_B64" ]; then
+            echo "::error::prepare-lock 未输出 flake.lock"
+            exit 1
+          fi
+          printf '%s' "$LOCK_B64" | base64 -d > flake.lock
+          test -s flake.lock
       # nixfmt-tree 只格式化 Nix 源码；产生 diff 即失败。
       - name: "格式检查（nix fmt，产生 diff 即失败）"
         run: |
@@ -43,25 +72,25 @@ jobs:
 
   # 干跑构建：只求值、不构建；逐台继续以便看出哪台失败。
   dry-build:
+    needs: "prepare-lock"
+    if: ${{ !cancelled() && (needs['prepare-lock'].result == 'success' || needs['prepare-lock'].result == 'skipped') }}
     runs-on: "ubuntu-latest"
     steps:
       - uses: "actions/checkout@v6"
         with:
           persist-credentials: false
       - uses: "DeterminateSystems/determinate-nix-action@v3"
-      - name: "刷新 nixpkgs 到 master HEAD（仅滚动通道）"
-        if: github.event_name != 'push' && github.event_name != 'pull_request'
-        run: nix flake update nixpkgs
+      - *restore-lock
       - name: "dry-run build 每台主机"
         run: |
           set -euo pipefail
           # 从 flake.nix 枚举主机；每句 || exit 1，避免枚举失败被静默跳过（假绿）
           targets=$(
             nix eval --raw --no-write-lock-file .#nixosConfigurations \
-              --apply 'x: builtins.concatStringsSep " " (builtins.map (n: "nixosConfigurations.${n}") (builtins.attrNames x))' || exit 1
+              --apply 'x: builtins.concatStringsSep " " (builtins.map (n: "nixosConfigurations." + n) (builtins.attrNames x))' || exit 1
             echo
             nix eval --raw --no-write-lock-file .#darwinConfigurations \
-              --apply 'x: builtins.concatStringsSep " " (builtins.map (n: "darwinConfigurations.${n}") (builtins.attrNames x))' || exit 1
+              --apply 'x: builtins.concatStringsSep " " (builtins.map (n: "darwinConfigurations." + n) (builtins.attrNames x))' || exit 1
           )
           echo "本次验证：$targets"
           fail=0
