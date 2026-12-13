@@ -16,6 +16,11 @@
   ];
 
   networking.hostName = "laptop";
+  services.openssh.openFirewall = false;
+  networking.firewall.interfaces = {
+    "en+".allowedTCPPorts = config.services.openssh.ports;
+    "eth+".allowedTCPPorts = config.services.openssh.ports;
+  };
 
   # 修复 libvirtd TPM2 凭证解密失败
   systemd.services.libvirtd.serviceConfig.LoadCredential = [

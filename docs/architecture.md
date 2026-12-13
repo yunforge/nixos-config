@@ -52,7 +52,18 @@
 | `wsl` | wsl / wsl | core + NixOS-WSL + 代理探测；无桌面/硬件；HM common + dev |
 | `macbook` | darwin / macbook | `modules/darwin` + Homebrew cask；HM common + dev + gui/apps/shared |
 
-server 角色关闭密码认证与 root 密码登录，core 防火墙保留 22 与 3425（Magpie）；macbook 不导入 `gui/apps/linux` 与 `gui/desktop/linux`。
+server 角色关闭密码认证与 root 密码登录，server / wsl 沿用
+`services.openssh.openFirewall` 的默认行为放行 22。
+
+desktop 只在有线接口 `eno1` 放行 `config.services.openssh.ports`，laptop 在 `en+` /
+`eth+` 上放行同一组端口，普通 Wi-Fi 不放行。`en+` / `eth+` 是 iptables 的接口名前缀
+匹配，只表示这些网卡上的入站端口被放行，并不代表该网络可信或经过认证。`tailscale0`
+与 `virbr0` 属于 `trustedInterfaces`，按可信接口整体放行。
+
+desktop 的 Magpie 仅监听回环，3425 不再全局放行，需要时在对应主机单独开。切换前先在
+目标主机确认能从有线网络登录，不假定 laptop 已经入网。
+
+macbook 不导入 `gui/apps/linux` 与 `gui/desktop/linux`。
 
 ## 主机差异
 
