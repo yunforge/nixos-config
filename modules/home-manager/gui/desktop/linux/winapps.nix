@@ -30,6 +30,14 @@ let
 
   winapps = inputs.winapps.packages.${pkgs.stdenv.hostPlatform.system};
 
+  winappsBoot = winapps.winapps.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./winapps-boot.patch ];
+  });
+
+  winappsLauncher = winapps.winapps-launcher.override {
+    winapps = winappsBoot;
+  };
+
   homeDir = config.home.homeDirectory;
 
   # RDP 密码不能落进 nix store（store 路径全局可读），改由 FREERDP_ASKPASS
@@ -247,8 +255,8 @@ in
     # 单跑一次 RemoteApp 会话）。不会改变 winapps 的自动探测结果：包装器把同一份 freerdp
     # 前置到 PATH，仍取 sdl-freerdp。
     home.packages = [
-      winapps.winapps
-      winapps.winapps-launcher
+      winappsBoot
+      winappsLauncher
       pkgs.freerdp
       winappsUsb
     ];

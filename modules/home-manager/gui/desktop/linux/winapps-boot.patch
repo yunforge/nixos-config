@@ -1,0 +1,87 @@
+diff --git a/bin/winapps b/bin/winapps
+--- a/bin/winapps
++++ b/bin/winapps
+@@ -626,38 +626,47 @@
+         notify-send --expire-time=4000 --icon="dialog-info" --app-name="WinApps" --app-icon="$APP_ICON_PATH" --urgency="low" "WinApps" "Waiting for Windows to be ready..."
+-
+-        TIME_ELAPSED=0
+-
+-        while (( TIME_ELAPSED < BOOT_TIMEOUT )); do
+-            # Check if VM is running
+-            if (virsh list --state-running --name | grep -Fxq -- "$VM_NAME"); then
+-                # libvirt: try each neighbour IP until RDP answers (ip neigh may list several)
+-                if [[ -z "$RDP_IP" ]]; then
+-                    if waSelectReachableVMIP 1; then
+-                        dprint "VM IS READY"
+-                        notify-send --expire-time=4000 --icon="dialog-info" --app-name="WinApps" --urgency="low" "WinApps" "Windows is ready."
+-                        if [ "$NEEDED_BOOT" = "true" ]; then
+-                            sleep 10
+-                        fi
+-                        break
+-                    fi
+-                elif timeout 1 bash -c ">/dev/tcp/$RDP_IP/$RDP_PORT" 2>/dev/null; then
+-                    dprint "VM IS READY"
+-                    notify-send --expire-time=4000 --icon="dialog-info" --app-name="WinApps" --app-icon="$APP_ICON_PATH" --urgency="low" "WinApps" "Windows is ready."
+-                    # Add a delay after Windows is ready
+-                    if [ "$NEEDED_BOOT" = "true" ]; then
+-                        sleep 10
+-                    fi
+-                    break
+-                fi
+-            fi
+-
+-            sleep 5
+-            TIME_ELAPSED=$((TIME_ELAPSED + 5))
+-
+-            # Show progress every 30 seconds
+-            if (( TIME_ELAPSED % 30 == 0 )); then
+-                notify-send --expire-time=4000 --icon="dialog-info" --app-name="WinApps" --app-icon="$APP_ICON_PATH" --urgency="low" "WinApps" "Still waiting for Windows to be ready... ($TIME_ELAPSED seconds elapsed)"
+-            fi
+-        done
+-
++
++        local BOOT_START=$SECONDS
++        local BOOT_CONFIG_IP="$RDP_IP"
++        local BOOT_READY_COUNT=0
++        local BOOT_NEXT_NOTICE=30
++        local BOOT_PROBE_OK=0
++
++        while true; do
++            TIME_ELAPSED=$((SECONDS - BOOT_START))
++            if (( TIME_ELAPSED >= BOOT_TIMEOUT )); then
++                break
++            fi
++            BOOT_PROBE_OK=0
++            if (virsh list --state-running --name | grep -Fxq -- "$VM_NAME"); then
++                if [[ -n "$RDP_IP" ]]; then
++                    if timeout 1 nc -z "$RDP_IP" "$RDP_PORT" &>/dev/null; then
++                        BOOT_PROBE_OK=1
++                    fi
++                elif waSelectReachableVMIP 1; then
++                    BOOT_PROBE_OK=1
++                fi
++            fi
++            if (( BOOT_PROBE_OK )); then
++                BOOT_READY_COUNT=$((BOOT_READY_COUNT + 1))
++            else
++                RDP_IP="$BOOT_CONFIG_IP"
++                BOOT_READY_COUNT=0
++            fi
++            TIME_ELAPSED=$((SECONDS - BOOT_START))
++            if (( BOOT_READY_COUNT >= 3 && TIME_ELAPSED < BOOT_TIMEOUT )); then
++                dprint "VM IS READY"
++                notify-send --expire-time=4000 --icon="dialog-info" --app-name="WinApps" --app-icon="$APP_ICON_PATH" --urgency="low" "WinApps" "Windows is ready."
++                return 0
++            fi
++            if (( TIME_ELAPSED >= BOOT_TIMEOUT )); then
++                break
++            fi
++            if (( TIME_ELAPSED >= BOOT_NEXT_NOTICE )); then
++                BOOT_NEXT_NOTICE=$((BOOT_NEXT_NOTICE + 30))
++                notify-send --expire-time=4000 --icon="dialog-info" --app-name="WinApps" --app-icon="$APP_ICON_PATH" --urgency="low" "WinApps" "Still waiting for Windows to be ready... ($TIME_ELAPSED seconds elapsed)"
++            fi
++            sleep 1
++        done
++        TIME_ELAPSED=$((SECONDS - BOOT_START))
++
+         # If we timed out waiting for the VM
