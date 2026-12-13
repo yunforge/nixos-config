@@ -5,8 +5,9 @@
 #   1. virt-manager 新建虚拟机，名称须与 winapps.vmName 一致；机器类型 q35，
 #      固件 UEFI(OVMF, secure boot) + TPM 2.0(crb, swtpm) + virtio 磁盘/网卡，
 #      安装 Windows 11 Pro（RemoteApp 需要 Pro/Enterprise，Home 版不行）；
-#   2. 挂本仓库打包的装机介质（mySystem.virtualization 的 windows-vm-media.iso）：
-#      装系统时用「加载驱动程序」指向盘内 amd64\w11，装完运行盘根目录
+#   2. 挂本仓库打包的装机介质（desktop 由系统配置常驻，其他主机按需构建
+#      .#windows-vm-media，路径见 docs/winapps.md）：装系统时用「加载驱动程序」
+#      指向盘内 amd64\w11，装完运行盘根目录
 #      virtio-win-guest-tools.exe，再以管理员运行 oem\install.bat（导入 RemoteApp 注册表）。
 #   3. 首次执行 `winapps-setup --user`：查询 Windows 已装程序并生成各应用的
 #      .desktop 与启动脚本。仅此一步是命令式的，其余均由本模块托管。

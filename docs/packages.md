@@ -46,7 +46,7 @@
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1`（`f7d901b`） | `modules/home-manager/gui/apps/linux/utilities.nix`；Niri 动作见 `modules/home-manager/gui/desktop/linux/niri/default.nix` |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `typora` | [Typora v2](https://v2.typora.io) | 官网 beta apt 仓库（deb） | `2.0.0~beta5`（derivation 用 `2.0.0-beta5`） | `modules/home-manager/gui/apps/linux/productivity.nix`；overlay 仅在 Linux 覆盖 nixpkgs |
-| `windows-vm-media` | nixpkgs `virtio-win` + WinApps `oem/` | 跟随 flake 输入 | — | `modules/nixos/virtualization/default.nix` |
+| `windows-vm-media` | nixpkgs `virtio-win` + WinApps `oem/` | 跟随 flake 输入 | — | `hosts/desktop/default.nix`（desktop 系统闭包），其他主机按需构建并保留独立 GC root（见 [winapps.md](winapps.md)） |
 
 ### Overlay 内的其它本地变体
 
@@ -75,8 +75,8 @@
   `x86_64`。`folo`、`godwit` 也使用 FHS 运行时。
 - `whitesur-plasma-splash`、`whitesur-sddm-theme` 继承 `whitesur-kde` 的 `version` / `src`，
   只升级 `whitesur-kde`。
-- `windows-vm-media` 的 `oem/` 按 `flake.lock` 的 winapps rev 抓取；升级 winapps 后哈希
-  失配会显式构建失败，这是同步机制，不是回归。
+- `windows-vm-media` 的 `oem/` 按 `flake.lock` 的 winapps rev 抓取。升级 winapps 后
+  哈希失配会显式构建失败，这是同步机制，不是回归。
 - 升级后至少跑 `nix flake check`；它评估 `packages.*`，能暴露哈希失配和依赖 API 变更。
 
 ## 「更新系统」时的固定动作

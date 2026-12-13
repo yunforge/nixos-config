@@ -88,4 +88,8 @@
   # 系统 geoclue.service 从未被激活，只剩 geoclue-agent 用户单元空转。
   # 普通赋值覆盖上游 mkDefault；代价是依赖定位的部件（如天气）不可用。
   services.geoclue2.enable = false;
+
+  environment.systemPackages = lib.mkIf config.mySystem.virtualization.enable [
+    pkgs.windows-vm-media
+  ];
 }

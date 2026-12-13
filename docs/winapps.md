@@ -6,7 +6,8 @@
 | 位置 | 职责 |
 | --- | --- |
 | `modules/home-manager/gui/desktop/linux/winapps.nix` | `winapps` 包、`winapps.conf`、askpass、`winapps-usb` |
-| `modules/nixos/virtualization/default.nix` | libvirt、QEMU、TPM、装机盘 `windows-vm-media` |
+| `modules/nixos/virtualization/default.nix` | libvirt、QEMU、TPM |
+| `hosts/desktop/default.nix` | desktop 常驻装机盘 `windows-vm-media` |
 | `modules/nixos/networking/proxy-vm.nix` | 客户机访问宿主代理（透明或手动） |
 | `pkgs/windows-vm-media/` | 装机 ISO：virtio-win 驱动 + 上游 oem 脚本 + 本仓库的防火墙修正 |
 
@@ -16,9 +17,19 @@
 
 ## 安装步骤
 
-1. 应用系统配置（desktop / laptop 已默认启用虚拟化与客户机代理）：
+laptop 等按需主机应用配置前先查运行中和持久配置里的 CDROM：
+
+```bash
+virsh -r -c qemu:///system domblklist RDPWindows
+virsh -r -c qemu:///system domblklist --inactive RDPWindows
+```
+
+1. 应用系统配置（workstation 角色已默认启用虚拟化与客户机代理）。下面命令仅作
+   desktop 示例，其他主机替换主机名，需要装机盘时见下文「装机盘：desktop 常驻，
+   其他主机按需」：
 
    ```bash
+   # desktop 示例
    sudo nixos-rebuild switch --flake ~/Projects/nixos-config#desktop
    ```
 
@@ -29,6 +40,29 @@
 4. 在 Linux 侧写入 Windows 账户密码。
 5. 运行 `winapps-setup --user` 扫描已装程序并生成应用入口。
 
+### 装机盘：desktop 常驻，其他主机按需
+
+desktop 常驻 `windows-vm-media`，因为现有 `RDPWindows` 的 CDROM 仍指向
+`/run/current-system/sw/share/windows-vm-media/windows-vm-media.iso`。该路径随系统
+切换，包移除后新系统里就没有它，常驻代价约 840 MB。
+
+其他主机需要安装或重装 Windows 时按需构建，并用独立 GC root 保留介质，避免覆盖
+工作树里已有的 `result`：
+
+```bash
+mkdir -p ~/.local/state
+nix build --out-link ~/.local/state/windows-vm-media-root --print-out-paths .#windows-vm-media
+```
+
+输出形如 `/nix/store/...-windows-vm-media`，在 virt-manager 的 CDROM 设备里选择该
+绝对路径，再加 `/share/windows-vm-media/windows-vm-media.iso`。如果该链接已被现有
+VM 使用，升级时换独立链接名，不要覆盖同一个 root。
+
+旧系统或旧 store 路径的 GC root 都保不住 `/run/current-system/...`，切换后该路径
+指向新系统。若 VM 仍引用它，先在 virt-manager 或 `virsh change-media` 中弹出，或
+改挂新的绝对 store 路径并保留其 GC root，也可在对应主机继续声明
+`pkgs.windows-vm-media`。还有引用时不要删除或覆盖这个 root。
+
 ## 前置条件
 
 | 项 | 要求 |
@@ -38,7 +72,7 @@
 | Windows | **Pro / Enterprise**；Home 没有 RDP 服务端，RemoteApp 不可用 |
 | 账户 | 必须设置**密码**；空密码账户不能通过 RDP 登录 |
 | 网络 | 客户机从 libvirt 默认网络获取 `192.168.122.x`；代理见下文「客户机上网」 |
-| 装机盘 | `/run/current-system/sw/share/windows-vm-media/windows-vm-media.iso` |
+| 装机盘 | desktop 为 `/run/current-system/sw/share/windows-vm-media/windows-vm-media.iso`。其他主机按需构建，见上文 |
 
 ## 创建虚拟机（virt-manager）
 
@@ -287,7 +321,7 @@ NixOS：
 | `mySystem.virtualization.enable` | libvirtd、QEMU/KVM、swtpm、SPICE USB 重定向、`virbr0` 信任 |
 | `mySystem.proxy.transparentForVms` | 客户机 TCP/DNS 透明代理，需同时开启代理与虚拟化 |
 | `mySystem.proxy.exposeToVms` | 在网桥地址转发宿主代理，供客户机手动配置 |
-| `windows-vm-media` | 装机盘；只在新建 VM 时需要 |
+| `windows-vm-media` | 装机盘。desktop 系统闭包常驻，其他主机用 flake 包按需构建 |
 
 ## 故障速查
 
@@ -391,10 +425,14 @@ viostor。修复后确认 `Get-Disk` 显示 `Red Hat VirtIO`，`Get-NetAdapter` 
 
 ### 升级与重建装机盘
 
+desktop 的系统闭包常驻装机盘，刷新输入后重建 `#desktop` 即可。laptop 等主机不运行
+desktop 的切换，按「装机盘：desktop 常驻，其他主机按需」构建新介质并改挂，再切换
+该系统。
+
 ```bash
+# desktop 示例
 nix flake update winapps
 sudo nixos-rebuild switch --flake ~/Projects/nixos-config#desktop
-nix build .#windows-vm-media
 ```
 
 `windows-vm-media` 按 `flake.lock` 的 winapps rev 固定抓取上游 `oem/` 脚本。升级输入后
@@ -402,9 +440,9 @@ nix build .#windows-vm-media
 `pkgs/windows-vm-media/default.nix` 里的 `oemFiles` 哈希即可。修改
 `WINAPPS-SETUP.bat` 或 `winapps-fix-rdp.ps1` 后也需要重新构建装机盘。
 
-不再新建虚拟机时，可以从 `modules/nixos/virtualization/default.nix` 的
-`environment.systemPackages` 移除 `windows-vm-media`，节省约 840 MB；以后要重装 VM 时
-再加回来。
+desktop 保留该包是为了让现有 VM 的 CDROM 路径持续可用。确认没有任何 VM 再挂它后，
+可从 `hosts/desktop/default.nix` 的 `environment.systemPackages` 移除，节省约 840 MB。
+其他主机的按需安装步骤见「装机盘：desktop 常驻，其他主机按需」。
 
 ### 卸载
 

@@ -30,12 +30,6 @@ in
       virt-viewer
       # 主机目录共享给 Windows 客户机（virtiofs）的守护进程
       virtiofsd
-      # 虚拟机装机介质（挂 virt-manager 的 CDROM 设备）：
-      #   /run/current-system/sw/share/windows-vm-media/windows-vm-media.iso
-      # 上游 virtio-win ISO + WinApps oem 注册脚本，经 overlays/default.nix
-      # 注入（winappsRev 按 flake.lock 固定，升级输入后哈希失配会显式报错）。
-      # 文件本身不变时该派生不重建；日后不再新建虚拟机可以从这里删掉省 ~840MB
-      windows-vm-media
     ];
 
     virtualisation.libvirtd = {
