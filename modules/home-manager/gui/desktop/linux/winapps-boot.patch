@@ -68,7 +68,7 @@ diff --git a/bin/winapps b/bin/winapps
 +                BOOT_READY_COUNT=0
 +            fi
 +            TIME_ELAPSED=$((SECONDS - BOOT_START))
-+            if (( BOOT_READY_COUNT >= 3 && TIME_ELAPSED < BOOT_TIMEOUT )); then
++            if (( BOOT_READY_COUNT >= 2 && TIME_ELAPSED < BOOT_TIMEOUT )); then
 +                dprint "VM IS READY"
 +                notify-send --expire-time=4000 --icon="dialog-info" --app-name="WinApps" --app-icon="$APP_ICON_PATH" --urgency="low" "WinApps" "Windows is ready."
 +                return 0

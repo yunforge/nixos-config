@@ -197,7 +197,7 @@ winapps cleanrdp                     # 清理孤立的进程跟踪文件
 - RemoteApp 是单窗口；安装包、许可弹窗、首次配置等多窗口操作建议用
   `winapps windows`。
 
-启动 VM 时，`winapps` 每秒探测 RDP 端口；同一地址连续 3 次可达（首次成功后再等约 2 秒）
+启动 VM 时，`winapps` 每秒探测 RDP 端口；同一地址连续 2 次可达（首次成功后再等约 1 秒）
 才继续，失败或地址变化会重计，整体仍受 `BOOT_TIMEOUT` 限制。该策略由
 `winapps-boot.patch` 叠加到上游包，`winapps-launcher` 使用同一实例；升级上游后若补丁
 不再适用需同步调整。TCP 可达只表示 3389 已监听，不保证 Windows 已完成登录或桌面就绪。
