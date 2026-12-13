@@ -275,6 +275,9 @@ in
       RDP_SCALE="${rdpScale}"
       # +home-drive → Windows 侧 \\tsclient\home；/drive: → 额外共享盘
       RDP_FLAGS="/cert:tofu /sound /microphone +home-drive${extraDriveFlags}"
+      if [ "''${XDG_SESSION_TYPE:-}" = wayland ] && command -v sdl-freerdp >/dev/null 2>&1; then
+        RDP_FLAGS_WINDOWS="-sdl-connection-dialog"
+      fi
       DEBUG="true"
     '';
 
