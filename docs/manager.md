@@ -26,6 +26,17 @@ darwin-rebuild switch --flake ~/Projects/nixos-config#macbook
 > Noctalia 的 GUI 设置保存在运行时 state（`~/.local/state/noctalia/settings.toml`），
 > 可能遮蔽 `programs.noctalia.settings` 的默认值；这些交互状态不由仓库保证。
 
+## 并行构建参数
+
+desktop 设置 `nix.settings.max-jobs = 4` 与 `cores = 5`。其余 NixOS 主机由
+`modules/nixos/core` 的 `lib.mkDefault` 保持仓库原值 `"auto"` / `0`，主机可用
+普通赋值覆盖。
+
+调优时在 i5-13600KF 上用同一份 zstd 1.5.7 静态库源码并行构建四个独立派生，
+按 50 ms 间隔采样，各测两次。20/0 与 4/5 的耗时均值分别为 12.60s 和 11.49s，
+nix-daemon cgroup 匿名内存峰值增量均值分别为 2141MiB 和 1267MiB。单个派生耗时从
+7.40s 增至 8.10s。数据只反映该构建任务，不是整机跑分。
+
 ## 排错
 
 ```bash

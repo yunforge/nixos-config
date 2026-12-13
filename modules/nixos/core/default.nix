@@ -98,8 +98,8 @@ in
     nix.settings = {
       connect-timeout = 5;
       # 充分利用多核 CPU 加速构建
-      max-jobs = "auto";
-      cores = 0;
+      max-jobs = lib.mkDefault "auto";
+      cores = lib.mkDefault 0;
       # 保留 derivations 和 outputs 的依赖关系，避免重复构建
       keep-outputs = true;
       keep-derivations = true;

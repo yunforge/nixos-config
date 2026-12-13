@@ -20,6 +20,10 @@
   networking.hostName = "desktop";
   services.openssh.openFirewall = false;
   networking.firewall.interfaces.eno1.allowedTCPPorts = config.services.openssh.ports;
+  nix.settings = {
+    max-jobs = 4;
+    cores = 5;
+  };
   # Moonlight 远程串流（补丁变体，见 pkgs/moonlight-qt 与 docs/quirks.md）
   home-manager.users.${config.mySystem.primaryUser}.myHome.gui.apps.moonlight.enable = true;
   hardware.i2c.enable = true;
