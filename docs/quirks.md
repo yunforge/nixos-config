@@ -33,7 +33,7 @@
 - **KWin 快速平铺没有间距**：KWin 6.8 把 quick tile 的 padding 固定为 0；`kwin-tile-gaps.nix` 用 KWin 脚本在 tile 变化时设为 8px（外缘 8、相邻合计 8）。**移除条件**：KWin 提供配置项或上游修复。
 - **Sunshine 无原生虚拟输出**：Niri 26.04 不支持虚拟输出，desktop 用 `DP-1` + `video=DP-1:e` + 合成 EDID（2800x1752@120）顶替；Sunshine 固定 `capture=wlr`、`encoder=nvenc`，用户服务需 `LD_LIBRARY_PATH=/run/opengl-driver/lib` 才能加载 `libcuda.so.1`，启动前用 Niri IPC 确认 DP-1 已启用且模式正确。**移除条件**：niri 支持原生虚拟输出。
 - **Sunshine 系统托盘导致 RTSP 启动死锁**：`system_tray = "disabled"` 规避上游 #2778。**移除条件**：上游修复该 issue。
-- **SPICE 3D 在本机 NVIDIA 专有驱动上必然黑屏**：QEMU 无法把客户机 virgl 的 dma-buf 导入 NVIDIA 专有 EGL，SPICE display 通道不建立；`cgroup_device_acl` 不是解药。可行路径只有客户机内抓屏（如 wayvnc）、Mesa/nouveau、VFIO，或普通 `virtio-vga` + 软件渲染。spice-gtk 客户端在 NVIDIA EGL Wayland 上还会崩溃，临时可给客户端设置 `__EGL_VENDOR_LIBRARY_DIRS=<mesa>/share/glvnd/egl_vendor.d`（只用于客户端，QEMU 服务端不能用）。**移除条件**：NVIDIA EGL 支持该 dma-buf 导入，且 spice-gtk 修复客户端崩溃。
+- **SPICE 3D 在本机 NVIDIA 专有驱动上必然黑屏**：QEMU 无法把客户机 virgl 的 dma-buf 导入 NVIDIA 专有 EGL，SPICE display 通道不建立；`cgroup_device_acl` 不是解药。可行路径只有客户机内抓屏（如 wayvnc）、Mesa/nouveau、VFIO，或普通 `virtio-vga` + 软件渲染。spice-gtk 客户端在 NVIDIA EGL Wayland 上还会崩溃，`omarchy-vm` 只给 viewer 设置 `__EGL_VENDOR_LIBRARY_FILENAMES=${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json`（只用于客户端，QEMU 服务端不能用）。**移除条件**：NVIDIA EGL 支持该 dma-buf 导入，且 spice-gtk 修复客户端崩溃。
 - **niri 下 KDE/Qt 应用字体与 UI 偏小**：niri 会话使用 `QT_QPA_PLATFORMTHEME=gtk3`，由 qtbase 自带的 `libqgtk3.so` 读取 GTK 的 12pt 字体与 WhiteSur；不要改成 adwaita，nixpkgs 的 adwaita-qt 只有 QStyle，Qt 会静默回退到 Sans Serif 9pt。**移除条件**：adwaita-qt 提供 platformtheme 插件（非必需）。
 
 ## Plasma 与输入法

@@ -15,5 +15,6 @@
     ./kwin-tile-gaps.nix
     ./kde-appearance.nix
     ./winapps.nix
+    ./omarchy.nix
   ];
 }

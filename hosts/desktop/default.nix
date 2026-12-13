@@ -25,7 +25,10 @@
     cores = 5;
   };
   # Moonlight 远程串流（补丁变体，见 pkgs/moonlight-qt 与 docs/quirks.md）
-  home-manager.users.${config.mySystem.primaryUser}.myHome.gui.apps.moonlight.enable = true;
+  home-manager.users.${config.mySystem.primaryUser}.myHome.gui = {
+    apps.moonlight.enable = true;
+    omarchy.enable = config.mySystem.virtualization.enable;
+  };
   hardware.i2c.enable = true;
 
   mySystem = {

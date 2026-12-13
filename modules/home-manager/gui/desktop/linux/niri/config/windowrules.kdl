@@ -58,6 +58,11 @@ window-rule {
     open-maximized true
 }
 
+window-rule {
+    match app-id="^omarchy-vm$"
+    open-maximized true
+}
+
 
 // ═══════════════════════════════════════════════
 // 浮动窗口（统一尺寸，居中）

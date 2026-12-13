@@ -43,6 +43,11 @@
 | `Mod` + `Alt` + `Shift` + `T` | Transel 输入翻译 |
 | `Mod` + `Alt` + `S` | Transel 设置窗口 |
 
+Omarchy 虚拟机由启动器中的 **Omarchy** 条目（`omarchy-vm`）一键打开：
+虚拟机未运行时先启动，已运行时直接连接 SPICE；窗口已存在则按 `app-id=omarchy-vm`
+聚焦，不会重复开窗。关闭窗口只断开 viewer，虚拟机继续运行，下次点击直接连回；
+虚拟机开机口令仍需在客户机窗口内手动输入。
+
 启用 `myHome.gui.enable` 和 `myHome.gui.apps.utilities.enable` 时，Home Manager
 会把 Transel 的三条绑定生成到 `niri-colors/environment.kdl`，并在 niri 登录时启动
 Transel 常驻进程。Transel 内置全局热键只支持 X11，Wayland 下使用
@@ -141,7 +146,7 @@ Transel 常驻进程。Transel 内置全局热键只支持 X11，Wayland 下使�
 
 ## 窗口规则
 
-- **最大化打开**：VSCode、Logisim、Brave、Zotero、Steam、Windows（RemoteApp 整机会话）
+- **最大化打开**：VSCode、Logisim、Brave、Zotero、Steam、Windows（RemoteApp 整机会话）、Omarchy（SPICE 整机）
 - **浮动打开，初始 1300×850**：Fcitx5 配置、PicGo、qView、LocalSend、QQ、Telegram、
   Discord、欧陆词典、gnome-text-editor、magpie、Anki、FlClash、disktree、bilibili。
   客户端仍可自选尺寸，规则只保证初始尺寸。

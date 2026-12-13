@@ -12,6 +12,7 @@
 | 输入法（水杉、候选窗） | [input.md](input.md)、[themes.md](themes.md) | `modules/nixos/desktop/`、`modules/nixos/core/` |
 | 桌面主题 / GTK / Qt / 图标 / KDE 外观 | [themes.md](themes.md)、[quirks.md](quirks.md) | `modules/home-manager/gui/desktop/linux/themes/`、`modules/home-manager/gui/desktop/linux/kde-appearance.nix` |
 | Niri 快捷键、窗口与布局规则 | [niri.md](niri.md) | `modules/home-manager/gui/desktop/linux/niri/` |
+| Omarchy 虚拟机一键启动、聚焦与窗口行为 | [niri.md](niri.md) | `modules/home-manager/gui/desktop/linux/omarchy.nix` |
 | 装了哪些应用 | [softwares.md](softwares.md) | `modules/home-manager/gui/apps/` |
 | 自维护包、升级与「更新系统」 | [packages.md](packages.md) | `pkgs/`、`overlays/default.nix` |
 | 开发工具链、Distrobox | [environment.md](environment.md) | `modules/home-manager/dev/`、`modules/home-manager/common/tools/` |
