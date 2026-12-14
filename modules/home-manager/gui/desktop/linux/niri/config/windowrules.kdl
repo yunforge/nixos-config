@@ -10,6 +10,11 @@ window-rule {
     open-floating false            // 默认平铺
 }
 
+window-rule {
+    match app-id=r#"^dev\.transel$"# title="^Transel 翻译$"
+    open-floating true
+}
+
 // 允许 Noctalia 执行通知操作和激活窗口
 debug {
     honor-xdg-activation-with-invalid-serial

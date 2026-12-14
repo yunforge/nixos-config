@@ -28,8 +28,9 @@ let
     // Transel 0.3.1 的内置全局热键只支持 X11，故走本地动作接口（wayland-actions.patch）。
     spawn-at-startup "${lib.getExe pkgs.transel}"
     binds {
-        Mod+Alt+T repeat=false hotkey-overlay-title="Transel 划词翻译" { spawn "${lib.getExe pkgs.transel}" "--action" "translate"; }
-        Mod+Alt+Shift+T repeat=false hotkey-overlay-title="Transel 输入翻译" { spawn "${lib.getExe pkgs.transel}" "--action" "input"; }
+        Alt+D repeat=false hotkey-overlay-title="Transel 划词翻译" { spawn "${lib.getExe pkgs.transel}" "--action" "translate"; }
+        Alt+I repeat=false hotkey-overlay-title="Transel 输入翻译" { spawn "${lib.getExe pkgs.transel}" "--action" "input"; }
+        Alt+S repeat=false hotkey-overlay-title="Transel 截图翻译" { spawn "${lib.getExe pkgs.transel}" "--action" "ocr"; }
         Mod+Alt+S repeat=false hotkey-overlay-title="Transel 设置" { spawn "${lib.getExe pkgs.transel}" "--action" "settings"; }
     }
   '';

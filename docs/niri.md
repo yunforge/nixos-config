@@ -39,8 +39,9 @@
 | `Mod` + `Shift` + `T` | Pulse 活动监视器 |
 | `Mod` + `Shift` + `M` | MyGo Music |
 | `Mod` + `Alt` + `P` | PicGo 上传剪贴板图片 |
-| `Mod` + `Alt` + `T` | Transel 划词翻译（Wayland PRIMARY 选区） |
-| `Mod` + `Alt` + `Shift` + `T` | Transel 输入翻译 |
+| `Alt` + `D` | Transel 划词翻译（Wayland PRIMARY 选区） |
+| `Alt` + `I` | Transel 输入翻译 |
+| `Alt` + `S` | Transel 截图翻译（OCR） |
 | `Mod` + `Alt` + `S` | Transel 设置窗口 |
 
 Omarchy 虚拟机由启动器中的 **Omarchy** 条目（`omarchy-vm`）一键打开：
@@ -49,9 +50,13 @@ Omarchy 虚拟机由启动器中的 **Omarchy** 条目（`omarchy-vm`）一键�
 虚拟机开机口令仍需在客户机窗口内手动输入。
 
 启用 `myHome.gui.enable` 和 `myHome.gui.apps.utilities.enable` 时，Home Manager
-会把 Transel 的三条绑定生成到 `niri-colors/environment.kdl`，并在 niri 登录时启动
+会把 Transel 的四条绑定生成到 `niri-colors/environment.kdl`，并在 niri 登录时启动
 Transel 常驻进程。Transel 内置全局热键只支持 X11，Wayland 下使用
-`transel --action translate|input|settings` 本地动作接口。
+`transel --action translate|input|ocr|settings` 本地动作接口。翻译弹窗固定标题
+`Transel 翻译`，`windowrules.kdl` 以 `app-id=dev.transel` 加标题精确匹配将其浮动并
+居中，不固定尺寸，设置与历史窗口不受影响。切换系统后需重启 Transel 常驻进程或
+重新登录 Niri，才能使用新增 OCR 动作和弹窗标题。首次使用本地截图翻译需在
+Transel 设置 → OCR 点击「下载本地 OCR 引擎」和「下载此模型」，普通识别不会自动下载。
 
 ## 工作区
 

@@ -257,9 +257,9 @@
 +    Ok(runtime.join(name))
 +}
 +
-+const ACTIONS: [(&str, u8); 3] = [("translate", 1), ("input", 2), ("settings", 3)];
++const ACTIONS: [(&str, u8); 4] = [("translate", 1), ("input", 2), ("settings", 3), ("ocr", 4)];
 +
-+const USAGE: &str = "usage: transel --action translate|input|settings";
++const USAGE: &str = "usage: transel --action translate|input|settings|ocr";
 +
 +pub fn send() -> Result<()> {
 +    let mut args = std::env::args_os().skip(2);
@@ -334,3 +334,21 @@
 +            .flatten()
 +    }
 +}
+--- a/src/shell/window.rs
++++ b/src/shell/window.rs
+@@ -90,10 +90,14 @@
+     build: impl FnOnce(&mut Window, &mut App) -> Entity<V> + 'static,
+ ) -> Result<AnyWindowHandle, anyhow::Error> {
+-    let options = popup_window_options(&opts, true);
++    let mut options = popup_window_options(&opts, true);
++    if super::action_socket::niri_socket().is_some() {
++        options.kind = WindowKind::Normal;
++    }
+     let opaque = matches!(opts.background, WindowBackgroundAppearance::Opaque);
+     let handle = cx.open_window(options, move |window, cx| {
++        window.set_window_title("Transel 翻译");
+         let view = build(window, cx);
+         let bg = if opaque {
+             crate::shared::theme::opaque_panel(window.appearance())
+         } else {
+             transparent_black()
