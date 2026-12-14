@@ -54,7 +54,8 @@ Omarchy 虚拟机由启动器中的 **Omarchy** 条目（`omarchy-vm`）一键�
 Transel 常驻进程。Transel 内置全局热键只支持 X11，Wayland 下使用
 `transel --action translate|input|ocr|settings` 本地动作接口。翻译弹窗固定标题
 `Transel 翻译`，`windowrules.kdl` 以 `app-id=dev.transel` 加标题精确匹配将其浮动并
-居中，不固定尺寸，设置与历史窗口不受影响。切换系统后需重启 Transel 常驻进程或
+居中，不固定尺寸，同时关闭焦点环、阴影与背景模糊（弹窗四周有 12px 透明边距，
+避免合成器装饰填进边距），设置与历史窗口不受影响。切换系统后需重启 Transel 常驻进程或
 重新登录 Niri，才能使用新增 OCR 动作和弹窗标题。首次使用本地截图翻译需在
 Transel 设置 → OCR 点击「下载本地 OCR 引擎」和「下载此模型」，普通识别不会自动下载。
 

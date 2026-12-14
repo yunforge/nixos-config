@@ -13,6 +13,16 @@ window-rule {
 window-rule {
     match app-id=r#"^dev\.transel$"# title="^Transel 翻译$"
     open-floating true
+    // 弹窗四周有 12px 透明边距，关闭合成器装饰避免填进边距。
+    focus-ring {
+        off
+    }
+    shadow {
+        off
+    }
+    background-effect {
+        blur false
+    }
 }
 
 // 允许 Noctalia 执行通知操作和激活窗口
