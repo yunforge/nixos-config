@@ -61,6 +61,7 @@
 - **微信一登录就铺满整屏**：xwayland-satellite 把「尺寸等于某块输出」的窗口判成全屏；`windowrules.kdl` 给微信加 `open-fullscreen false`，保住浮动规则。satellite 日志仍会打印 `fullscreen: true`，那是客户端请求，不代表拦截失效。**移除条件**：satellite 去掉该启发式，或微信改用 Wayland。
 - **Noctalia 窗口截图在 niri 上不可用**：需要 `ext-image-copy-capture-v1` 与 `ext-foreign-toplevel-image-capture-source-manager-v1`，niri 26.04 未实现；`niri-screenshot-window` 先用 niri 自带 `screenshot-window` 截到临时文件，再交给 Noctalia 标注器。**移除条件**：niri 实现上述协议。
 - **mpv 窗口被撑成视频宽高比**：默认 `keepaspect-window=yes` 会让 niri 按视频比例放大窗口；`mpv.conf` 设 `keepaspect-window=no`，窗口保持 niri 给的尺寸并在内部留黑边。**移除条件**：niri 约束窗口高度，或 mpv 提供仅收缩选项。
+- **思源 3.8.2 在 Electron 45 下网页粘贴无反应**：Electron 45 将 `clipboard.readText()` 改为 Promise，思源仍同步调用；网页同时提供 HTML+文本时正文 Ctrl+V 无反应。`productivity.nix` 包级 override 固定到实测通过的 `electron_43`。**移除条件**：思源适配 Electron 45 的异步剪贴板 API。
 - **Obsidian 内置更新器黑屏**：更新器下载的 asar 优先于 store 版本加载，绕过 nixpkgs 补丁并与旧 V8 Code Cache 混用，渲染进程报 `webFrame is not a function`；`productivity.nix` 关闭 `disable` 初值与赋值，并去掉启动时优先加载下载 asar 的分支。升级只走 nixpkgs。**移除条件**：nixpkgs 提供关闭更新器的打包开关。
 - **Pulse 的 App 图标按 `/proc/<pid>/exe` basename 查表**：Nix wrap 改名后 Ghostty、CLion、Zen、Typora、腾讯会议以及无桌面条目的 niri、Noctalia、FlClashCore、magpie-bun 全变成齿轮；`utilities.nix` 用 `NoDisplay=true` 的 `pulse-alias-*` 条目补齐查表。**移除条件**：Pulse 改按 `app_id` / `StartupWMClass` 或进程名回退。
 - **预编译 Go 包不能用默认 patchelf**：pulse 与 dalibre 使用 `patchelfUnstable`，否则 PHDR/DYNAMIC 被挪进只读 `PT_LOAD`，启动在 `dl_main` 段错误。**移除条件**：nixpkgs 默认 patchelf 升到 0.18+。

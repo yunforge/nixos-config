@@ -36,7 +36,9 @@ myLib.guiAppModule config "productivity" "启用生产力应用（笔记、文�
     anki
     dalibre # calibre 书库管理器（自维护包，见 pkgs/dalibre）
     xmind
-    siyuan # 笔记软件
+    # Electron 45 的 clipboard.readText() 改为 Promise，思源 3.8.2 仍同步调用；
+    # 固定到实测通过的 Electron 43。根因与移除条件见 docs/quirks.md。
+    (siyuan.override { electron = pkgs.electron_43; }) # 笔记软件
     obsidianNoUpdater # 笔记软件（pkgs.obsidian 关掉内置更新器，见上方 let 块）
     typora # markdown 编辑器（自维护 2.0 beta，见 pkgs/typora）
   ];
