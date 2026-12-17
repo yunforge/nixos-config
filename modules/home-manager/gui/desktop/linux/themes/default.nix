@@ -57,6 +57,12 @@ in
       # 单一文件，亮/暗在同一份里用 @media 切；两个模块同时写该文件会冲突）。
     };
 
+    # GTK 经 dconf 对齐系统 fontconfig，跨会话生效。
+    dconf.settings."org/gnome/desktop/interface" = lib.mkIf osConfig.programs.niri.enable {
+      font-hinting = "none";
+      font-antialiasing = "grayscale";
+    };
+
     # 这几个路径归 theme-apply 运行时接管，软链可能不指向本 generation；force
     # 跳过 HM 的碰撞检查，否则激活会报 would be clobbered。gtk-4.0/gtk.css 是
     # 模式无关的单一文件，不随 mode 切换。不能改用 xdg.configFile.… 重写（会和

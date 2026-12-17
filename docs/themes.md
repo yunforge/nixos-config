@@ -72,8 +72,8 @@ Nix 值。因此这里只声明“Nix 默认不渲染应用主题”，不能假
 - 代码 / 终端：Maple Mono Normal NL NF（CN，`-unhinted` 构建）
 - 中文回退：PingFang SC 缺字 → Noto Sans CJK SC；等宽 → LXGW WenKai Mono → Noto Sans Mono CJK SC
 
-字形渲染为灰度 + 不 hinting（`modules/nixos/core/locale.nix`）：不使用次像素渲染，
-也不把笔画对齐像素网格。
+系统 fontconfig（`modules/nixos/core/locale.nix`）使用灰度抗锯齿，关闭 hinting 和次像素渲染。
+启用 Niri 的主机通过 `themes/default.nix` 将相同设置写入用户级 dconf，所有桌面会话共享。
 
 ## Niri 视觉
 
