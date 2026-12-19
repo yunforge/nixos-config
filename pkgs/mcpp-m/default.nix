@@ -40,21 +40,21 @@
   writeShellScriptBin,
 }:
 let
-  version = "2026.12.12.1";
+  version = "2026.12.18.1";
 
   # 上游只发这三个平台的预编译包；其余平台显式报错，别指望它悄悄退化到别的架构
   sources = {
     x86_64-linux = {
       asset = "linux-x86_64";
-      hash = "sha256-NfXaa39jD6l6uftx//XlXDs8XtwyIiW3udLsxfe2/40=";
+      hash = "sha256-6P+WK4t1/fSQNDiIxnc1ACtasgkUn5dyPZ6HDcbjOjI=";
     };
     aarch64-linux = {
       asset = "linux-aarch64";
-      hash = "sha256-XRD0z6QItUMr10cD4+vQP/B7CTMWFaUcXsSIFDQNJag=";
+      hash = "sha256-1OP2JTW8S8+5UkVLeiwaadV95E50JfPJBzK4OGu276E=";
     };
     aarch64-darwin = {
       asset = "macosx-arm64";
-      hash = "sha256-GrQkIdKlEdxVILPv2iIs5kwByJlK/7OG0EdYBgDFlbg=";
+      hash = "sha256-tjjinLSWR/vivE3umwgRXH2Lq5X8wCJRKEYUAY4NOAM=";
     };
   };
 

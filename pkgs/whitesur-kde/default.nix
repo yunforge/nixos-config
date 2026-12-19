@@ -15,13 +15,13 @@
 }:
 
 whitesur-kde.overrideAttrs (old: {
-  version = "unstable-2024-12-12";
+  version = "unstable-2026-08-07";
 
   src = fetchFromGitHub {
     owner = "vinceliuice";
     repo = "WhiteSur-kde";
-    rev = "5013507cce060720efebd4c58b019cde2f44c9ec";
-    hash = "sha256-iBifdm70puTRjher2xUrc/6dkc6618T5MHaaPEFosOk=";
+    rev = "cf4df59ce91004f7ea39358b1b8ff917d5c329f7";
+    hash = "sha256-Fi2zffRhTPd07jTe3YgGkgFK4wjPv+Vq0iljWxLQDBU=";
   };
 
   meta = (old.meta or { }) // {

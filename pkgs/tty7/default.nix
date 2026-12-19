@@ -50,18 +50,18 @@ deps@{
 }:
 let
   tag = "nightly";
-  version = "26.10.1-nightly.202611202336";
+  version = "26.10.1-nightly.202612151340";
 
   base = "https://github.com/l0ng-ai/tty7/releases/download/${tag}";
 
   appSrc = fetchurl {
     url = "${base}/tty7-${version}-linux-x86_64.tar.gz";
-    hash = "sha256-m2/ehxwyhL8wV38QJBuIDv4mMZYTGqaT4R1XdyitH4U=";
+    hash = "sha256-hyg7LABbgpLiQeUo4+aIh7ZAyAL6Og4jQWXkIfyCSBA=";
   };
 
   serverSrc = fetchurl {
     url = "${base}/tty7-server-linux-x86_64-musl";
-    hash = "sha256-56M63omHt48rcFG6WSjZnY8ioOY4EIYbvDteOd5xp2M=";
+    hash = "sha256-2/0+GBSh8mhAEfcjgGWPgb2+5FCIJEF7s45C6njNTDg=";
   };
 
   # GPUI 栈的运行时库（Wayland / X11 / GL / 字体），与 geetree 共用同一份清单；

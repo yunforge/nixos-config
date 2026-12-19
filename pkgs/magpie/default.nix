@@ -48,16 +48,16 @@ let
 in
 buildGoModule rec {
   pname = if gui then "magpie" else "magpie-cli";
-  version = "0.1.6320";
+  version = "0.1.6774";
 
   src = fetchFromGitHub {
     owner = "yetone";
     repo = "magpie";
     rev = "v${version}";
-    hash = "sha256-kOAJW6YRG3AOcboqBYjq/P9N55Jk8xeKODMoGgfPJ3A=";
+    hash = "sha256-ICE7neEc08uQEzuHmZmYdrtux3y+M/MEwUe9GE8hv38=";
   };
 
-  vendorHash = "sha256-VN9WBtHeitiZdik/Ea+YQIkspKZVxdiTceakRbCeBDg=";
+  vendorHash = "sha256-abIR7/UhljflfPlRyKOJRUlT2VRpG/ytAW1ADlv4GSU=";
 
   tags =
     if gui then

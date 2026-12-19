@@ -7,7 +7,7 @@
 # soup / libsecret / GStreamer 全部在运行时 dlopen，DT_NEEDED 只有 libc，
 # 必须给它一套完整的 FHS 运行时。
 #
-# deb 内置 mygo v0.11.1（含 GDK 屏幕 DPI 修复），无需再叠 LD_PRELOAD。
+# deb 内置 mygo v1.0.0-beta.13（含 GDK 屏幕 DPI 修复），无需再叠 LD_PRELOAD。
 # 升级时可用 `go version -m opt/godwit/godwit` 确认内嵌版本。
 #
 # 升级步骤：
@@ -67,11 +67,11 @@
   wayland,
 }@deps:
 let
-  version = "1.45.1";
+  version = "1.47.0";
 
   src = fetchurl {
     url = "https://dl.godwit.email/godwit_${version}_amd64.deb";
-    hash = "sha256-oEce1WiODjmPrm5NtXSmqfs1ZTRTE8hkmqT6JnWJi/0=";
+    hash = "sha256-iAlh8ykazSj8jPdaUuyjswQEyyjSV3wFicF4Myfd84o=";
   };
 
   meta = {

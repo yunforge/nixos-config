@@ -43,12 +43,12 @@
   pango,
 }:
 let
-  version = "0.9.5";
+  version = "0.9.6";
 
   # 上游每个版本只发这两个平台的 deb，资产名见 release 页
   sources = (import ../lib).linuxReleaseSources {
-    amd64 = "sha256-Ng/ujhLTQ00Znnc/o0lNBkaVu7a2bz0QvsUDAXMj/9g=";
-    arm64 = "sha256-292D2F0VDUT77Yzh65RumXTctdC4Tq061P5hZG3Dsw8=";
+    amd64 = "sha256-5evoepEy8BkieWygw2vryPV6Zp5myFPsLl5Qr6zu0jk=";
+    arm64 = "sha256-mLliT1vMn9n9QQKaq8fetiCtMy1cTxpRfyaHDjypGqM=";
   };
 
   source =
