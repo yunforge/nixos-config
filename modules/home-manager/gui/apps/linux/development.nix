@@ -42,6 +42,7 @@ myLib.guiAppModule config "development" "启用开发工具应用" {
   home.packages = with pkgs; [
     (wrapJb "clion" clion)
     winc # 代码编辑器（原生 Rust，自维护包见 pkgs/winc）
+    rscode # 代码编辑器（Rust 重写的 VS Code，自维护包见 pkgs/rscode）
     geetree # Git 客户端（闭源 GPUI，自维护包见 pkgs/geetree）
     qtcreator # QT
     heidisql # 数据库

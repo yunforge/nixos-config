@@ -43,6 +43,7 @@
 | `bennu` | [nsjsv/Bennu](https://github.com/nsjsv/Bennu) | release 资产（deb） | `0.6.1` | `modules/nixos/desktop/default.nix` |
 | `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | 官网 deb | `1.47.0` | `modules/home-manager/gui/apps/linux/communication.nix` |
 | `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | 官网 deb | `0.3.798` | `modules/home-manager/gui/apps/linux/development.nix` |
+| `rscode` | [rokartur/rscode](https://github.com/rokartur/rscode) | release 资产（tar.gz，x64 / arm64） | `1.151.0.4` | `modules/home-manager/gui/apps/linux/development.nix` |
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202612151340` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1`（`f7d901b`） | `modules/home-manager/gui/apps/linux/utilities.nix`；Niri 动作见 `modules/home-manager/gui/desktop/linux/niri/default.nix` |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `modules/home-manager/gui/apps/linux/utilities.nix` |
@@ -73,6 +74,9 @@
 - `giligili` 用 GPUI，但 AppImage 自带 libmpv、libva、OpenSSL、libxkbcommon 等库，不能改用 `libSets.gpui` 的 nixpkgs 同名库（会被 autoPatchelf 顶替）；wrapper 必须设 `XKB_CONFIG_ROOT` 与 `XLOCALEDIR`，否则自带 libxkbcommon 找不到 XKB / Compose 数据。
 - `misterdownloadmanager` 的四个可执行文件必须同在 `$out/bin`：GUI 按
   `current_exe()` 的同级路径查找 Native Messaging Host。
+- `rscode` 不是 Electron：主二进制与 `bun`、`bin/`、`resources/app/` 须保持同目录，
+  扩展由 `bun` 扩展宿主运行；删除 `product.json` 的 `updateUrl` 关闭应用内更新
+  （store 只读）。上游 `nix/release.json` 常滞后一版，以 release 资产名和校验值为准。
 - `brave` 的 Chromium 沙箱只认 `/usr/share/fonts`，字体桥接不能拆；Linux 只打
   `x86_64`。`folo`、`godwit` 也使用 FHS 运行时。
 - `whitesur-plasma-splash`、`whitesur-sddm-theme` 继承 `whitesur-kde` 的 `version` / `src`，
@@ -100,7 +104,7 @@ nix build --dry-run \
   .#magpie .#magpie-cli .#mcpp-m .#flclash .#dalibre .#pulse \
   .#misterdownloadmanager .#whitesur-kde .#whitesur-plasma-splash .#whitesur-sddm-theme \
   .#pingfang-sc .#windows-vm-media .#moonlight-qt-video-input .#bibata-cursors .#fcitx5 \
-  .#brave .#folo .#geetree .#giligili .#bennu .#godwit .#winc .#tty7 .#transel .#disktree .#typora
+  .#brave .#folo .#geetree .#giligili .#bennu .#godwit .#winc .#rscode .#tty7 .#transel .#disktree .#typora
 
 # 5. 受影响主机的 toplevel
 nix build --dry-run .#nixosConfigurations.desktop.config.system.build.toplevel
@@ -271,6 +275,10 @@ nix hash convert --hash-algo sha256 --to sri <hex>
 - `folo`：tag 形如 `desktop/v<版本>`，资产 `Folo-<版本>-linux-x64.deb`。
 - `geetree`：资产 `GeeTree_amd64.deb`，再用上游 `SHA256SUMS` 交叉核对。
 - `giligili`：资产 `giligili-linux-x64.AppImage`（Linux x64 只有 AppImage）。
+- `rscode`：资产 `RSCode-<版本>-linux-<arch>.tar.gz`（`x64` / `arm64` 槽位）；标题里的
+  `linux-x64.json` 等是更新清单，不是安装包。发布版本是四位（如 `1.151.0.4`），
+  `product.json` 里的 `version` 是三位（`1.151.0`），别混用。也可靠 release 说明的
+  SHA-256 表交叉核对。
 
 ### 官网或 apt 仓库
 

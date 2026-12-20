@@ -77,6 +77,9 @@ final: prev:
   # winc：原生 Rust 代码编辑器，官方只发 deb。
   winc = prev.callPackage ../pkgs/winc { };
 
+  # rscode：Rust 重写的 VS Code（GPUI），上游只发预编译 tarball。
+  rscode = prev.callPackage ../pkgs/rscode { };
+
   # godwit：AI 邮件客户端，官方只发 deb。
   godwit = prev.callPackage ../pkgs/godwit { };
 
