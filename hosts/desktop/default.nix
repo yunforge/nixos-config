@@ -85,6 +85,15 @@
     desktop.steam.enable = true;
     # NVIDIA 由主机显式开启（hardware 域的聚合默认值不含它）
     hardware.nvidia.enable = true;
+    # WCH USB Single Serial（1a86:55d4，宿主 /dev/ttyACM0）：RDPWindows 启动时
+    # 自动直通给 Windows，关闭后自动归还 Linux。见 docs/winapps.md「USB 设备直通」。
+    virtualization.usbPassthrough = [
+      {
+        vmName = "RDPWindows";
+        vendorId = "1a86";
+        productId = "55d4";
+      }
+    ];
   };
 
   # Plasma6 模块以 mkDefault 打开了 geoclue2，但本机不使用定位：

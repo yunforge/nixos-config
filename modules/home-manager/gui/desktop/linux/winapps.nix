@@ -72,6 +72,7 @@ let
 
     readonly VM="${cfg.vmName}"
     export LIBVIRT_DEFAULT_URI="qemu:///system"
+    export LC_ALL=C
 
     # virsh 取系统 PATH 里的那份（与 libvirtd 同源）；不写死 store 路径，
     # 以免 HM 里的 libvirt 与系统守护进程版本不一致。
@@ -110,7 +111,17 @@ let
       done | sort -u
     }
 
-    # 已直通设备：此刻宿主机完全看不到，只能从域 XML 反查
+    # 域是否处于会占用直通设备的活动状态（暂停/休眠同样占着 usbfs）
+    domain_live() {
+      case "$(virsh domstate "$VM" 2>/dev/null)" in
+        running|paused|pmsuspended|idled) return 0 ;;
+        *) return 1 ;;
+      esac
+    }
+
+    # 已直通设备：此刻宿主机看不到，只能从活动域 XML 反查。
+    # 域关闭时 dumpxml 返回的是持久配置（含随 VM 启停的 usbPassthrough），
+    # 那不是「此刻已占用」，调用方须先用 domain_live 区分。
     vm_devices() {
       virsh dumpxml "$VM" 2>/dev/null \
         | tr -d ' \n' | tr 'A-Z' 'a-z' \
@@ -145,10 +156,16 @@ let
 
     case "''${1:-list}" in
       list)
-        vm=$(vm_devices)
-        printf '== 已直通给 %s ==\n' "$VM"
-        printf '   （内核驱动已解绑、接口改挂 usbfs：/dev 节点消失，st-flash/tio 打不开；lsusb 仍能列出）\n'
-        if [ -n "$vm" ]; then printf '%s\n' "$vm" | sed 's/^/  /'; else printf '  （无）\n'; fi
+        if domain_live; then
+          vm=$(vm_devices)
+          printf '== 已直通给 %s ==\n' "$VM"
+          printf '   （内核驱动已解绑、接口改挂 usbfs：/dev 节点消失，st-flash/tio 打不开；lsusb 仍能列出）\n'
+          if [ -n "$vm" ]; then printf '%s\n' "$vm" | sed 's/^/  /'; else printf '  （无）\n'; fi
+        else
+          vm=
+          printf '== %s 未运行 ==\n' "$VM"
+          printf '   （持久直通配置在 VM 启动时才占用设备，此刻设备归宿主机）\n'
+        fi
 
         printf '\n== 宿主机可见且未直通 ==\n'
         shown=0
@@ -162,6 +179,7 @@ let
         ;;
       attach)
         parse_id "''${2:-}"
+        domain_live || die "$VM 未运行：先启动虚拟机；若想随 VM 启停自动直通，把设备写进 mySystem.virtualization.usbPassthrough"
         vm_devices | grep -qx "$VID:$PID" \
           && die "$VID:$PID 已经在 $VM 里了，无需重复 attach"
         host_devices | cut -f1 | grep -qx "$VID:$PID" \

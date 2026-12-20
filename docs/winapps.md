@@ -6,7 +6,7 @@
 | 位置 | 职责 |
 | --- | --- |
 | `modules/home-manager/gui/desktop/linux/winapps.nix` | `winapps` 包、`winapps.conf`、askpass、`winapps-usb` |
-| `modules/nixos/virtualization/default.nix` | libvirt、QEMU、TPM |
+| `modules/nixos/virtualization/default.nix` | libvirt、QEMU、TPM、USB 自动直通（`usbPassthrough`） |
 | `hosts/desktop/default.nix` | desktop 常驻装机盘 `windows-vm-media` |
 | `modules/nixos/networking/proxy-vm.nix` | 客户机访问宿主代理（透明或手动） |
 | `pkgs/windows-vm-media/` | 装机 ISO：virtio-win 驱动 + 上游 oem 脚本 + 本仓库的防火墙修正 |
@@ -221,6 +221,48 @@ winapps cleanrdp                     # 清理孤立的进程跟踪文件
 RDP 只重定向剪贴板、音频和磁盘，**不传 USB**。ST-Link、J-Link、CMSIS-DAP、USB-UART
 必须通过 libvirt `<hostdev>` 直通给客户机。
 
+### 随 VM 启停自动直通（串口等常接设备）
+
+在 `mySystem.virtualization.usbPassthrough` 里按 `vid:pid` 声明的设备，由
+`libvirt-usb-passthrough` 一次性服务写入对应 VM 的持久域配置：
+
+```xml
+<hostdev mode='subsystem' type='usb' managed='yes'>
+  <source startupPolicy='optional'>
+    <vendor id='0x1a86'/>
+    <product id='0x55d4'/>
+  </source>
+</hostdev>
+```
+
+之后不需要任何 hook 或手动命令，生命周期完全交给 libvirt：
+
+- **VM 启动**：设备在宿主上就自动解绑内核驱动（`managed='yes'`）并直通给客户机；
+  设备没插则按 `startupPolicy='optional'` 丢弃，不会像默认的 mandatory 那样阻塞 VM 启动。
+- **VM 关闭 / 崩溃**：QEMU 退出后 libvirt 重新绑定宿主驱动，设备自动归还 Linux。
+- 只在下次启动生效：对正在运行的 VM 修改配置不会热插入设备。
+- 只改持久 XML，不调用 libvirt 回调；不要用 `qemu.d` hook 里跑 `virsh` 的写法，
+  libvirt 官方说明 hook 执行期间守护进程在等它退出，回调会造成死锁。
+
+desktop 已声明 WCH USB Single Serial（`1a86:55d4`，宿主 `/dev/ttyACM0`，配合 `imx`
+别名）随 `RDPWindows` 启停移交。它是标准 CDC ACM 设备，Windows 10/11 通常自带
+`usbser.sys` 自动枚举出 COM 口；识别不到或需要高波特率时安装 WCH 官方驱动。
+
+```bash
+# 应用 Nix 配置后确认持久 hostdev 已写入（服务在 libvirtd 后运行一次）
+systemctl status libvirt-usb-passthrough --no-pager
+virsh -r -c qemu:///system dumpxml --inactive RDPWindows | grep -A6 '<hostdev'
+```
+
+从 `usbPassthrough` 移除条目后服务不会再删除旧 hostdev，需手动清除持久配置（先关机，
+或 `--config` 只改下次启动的配置）：
+
+```bash
+virsh -c qemu:///system detach-device RDPWindows hostdev.xml --config
+```
+
+### 临时直通（手动热插拔）
+
 ```bash
 winapps-usb                    # 列出「已直通」和「宿主可见且未直通」的设备
 winapps-usb attach 0483:3748   # 临时直通，设备 ID 用 vid:pid
@@ -234,8 +276,11 @@ CH340 `1a86:7523`；J-Link 为 `1366:xxxx`，CMSIS-DAP 为 `0d28:xxxx`。
   `st-flash` / `openocd` / `tio` 无法使用。但 `lsusb` 仍会列出设备，不能据此判断归属；
   `winapps-usb` 的「已直通」列表才准确。
 - 同一根探针不能同时给 Linux 和 Windows。频繁切换时，买一根专用探针通常最省事。
-- 持久直通：virt-manager → Add Hardware → USB Host Device，或
-  `virsh attach-device --config`；代价是设备默认一直归 VM。
+- `winapps-usb attach` 只对运行中的 VM 生效；用 `detach` 解绑后，若设备已在
+  `usbPassthrough` 列表里，下次启动 VM 仍会自动重新直通。
+- virt-manager → Add Hardware → USB Host Device，或 `virsh attach-device --config`
+  也能做持久直通，但没有 `usbPassthrough` 自动补的 `startupPolicy='optional'`，设备不在时
+  会阻塞 VM 启动。
 - GUI 动态重定向：连上 SPICE 控制台后，菜单 Virtual Machine → Redirect USB device。
 - ST-Link 在 Windows 首次出现为「未知设备」是正常的，需安装 STSW-LINK009 驱动。
 - 串口建议留在 Linux 用 `tio` / `picocom`；若必须给 Windows，同样用
@@ -324,6 +369,7 @@ NixOS：
 | 配置 | 说明 |
 | --- | --- |
 | `mySystem.virtualization.enable` | libvirtd、QEMU/KVM、swtpm、SPICE USB 重定向、`virbr0` 信任 |
+| `mySystem.virtualization.usbPassthrough` | `{ vmName; vendorId; productId; }` 列表；随 VM 启停自动直通/归还 USB 设备（默认空，desktop 配了 `1a86:55d4`） |
 | `mySystem.proxy.transparentForVms` | 客户机 TCP/DNS 透明代理，需同时开启代理与虚拟化 |
 | `mySystem.proxy.exposeToVms` | 在网桥地址转发宿主代理，供客户机手动配置 |
 | `windows-vm-media` | 装机盘。desktop 系统闭包常驻，其他主机用 flake 包按需构建 |
