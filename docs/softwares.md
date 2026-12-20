@@ -82,7 +82,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | Mister Download Manager | 下载管理器（Rust 原生，支持浏览器集成 / BT / 视频站点；自维护包见 `pkgs/misterdownloadmanager`） |
 | Logisim Evolution | 数字电路模拟 |
 | FlClash | 代理客户端（`media.nix`；仅系统代理模式） |
-| bilibili | B 站桌面客户端 |
+| GiliGili | B 站桌面客户端（第三方，GPUI，自维护包见 `pkgs/giligili`；取代原 `bilibili`） |
 | disktree | 磁盘占用树状图（`pkgs/disktree`） |
 | Transel | 划词翻译、截图 OCR 与多接口对照（`pkgs/transel`） |
 | 迅雷 UOS | 下载管理器（nixpkgs `xunlei-uos`，FHS 包装） |

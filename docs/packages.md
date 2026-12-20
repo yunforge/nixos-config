@@ -39,6 +39,7 @@
 | `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | apt deb | `1.101.67` | `modules/home-manager/gui/apps/linux/browsers.nix` |
 | `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.19.0` | `modules/home-manager/gui/apps/linux/productivity.nix` |
 | `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.10.0` | `modules/home-manager/gui/apps/linux/development.nix` |
+| `giligili` | [mengdehong/GiliGili](https://github.com/mengdehong/GiliGili) | release 资产（AppImage，GitHub API digest） | `0.1.22` | `modules/home-manager/gui/apps/linux/media.nix` |
 | `bennu` | [nsjsv/Bennu](https://github.com/nsjsv/Bennu) | release 资产（deb） | `0.6.1` | `modules/nixos/desktop/default.nix` |
 | `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | 官网 deb | `1.47.0` | `modules/home-manager/gui/apps/linux/communication.nix` |
 | `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | 官网 deb | `0.3.798` | `modules/home-manager/gui/apps/linux/development.nix` |
@@ -69,6 +70,7 @@
   setuid，故 TUN 模式不可用。
 - `dalibre`、`pulse` 的 GTK 栈靠 `runtimeDependencies` 写 RPATH，必须使用
   `patchelfUnstable`。`pulse` 的 NVIDIA 监控还依赖 `appendRunpaths = "/run/opengl-driver/lib"`。
+- `giligili` 用 GPUI，但 AppImage 自带 libmpv、libva、OpenSSL、libxkbcommon 等库，不能改用 `libSets.gpui` 的 nixpkgs 同名库（会被 autoPatchelf 顶替）；wrapper 必须设 `XKB_CONFIG_ROOT` 与 `XLOCALEDIR`，否则自带 libxkbcommon 找不到 XKB / Compose 数据。
 - `misterdownloadmanager` 的四个可执行文件必须同在 `$out/bin`：GUI 按
   `current_exe()` 的同级路径查找 Native Messaging Host。
 - `brave` 的 Chromium 沙箱只认 `/usr/share/fonts`，字体桥接不能拆；Linux 只打
@@ -98,7 +100,7 @@ nix build --dry-run \
   .#magpie .#magpie-cli .#mcpp-m .#flclash .#dalibre .#pulse \
   .#misterdownloadmanager .#whitesur-kde .#whitesur-plasma-splash .#whitesur-sddm-theme \
   .#pingfang-sc .#windows-vm-media .#moonlight-qt-video-input .#bibata-cursors .#fcitx5 \
-  .#brave .#folo .#geetree .#bennu .#godwit .#winc .#tty7 .#transel .#disktree .#typora
+  .#brave .#folo .#geetree .#giligili .#bennu .#godwit .#winc .#tty7 .#transel .#disktree .#typora
 
 # 5. 受影响主机的 toplevel
 nix build --dry-run .#nixosConfigurations.desktop.config.system.build.toplevel
@@ -255,7 +257,7 @@ nix store prefetch-file --json --hash-type sha256 \
 
 ### GitHub Release：asset digest
 
-`folo`、`geetree` 从 GitHub API 读取资产 `digest`（`sha256:<hex>`）。API 需要
+`folo`、`geetree`、`giligili` 从 GitHub API 读取资产 `digest`（`sha256:<hex>`）。API 需要
 `User-Agent`：
 
 ```bash
@@ -268,6 +270,7 @@ nix hash convert --hash-algo sha256 --to sri <hex>
 
 - `folo`：tag 形如 `desktop/v<版本>`，资产 `Folo-<版本>-linux-x64.deb`。
 - `geetree`：资产 `GeeTree_amd64.deb`，再用上游 `SHA256SUMS` 交叉核对。
+- `giligili`：资产 `giligili-linux-x64.AppImage`（Linux x64 只有 AppImage）。
 
 ### 官网或 apt 仓库
 

@@ -154,7 +154,7 @@ Transel 设置 → OCR 点击「下载本地 OCR 引擎」和「下载此模型�
 
 - **最大化打开**：VSCode、Logisim、Brave、Zotero、Steam、Windows（RemoteApp 整机会话）、Omarchy（SPICE 整机）
 - **浮动打开，初始 1300×850**：Fcitx5 配置、PicGo、qView、LocalSend、QQ、Telegram、
-  Discord、欧陆词典、gnome-text-editor、magpie、Anki、FlClash、disktree、bilibili。
+  Discord、欧陆词典、gnome-text-editor、magpie、Anki、FlClash、disktree、giligili。
   客户端仍可自选尺寸，规则只保证初始尺寸。
 - **微信**：主窗口初始 1500×1000；X11 min_size（845×858）仍可能顶掉高度
 - **微信禁止全屏**（`open-fullscreen false`）：避免 xwayland-satellite 把尺寸等于输出的

@@ -56,25 +56,6 @@ let
         --prefix PATH : ${pkgs.wl-clipboard}/bin
     '';
   };
-
-  # 客户端已有 second-instance 窗口唤回逻辑，但 Linux 版启动时没有获取单实例锁。
-  bilibiliSingleInstance = pkgs.bilibili.overrideAttrs (old: {
-    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.asar ];
-    postInstall = (old.postInstall or "") + ''
-      asar extract "$out/opt/app.asar" bilibili-app
-      substituteInPlace bilibili-app/index.js \
-        --replace-fail '"use strict";const electron=require("electron"),' '"use strict";
-      {
-        const { app } = require("electron");
-        if (!app.requestSingleInstanceLock()) {
-          app.quit();
-          return;
-        }
-      }
-      const electron=require("electron"),'
-      asar pack bilibili-app "$out/opt/app.asar"
-    '';
-  });
 in
 myLib.guiAppModule config "media" "启用媒体和录屏应用" {
   home.packages = with pkgs; [
@@ -83,7 +64,7 @@ myLib.guiAppModule config "media" "启用媒体和录屏应用" {
     picgo-clipboard-upload
     wl-clipboard
     flclash # 代理客户端（nixpkgs 已移除 flclash，本仓库自维护，见 pkgs/flclash/）
-    bilibiliSingleInstance
+    giligili # B 站桌面客户端（GPUI，自维护包见 pkgs/giligili）
   ];
 
   # FlClash 由 systemd 用户服务托管，而不是 xdg-autostart：generator 生成的
@@ -134,12 +115,4 @@ myLib.guiAppModule config "media" "启用媒体和录屏应用" {
     };
     Install.WantedBy = [ "timers.target" ];
   };
-
-  # bilibili 上游 bug: ~/.config/bilibili/bilibili-flags.conf 中
-  # host-resolver-rules 使用了 "http://localhost:3031" 格式，
-  # Chromium 不支持带 scheme 前缀的 replacement，导致 DNS 解析失败。
-  # 修复: 使用正确格式 "127.0.0.1:3031"
-  xdg.configFile."bilibili/bilibili-flags.conf".text = ''
-    --host-resolver-rules=MAP bilipc.bilibili.com 127.0.0.1:3031
-  '';
 }

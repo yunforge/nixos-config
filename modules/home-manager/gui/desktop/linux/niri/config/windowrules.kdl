@@ -111,7 +111,7 @@ window-rule {
     // FlClash 的 app-id 来自上游 APPLICATION_ID（com.follow.clash）。
     match app-id="(?i)com.follow.clash"
     match app-id="(?i)disktree"
-    match app-id="(?i)bilibili"
+    match app-id="(?i)giligili"
 
     open-floating true
     default-column-width { fixed 1300; }

@@ -68,6 +68,9 @@ final: prev:
   # geetree：闭源 GPUI Git 客户端，官方只发 deb。
   geetree = prev.callPackage ../pkgs/geetree { };
 
+  # giligili：第三方哔哩哔哩客户端（GPUI），官方 Linux 只发 AppImage。
+  giligili = prev.callPackage ../pkgs/giligili { };
+
   # bennu：Rust + Iced 文件管理器，官方只发预编译包。
   bennu = prev.callPackage ../pkgs/bennu { };
 
