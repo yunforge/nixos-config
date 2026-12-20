@@ -80,6 +80,7 @@ myLib.guiAppModule config "embedded" "启用嵌入式开发环境（ARM/AVR/RISC
       with pkgs;
       [
         stlink # ST-Link 命令行烧录（st-flash / st-util），nixpkgs 仅构建 Linux 版
+        picocom # 串口终端（115200 8N1 等；`imx` 别名见下）
         # lsusb：查 USB 设备的 VID:PID。之所以要专门装，是因为直通探针/串口到
         # Windows 虚拟机时要填 vid:pid（见 winapps-usb 与 docs/winapps.md §10），
         # 而 NixOS 默认不带 usbutils。（usbutils 的 meta.platforms 仅 linux，
@@ -99,4 +100,8 @@ myLib.guiAppModule config "embedded" "启用嵌入式开发环境（ARM/AVR/RISC
         pkgsCross.avr.avrlibc
       ]
     );
+
+  # `imx`：以 115200 8N1、无流控打开 /dev/ttyACM0（i.MX 等板载 USB CDC 串口）。
+  # 只在本模块（Linux 桌面工作站）里定义，server / wsl / macbook 不会继承。
+  programs.fish.shellAliases.imx = "picocom -b 115200 --flow n --databits 8 --stopbits 1 --parity n /dev/ttyACM0";
 }
