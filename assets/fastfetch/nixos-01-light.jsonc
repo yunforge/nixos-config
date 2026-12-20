@@ -132,9 +132,10 @@
     {
       "type": "font",
       "key": "{$6} 󰛖  字体    ",
-      // Qt / GTK2/3/4 用的是同一个字体，只显示 {1}（字体名 + 字号），
-      // 不再输出「[Qt], [GTK2/3/4]」的重复列表。
-      "format": "{1}",
+      // Linux 上 {1}..{4} 依次是 Qt、GTK2、GTK3、GTK4（{5} 为组合并带 [Qt]/[GTK2/3/4] 标签）。
+      // niri 无桌面环境，fastfetch 的 Qt 检测只认 Plasma/LXQt/qt5ct 配置，{1} 恒为空；
+      // GTK3 在 niri（dconf）与 Plasma（gtk-3.0/settings.ini）下都有值，只显示 {3}。
+      "format": "{3}",
     },
     {
       "type": "opengl",
