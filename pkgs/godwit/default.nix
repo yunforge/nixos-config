@@ -3,7 +3,7 @@
 # 为什么自己打包：nixpkgs 未收录；上游只从官网 CDN 发 Linux deb
 # （GitHub Releases 没有二进制附件）。
 #
-# 为什么用 buildFHSEnv：Godwit 是 Go + WebKitGTK 4.1 单二进制，WebKit / GTK /
+# 为什么用 buildFHSEnv：Godwit 是 Go + WebKitGTK 6.0（GTK4）单二进制，WebKit / GTK /
 # soup / libsecret / GStreamer 全部在运行时 dlopen，DT_NEEDED 只有 libc，
 # 必须给它一套完整的 FHS 运行时。
 #
@@ -22,8 +22,9 @@
   buildFHSEnv,
   writeShellScriptBin,
   writeShellScript,
-  webkitgtk_4_1,
-  gtk3,
+  gtk4,
+  gtk4-layer-shell,
+  webkitgtk_6_0,
   glib,
   libsoup_3,
   libsecret,
@@ -99,8 +100,9 @@ let
 
   runtimePkgs =
     pkgs: with pkgs; [
-      webkitgtk_4_1
-      gtk3
+      webkitgtk_6_0
+      gtk4
+      gtk4-layer-shell
       glib
       libsoup_3
       libsecret
