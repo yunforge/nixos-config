@@ -22,6 +22,7 @@
   buildFHSEnv,
   writeShellScriptBin,
   writeShellScript,
+  writeText,
   gtk4,
   gtk4-layer-shell,
   webkitgtk_6_0,
@@ -151,12 +152,36 @@ let
       wayland
     ];
 
+  # WebKitGTK 沙箱只 `--ro-bind /etc /etc`，不挂载 FHS 的 `/.host-etc`；
+  # buildFHSEnv 把 `/etc/fonts` 做成指向 `/.host-etc/fonts` 的符号链接，
+  # 沙箱内就成了悬空链接，fontconfig 拿不到泛型别名，Skia 字体回退断言崩溃。
+  # 把宿主 `/etc/fonts` 实际目录再 bind 到 `/etc/fonts-host`，用包装配置 include。
+  fontsConf = writeText "godwit-fonts.conf" ''
+    <?xml version="1.0"?>
+    <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+    <fontconfig>
+      <include ignore_missing="yes">/etc/fonts-host/fonts.conf</include>
+      <include ignore_missing="yes">/etc/fonts-host/conf.d</include>
+    </fontconfig>
+  '';
+
   fhs = buildFHSEnv {
     name = "godwit-fhs";
 
     targetPkgs = runtimePkgs;
 
+    extraBuildCommands = ''
+      mkdir -p $out/etc/fonts-host
+    '';
+
+    extraBwrapArgs = [
+      "--ro-bind"
+      "/etc/fonts"
+      "/etc/fonts-host"
+    ];
+
     runScript = writeShellScript "godwit-run" ''
+      export FONTCONFIG_FILE=${fontsConf}
       exec ${app}/opt/godwit/godwit "$@"
     '';
   };
