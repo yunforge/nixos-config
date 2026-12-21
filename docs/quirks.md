@@ -47,7 +47,7 @@
 - **fcitx5 候选窗 1px 缝**：classicui 使用 `pkgs/fcitx5/nine-slice-align.patch`，把 `sizeHint()` 宽高向上对齐 4 逻辑像素，使 resize/repaint 的逻辑→设备取整往返可逆。补丁不新增符号、ABI 不变，`inputs.msime` 的插件仍与系统 fcitx5 同源。**移除条件**：上游修复 fractional scaling 下九宫格切线。
 - **Plasma 与 Home Manager 争用 GTK2 配置**：Plasma 的 GTK 同步会替换 `~/.gtkrc-2.0`；`themes/default.nix` 在启用 Plasma 的主机将 `gtk.gtk2.enable` 设为 false。**移除条件**：Plasma 不再重写该文件。
 - **Plasma 注销界面读 shell 包，不是 LookAndFeel 包**：`logout-greeter` 读取 `Plasma/Shell` 的 `contents/logout`；`kde-appearance.nix` 构造 plasma-desktop 的完整 shell 副本并软链到 `~/.local/share/plasma/shells/org.kde.plasma.desktop`。不能把同名 logout 文件塞进系统 profile，`buildEnv` 的同名文件碰撞只会保留一个。**移除条件**：上游改从 LookAndFeel 读取或提供独立注销主题配置。
-- **WhiteSur-kde 快照缺注销界面**：nixpkgs 钉的版本早于上游加入 `contents/logout` 的提交；`pkgs/whitesur-kde` 将 `src` 覆盖到 `5013507`。**移除条件**：nixpkgs 的 whitesur-kde 升到该提交之后。
+- **WhiteSur-kde 快照缺注销界面**：nixpkgs 钉的版本早于上游加入 `contents/logout` 的提交；`pkgs/whitesur-kde` 将 `src` 覆写为含该目录的 `cf4df59` 快照（`unstable-2026-08-07`）。**移除条件**：nixpkgs 的 whitesur-kde 升到该快照之后。
 - **WhiteSur 注销界面白字压浅色桌面**：上游 `Logout.qml` 用浅色壁纸且文字为 Kirigami 近白色；`kde-appearance.nix` 在背景 `Image` 后插入 `black`/0.62 遮罩。**移除条件**：上游自带可读的深色背景。
 - **WhiteSur 默认桌面主题是白字版**：默认 `WhiteSur` 是白字/深色变体，配浅色配色后系统菜单白字压白底；`kde-appearance.nix` 只应用黑字 `WhiteSur-alt`，配色仍用 `WhiteSur`。**移除条件**：上游默认主题跟随配色方案。
 - **Kvantum 全局样式让 Kirigami/QML 白字压白底**：HM 的 `qt.style.name` 会导出全局 `QT_STYLE_OVERRIDE=kvantum`；`themes/default.nix` 将其设为 `null`，niri 使用 `QT_QPA_PLATFORMTHEME=gtk3`。Plasma 侧由 `kde-appearance.nix` 写 `kdeglobals [KDE] widgetStyle=kvantum` 并配 WhiteSur 浅色。**移除条件**：Kvantum 修复 Kirigami 配色，或删除 Kvantum 主题栈。

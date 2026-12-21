@@ -4,7 +4,7 @@
 # NAT 网络的网关就是宿主机（192.168.122.1）。本模块提供两种互不冲突的方式：
 #
 #   - exposeToVms：在网桥地址上 socat 转发到回环端口，客户机手动把系统代理
-#     指向 192.168.122.1:<port>（Windows 见 docs/winapps.md §10.4）；
+#     指向 192.168.122.1:<port>（Windows 见 docs/winapps.md「客户机上网」）；
 #   - transparentForVms：在 virbr0 上做 iptables 重定向 + redsocks，客户机
 #     零配置，所有 TCP 自动经 mihomo；DNS 劫持到 mihomo 的 fake-ip DNS，
 #     UDP/QUIC 丢弃迫使应用回落 TCP。

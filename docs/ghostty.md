@@ -17,8 +17,8 @@
 
     theme = "Catppuccin Frappe"
 
-与 Noctalia `dark.terminal` 色槽同值；nvim / bat 使用同族的 Catppuccin Frappe，
-eza / fish 跟随终端 ANSI 色，yazi / btop 使用各自内置主题。
+与 Noctalia `dark.terminal` 色槽同值；nvim / bat 使用同族 Catppuccin（随背景在
+Frappe / Latte 间切换），eza / fish 跟随终端 ANSI 色，yazi / btop 使用各自内置主题。
 
 **不由 Noctalia 渲染**：仓库已关闭 Noctalia 的应用主题模板（`settings.theme.templates`
 为空），终端配色只由 ghostty 自己的 `theme` 决定。

@@ -8,14 +8,15 @@
 #   2. 挂本仓库打包的装机介质（desktop 由系统配置常驻，其他主机按需构建
 #      .#windows-vm-media，路径见 docs/winapps.md）：装系统时用「加载驱动程序」
 #      指向盘内 amd64\w11，装完运行盘根目录
-#      virtio-win-guest-tools.exe，再以管理员运行 oem\install.bat（导入 RemoteApp 注册表）。
+#      virtio-win-guest-tools.exe，再以管理员运行盘根目录 WINAPPS-SETUP.bat
+#      （调用上游 oem\install.bat 并按资源 ID 放行 RDP 防火墙）。
 #   3. 首次执行 `winapps-setup --user`：查询 Windows 已装程序并生成各应用的
 #      .desktop 与启动脚本。仅此一步是命令式的，其余均由本模块托管。
 #
 # 硬件探针（ST-Link/J-Link/CMSIS-DAP）不进 RDP，而是以 libvirt <hostdev> 直通给
 # 客户机：日常用本模块提供的 `winapps-usb attach <vid:pid>`（热插拔，用完 detach 交还
 # Linux）；想要开机即直通就用 virt-manager → Add Hardware → USB Host Device
-# （代价：设备总被 VM 占着）。同一探针无法同时给 Linux 与 Windows，详见 docs/winapps.md §10。
+# （代价：设备总被 VM 占着）。同一探针无法同时给 Linux 与 Windows，详见 docs/winapps.md「USB 设备直通」。
 {
   lib,
   config,

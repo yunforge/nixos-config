@@ -6,7 +6,8 @@
 ## 关键路径
 
 - `flake.nix`：唯一入口（inputs、各主机输出、overlays/packages/checks、devShell/formatter）。
-- `hosts/<host>/`：只放主机差异；必要时含 `hardware-configuration.nix`。
+- `hosts/<host>/`：只放主机差异；`desktop` / `laptop` 的手写 `hardware.nix` 即硬件配置，
+  `server` 的 `hardware-configuration.nix` 由首次部署生成（见「部署前 server 准备」）。
 - `modules/nixos/`（系统层）与 `modules/darwin/`（macOS 系统层）由 `modules/shared/nix.nix` 共享 Nix 设置与 overlay 注入。
 - `modules/home-manager/`：用户层（common / dev / gui / platform / profiles）；
   `overlays/` + `pkgs/`：自维护包注入点与包本体；`docs/`：子系统说明。
@@ -59,9 +60,6 @@ desktop 只在有线接口 `eno1` 放行 `config.services.openssh.ports`，lapto
 `eth+` 上放行同一组端口，普通 Wi-Fi 不放行。`en+` / `eth+` 是 iptables 的接口名前缀
 匹配，只表示这些网卡上的入站端口被放行，并不代表该网络可信或经过认证。`tailscale0`
 与 `virbr0` 属于 `trustedInterfaces`，按可信接口整体放行。
-
-desktop 的 Magpie 仅监听回环，3425 不再全局放行，需要时在对应主机单独开。切换前先在
-目标主机确认能从有线网络登录，不假定 laptop 已经入网。
 
 macbook 不导入 `gui/apps/linux` 与 `gui/desktop/linux`。
 

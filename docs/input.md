@@ -91,8 +91,9 @@ niri 与 KDE 对 fcitx5 的启动方式不同，`modules/nixos/desktop/plasma.ni
 - `/etc/xdg/kwinrc` 的 `[Wayland] InputMethod` 默认选中 Fcitx 5。KWin 只承认由它
   自己用专用 `WAYLAND_SOCKET` 拉起的实例，只有这条连接能承担 input-method-v2 角色。
   用户在「系统设置 → 虚拟键盘」里的选择优先。
-- `/etc/xdg/autostart/org.fcitx.Fcitx5.desktop` 在 `XDG_CURRENT_DESKTOP=KDE` 时
-  直接退出，避免普通 systemd 实例先抢占；其它会话仍 `exec fcitx5`。
+- `/etc/xdg/autostart/org.fcitx.Fcitx5.desktop` 在 `XDG_CURRENT_DESKTOP=KDE` 或
+  `XDG_SESSION_DESKTOP=plasma` 时直接退出，避免普通 systemd 实例先抢占；其它会话仍
+  `exec fcitx5`。
 
 KDE 下 fcitx5 是 KWin 的子进程，不在 `app-…@autostart.service` 名下。看日志用：
 

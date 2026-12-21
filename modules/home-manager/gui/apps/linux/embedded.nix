@@ -82,7 +82,7 @@ myLib.guiAppModule config "embedded" "启用嵌入式开发环境（ARM/AVR/RISC
         stlink # ST-Link 命令行烧录（st-flash / st-util），nixpkgs 仅构建 Linux 版
         picocom # 串口终端（115200 8N1 等；`imx` 别名见下）
         # lsusb：查 USB 设备的 VID:PID。之所以要专门装，是因为直通探针/串口到
-        # Windows 虚拟机时要填 vid:pid（见 winapps-usb 与 docs/winapps.md §10），
+        # Windows 虚拟机时要填 vid:pid（见 winapps-usb 与 docs/winapps.md「USB 设备直通」），
         # 而 NixOS 默认不带 usbutils。（usbutils 的 meta.platforms 仅 linux，
         # 故放这个 Linux 专属块而非上面的通用块。）
         usbutils

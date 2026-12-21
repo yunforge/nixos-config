@@ -12,8 +12,8 @@
 
 `pkgs/lib/default.nix` 提供：
 
-- `winit` 图形库清单：`disktree`、`transel`；
-- `gpui` 图形库清单：`geetree`、`tty7`；
+- `libSets`：图形库依赖清单；`libSets.winit` 给 `disktree`、`transel`，
+  `libSets.gpui` 给 `geetree`、`tty7`；
 - `mkDebPayload`：`brave`、`folo`、`godwit` 的 deb 解包；
 - `mkMygoBinary`：`dalibre`、`pulse` 的 MyGo 预编译包；
 - `linuxReleaseSources`：把 `amd64` / `arm64` 映射到 `x86_64-linux` / `aarch64-linux`。

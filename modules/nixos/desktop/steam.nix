@@ -17,7 +17,7 @@ in
       enable = true;
       # Steam 桌面 UI（steamwebhelper / CEF）的缩放独立于 niri：新版直接从
       # X11 的 Xft.dpi 读缩放档（96→1.0、144→1.5），而混合缩放屏会被
-      # xwayland-satellite 压到最小 scale（见 docs/quirks.md「混合缩放屏」），
+      # xwayland-satellite 压到最小 scale（见 docs/quirks.md「混合缩放把 X11 应用压到最小 scale」），
       # 于是 UI 明显偏小。STEAM_FORCE_DESKTOPUI_SCALING 是上游提供的显式
       # 覆盖（2023 界面改版起支持小数），按桌面声明的 scale 注入，使其不再
       # 依赖 Xft.dpi。注意客户端内「界面 → 根据显示器大小放大文字和图标」

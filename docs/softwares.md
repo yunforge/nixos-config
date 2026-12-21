@@ -59,7 +59,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 |------|------|
 | Obsidian / 思源笔记 | 笔记 |
 | Typora | Markdown 写作（`pkgs/typora` 自维护包） |
-| Zotero | 文献管理（nixpkgs 包，数据目录沿用 `~/Apps/Zotero`） |
+| Zotero | 文献管理 |
 | Folo | RSS 阅读器（`pkgs/folo`） |
 | Dalibre | calibre 书库管理器（原生 Go 程序，直接读写 calibre 库；`pkgs/dalibre`。书内网页预览依赖已移除的 WebKitGTK 4.0，不可用） |
 | Anki | 记忆卡片 |
@@ -70,7 +70,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | 软件 | 用途 |
 |------|------|
 | mpv | 视频播放器，uosc「Cupertino」定制界面（配置 vendored 在 `modules/home-manager/gui/apps/linux/mpv/`，说明见该目录 README）；默认打开方式由桌面「默认应用」设置管理 |
-| umpv | mpv 自带的单实例包装：新文件追加到已在播放的实例，不另开窗口；桌面条目 `umpv.desktop` 不进应用菜单 |
+| umpv | mpv 自带的单实例包装：新文件追加到已在播放的实例，不另开窗口 |
 | OBS Studio | 录屏 / 直播 |
 | Noctalia 自带截图 | desktop 的截图入口（标注器）：`Mod+P` 区域截图由 Noctalia 完成，`Mod+Shift+P` 由 Niri 截窗后交 Noctalia 标注；结果进剪贴板并存到 `~/Pictures/screenshots`，见 `docs/niri.md` |
 | PicGo | 剪贴板图片上传图床 |
@@ -82,7 +82,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | Mister Download Manager | 下载管理器（Rust 原生，支持浏览器集成 / BT / 视频站点；自维护包见 `pkgs/misterdownloadmanager`） |
 | Logisim Evolution | 数字电路模拟 |
 | FlClash | 代理客户端（`media.nix`；仅系统代理模式） |
-| GiliGili | B 站桌面客户端（第三方，GPUI，自维护包见 `pkgs/giligili`；取代原 `bilibili`） |
+| GiliGili | B 站桌面客户端（第三方，GPUI，自维护包见 `pkgs/giligili`） |
 | disktree | 磁盘占用树状图（`pkgs/disktree`） |
 | Transel | 划词翻译、截图 OCR 与多接口对照（`pkgs/transel`） |
 | 迅雷 UOS | 下载管理器（nixpkgs `xunlei-uos`，FHS 包装） |
