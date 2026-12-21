@@ -35,11 +35,16 @@
   hardware.nvidia = {
     # 当前架构可用的最新版本 - 稳定分支（电源管理 base 已开）
     package = config.boot.kernelPackages.nvidiaPackages.stable;
-    # 595+ 的内核 suspend notifier 只支持 open 内核模块，且它会取代
-    # nvidia-suspend/resume/hibernate 三个 /proc 服务：休眠不再 chvt 63，
-    # VRAM 由内核 notifier 直接保存/恢复。两套保存/恢复路径同时启用会在 S3
-    # 唤醒后导致 nvidia-drm 原子提交失败、黑屏。RTX 3060 Ti（Ampere）支持 open。
+    # 595+ 的内核 suspend notifier 只支持 open 内核模块，开启后取代
+    # nvidia-suspend/resume/hibernate 三个 /proc 服务，由内核 notifier 保存/恢复 VRAM。
+    # 2026-12-21：620.73.04 open 模块在 S3 唤醒时卡死（nv_pm_notifier →
+    # nv_drm_suspend_resume → fbcon_switch → DP InfoFrame → GSP RPC 永不返回），
+    # systemd-sleep 持锁无法退出、整屏黑；挂起时还报 _memdescAllocInternal
+    # NV_ERR_NO_MEMORY。暂时显式关闭，改回 /proc + systemd 服务路径，见 docs/quirks.md。
+    # nixpkgs 对 open 且 >=595 的默认值就是 true，必须写 false，删行不会关闭。
+    # 盯住 NVIDIA 修复：上游修复后改回 true 并实测 S3 唤醒正常，同时删除
+    # docs/quirks.md 对应条目。RTX 3060 Ti（Ampere）支持 open。
     open = true;
-    powerManagement.kernelSuspendNotifier = true;
+    powerManagement.kernelSuspendNotifier = false;
   };
 }
