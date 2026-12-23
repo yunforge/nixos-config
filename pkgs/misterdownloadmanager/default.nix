@@ -48,13 +48,13 @@
   dbus,
 }:
 let
-  version = "0.6.0";
+  version = "0.6.1";
 
   # 上游只发 x86_64-linux 的 deb（rpm / AppImage / tar.gz 同平台）
   sources = {
     x86_64-linux = {
       asset = "x86_64";
-      hash = "sha256-v6Ad2oSV73aYlK1RTyvFOXSXMvIDIxLTev+G0JiFP2U=";
+      hash = "sha256-Uhap6qwf9roSmn9egUKlu5fQtyxEB9ZImCplw/jjWAw=";
     };
   };
 

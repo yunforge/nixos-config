@@ -51,18 +51,18 @@
   curl,
 }:
 let
-  tag = "v1.151.0.4";
-  version = "1.151.0.4";
+  tag = "v1.151.0.5";
+  version = "1.151.0.5";
 
   # 上游只发 x64 与 arm64 的 Linux 资产；资产名用 x64 / arm64。
   sources = {
     x86_64-linux = {
       arch = "x64";
-      hash = "sha256-BcIbpzIy3NViZIeKftoy4AIOuPokb/aVXjqD4rlRZbI=";
+      hash = "sha256-+OLbg0r/c0Nv2nEWpTtcMIuAMQAE/lPcomkkTOGHOkM=";
     };
     aarch64-linux = {
       arch = "arm64";
-      hash = "sha256-wvjTBUIXiCk/MBMFst6g/4Q2R54VVu3ARAJjAqWR4Pk=";
+      hash = "sha256-Fwourr1lBJ7kK900hAp57WyvKPAIbodXcTnVUylRCJ4=";
     };
   };
 

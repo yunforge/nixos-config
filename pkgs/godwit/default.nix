@@ -69,11 +69,11 @@
   wayland,
 }@deps:
 let
-  version = "1.47.0";
+  version = "1.49.0";
 
   src = fetchurl {
     url = "https://dl.godwit.email/godwit_${version}_amd64.deb";
-    hash = "sha256-iAlh8ykazSj8jPdaUuyjswQEyyjSV3wFicF4Myfd84o=";
+    hash = "sha256-fZ1upAY/ewt7mbSRACdYzVBakTOSgJauLItlqmq29g8=";
   };
 
   meta = {

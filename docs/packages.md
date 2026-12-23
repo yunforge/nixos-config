@@ -26,25 +26,25 @@
 
 | 属性名 | 上游 | 钉法 | 当前钉住 | 消费方 |
 |--------|------|------|----------|--------|
-| `magpie` / `magpie-cli` | [yetone/magpie](https://github.com/yetone/magpie) | tag | `0.1.6774` | `modules/home-manager/gui/apps/linux/utilities.nix`；`magpie-cli` 在 `hosts/wsl/default.nix` |
-| `mcpp-m` | [mcpp-community/mcpp](https://github.com/mcpp-community/mcpp) | release 资产（tar.gz） | `2026.12.18.1` | `modules/home-manager/dev/languages/cpp.nix` |
-| `flclash` | [concord-net/FlClash](https://github.com/concord-net/FlClash) | release 资产（deb） | `0.9.6` | `modules/home-manager/gui/apps/linux/media.nix` |
+| `magpie` / `magpie-cli` | [yetone/magpie](https://github.com/yetone/magpie) | tag | `0.1.7214` | `modules/home-manager/gui/apps/linux/utilities.nix`；`magpie-cli` 在 `hosts/wsl/default.nix` |
+| `mcpp-m` | [mcpp-community/mcpp](https://github.com/mcpp-community/mcpp) | release 资产（openkal-bundle tar.gz） | `2026.12.22.3` | `modules/home-manager/dev/languages/cpp.nix` |
+| `flclash` | [concord-net/FlClash](https://github.com/concord-net/FlClash) | release 资产（deb） | `0.9.7` | `modules/home-manager/gui/apps/linux/media.nix` |
 | `dalibre` | [djyde/dalibre](https://github.com/djyde/dalibre) | release 资产（tar.gz） | `0.8.0` | `modules/home-manager/gui/apps/linux/productivity.nix` |
 | `pulse` | [egoist/pulse-feedback](https://github.com/egoist/pulse-feedback) | release 资产（tar.gz） | `0.1.31` | `modules/home-manager/gui/apps/linux/utilities.nix` |
-| `misterdownloadmanager` | [anefzaoui/misterdownloadmanager](https://github.com/anefzaoui/misterdownloadmanager) | release 资产（deb） | `0.6.0` | `modules/home-manager/gui/apps/linux/utilities.nix` |
+| `misterdownloadmanager` | [anefzaoui/misterdownloadmanager](https://github.com/anefzaoui/misterdownloadmanager) | release 资产（deb） | `0.6.1` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `whitesur-kde` | [vinceliuice/WhiteSur-kde](https://github.com/vinceliuice/WhiteSur-kde) | commit | `cf4df59`（`unstable-2026-08-07`） | `modules/home-manager/gui/desktop/linux/kde-appearance.nix` |
 | `whitesur-plasma-splash` | 同上（`plasma/look-and-feel/`） | 跟随 `whitesur-kde` | 同上 | `modules/nixos/desktop/sddm.nix`（仅 Plasma 主机） |
 | `whitesur-sddm-theme` | 同上（`sddm/WhiteSur-6.2`） | 跟随 `whitesur-kde` | 同上 | `modules/nixos/desktop/sddm.nix` |
 | `pingfang-sc` | [yunforge/Font-PingFang](https://github.com/yunforge/Font-PingFang) | commit（静态镜像） | `497d8df`（`unstable-2019-10-07`） | `modules/nixos/core/locale.nix`；微信 fontconfig 见 `modules/home-manager/gui/apps/linux/communication.nix` |
-| `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | apt deb | `1.101.67` | `modules/home-manager/gui/apps/linux/browsers.nix` |
+| `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | apt deb | `1.101.68` | `modules/home-manager/gui/apps/linux/browsers.nix` |
 | `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.19.0` | `modules/home-manager/gui/apps/linux/productivity.nix` |
-| `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.10.0` | `modules/home-manager/gui/apps/linux/development.nix` |
-| `giligili` | [mengdehong/GiliGili](https://github.com/mengdehong/GiliGili) | release 资产（AppImage，GitHub API digest） | `0.1.22` | `modules/home-manager/gui/apps/linux/media.nix` |
+| `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.11.0` | `modules/home-manager/gui/apps/linux/development.nix` |
+| `giligili` | [mengdehong/GiliGili](https://github.com/mengdehong/GiliGili) | release 资产（AppImage，GitHub API digest） | `0.1.24` | `modules/home-manager/gui/apps/linux/media.nix` |
 | `bennu` | [nsjsv/Bennu](https://github.com/nsjsv/Bennu) | release 资产（deb） | `0.6.1` | `modules/nixos/desktop/default.nix` |
-| `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | 官网 deb | `1.47.0` | `modules/home-manager/gui/apps/linux/communication.nix` |
-| `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | 官网 deb | `0.3.798` | `modules/home-manager/gui/apps/linux/development.nix` |
-| `rscode` | [rokartur/rscode](https://github.com/rokartur/rscode) | release 资产（tar.gz，x64 / arm64） | `1.151.0.4` | `modules/home-manager/gui/apps/linux/development.nix` |
-| `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202612151340` | `modules/home-manager/gui/apps/linux/utilities.nix` |
+| `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | 官网 deb | `1.49.0` | `modules/home-manager/gui/apps/linux/communication.nix` |
+| `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | 官网 deb | `0.3.1030` | `modules/home-manager/gui/apps/linux/development.nix` |
+| `rscode` | [rokartur/rscode](https://github.com/rokartur/rscode) | release 资产（tar.gz，x64 / arm64） | `1.151.0.5` | `modules/home-manager/gui/apps/linux/development.nix` |
+| `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202612192043` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1`（`f7d901b`） | `modules/home-manager/gui/apps/linux/utilities.nix`；Niri 动作见 `modules/home-manager/gui/desktop/linux/niri/default.nix` |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `typora` | [Typora v2](https://v2.typora.io) | 官网 beta apt 仓库（deb） | `2.0.0~beta5`（derivation 用 `2.0.0-beta5`） | `modules/home-manager/gui/apps/linux/productivity.nix`；overlay 仅在 Linux 覆盖 nixpkgs |
@@ -64,8 +64,9 @@
 ### 打包与升级约束
 
 - `magpie` 与 `magpie-cli` 同源、同 `src`、同 `vendorHash`，升版本改一处即可。
-- `mcpp-m` 的名字不能改成 `mcpp`（nixpkgs 已有同名但不同的 C 预处理器）；bundle 保持
-  `bin/` 与 `registry/` 同级，wrapper 负责把 `MCPP_HOME` 指到可写目录。
+- `mcpp-m` 的名字不能改成 `mcpp`（nixpkgs 已有同名但不同的 C 预处理器）；openkal bundle
+  的启动脚本按自身位置定位 `lib/<arch>/mcpp.oke` 与 `libexec/okrun`，wrapper 负责把
+  `MCPP_HOME` 指到可写目录。
 - `flclash` 的 GUI 与 core 必须同目录，`lib/`、`data/` 相对可执行文件解析；
   `$ORIGIN/lib` 由 `autoPatchelfFlags = [ "--preserve-origin" ]` 保留。Nix store 不允许
   setuid，故 TUN 模式不可用。
@@ -202,15 +203,15 @@ nix build .#transel
 ### GitHub Release：带校验文件
 
 升级只改 `version` 和对应平台的哈希。`flclash`、`dalibre` 使用
-`(import ../lib).linuxReleaseSources` 的 `amd64` / `arm64` 两个槽位；`mcpp-m` 有三个平台；
-`misterdownloadmanager` 目前只有 `x86_64-linux`。
+`(import ../lib).linuxReleaseSources` 的 `amd64` / `arm64` 两个槽位；`mcpp-m` 自
+`2026.12.20.1` 起只发单一的 openkal bundle（一份哈希）；`misterdownloadmanager` 目前只有 `x86_64-linux`。
 
 ```bash
 # 查 release tag
 curl -sI https://github.com/<owner>/<repo>/releases/latest | grep -i '^location'
 
-# mcpp-m：三个资产的 .sha256 都是十六进制
-curl -sL https://github.com/mcpp-community/mcpp/releases/download/v<版本>/mcpp-<版本>-<asset>.tar.gz.sha256
+# mcpp-m：单一 openkal bundle 的 .sha256（十六进制）
+curl -sL https://github.com/mcpp-community/mcpp/releases/download/v<版本>/mcpp-<版本>-openkal-bundle.tar.gz.sha256
 nix hash convert --hash-algo sha256 --to sri <hex>
 
 # flclash：只取 Linux 两个 deb

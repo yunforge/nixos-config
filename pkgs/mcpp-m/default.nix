@@ -10,23 +10,20 @@
 #
 # 为什么用预编译包：上游是纯自举的（用 C++23 modules 写自己，并由上一版 mcpp
 # 构建自己），AUR 的源码包也得先拿 mcpp-bin 引导。nix 的干净构建环境里没有
-# 初始 mcpp，源码构建这条路走不通，故直接取官方 release 的 bundle（上游只发
-# linux-x86_64 / linux-aarch64 / macosx-arm64 三个平台）。
+# 初始 mcpp，源码构建这条路走不通，故直接取官方 release 的 openkal bundle。
 #
-# 为什么还要包一层 wrapper：bundle 里的 bin/mcpp 虽是静态链接（macOS 侧只依赖
-# /usr/lib/libSystem.B.dylib），但它按 install.sh 的 PREFIX 语义把「沙箱根」
-# 解析成自己的上级目录（$PREFIX/bin/mcpp + $PREFIX/registry/），首次运行会往
-# 那里播种 registry/bin/xlings、config.toml、cache/ 等。装进只读的 /nix/store
-# 后这些写入必然失败（实测：bundle 目录 chmod a-w 后，只要 MCPP_HOME 指到别处
-# 就能正常初始化），故 wrapper 把 MCPP_HOME 指到用户可写目录（默认 ~/.mcpp，
-# 与上游 install.sh 一致），store 里的 bundle 退化为只读种子。
+# 为什么还要包一层 wrapper：openkal bundle 的 bin/mcpp 是按自身位置定位
+# ../lib/<arch>/mcpp.oke 与 ../libexec/okrun/<os>-<arch>/okrun 的启动脚本；
+# 首次运行还会在 MCPP_HOME 下播种 registry / config.toml / cache 等。装进只读的
+# /nix/store 后这些写入必然失败，故 wrapper 把 MCPP_HOME 指到用户可写目录
+#（默认 ~/.mcpp，与上游 install.sh 一致），store 里的 bundle 退化为只读种子。
 #
 # 首次运行需联网：拉包索引 + 自举 patchelf、ninja 进 MCPP_HOME。国内慢就用
 # `mcpp self config --mirror CN` 切 GitCode 镜像。升级不走 `mcpp self update`
 # （本机这份在 store 里只读），改的还是这个文件：
 #   1. 改 version；
-#   2. 三个 hash 取自
-#      https://github.com/mcpp-community/mcpp/releases/download/v<ver>/mcpp-<ver>-<asset>.tar.gz.sha256
+#   2. 哈希取自
+#      https://github.com/mcpp-community/mcpp/releases/download/v<ver>/mcpp-<ver>-openkal-bundle.tar.gz.sha256
 #      （hex 转 SRI：nix hash convert --hash-algo sha256 --to sri <hex>）
 #
 # 附：bundle 自带的 xlings 会在首次运行后落到 $MCPP_HOME/registry/bin/xlings。
@@ -40,41 +37,39 @@
   writeShellScriptBin,
 }:
 let
-  version = "2026.12.18.1";
+  version = "2026.12.22.3";
 
-  # 上游只发这三个平台的预编译包；其余平台显式报错，别指望它悄悄退化到别的架构
-  sources = {
-    x86_64-linux = {
-      asset = "linux-x86_64";
-      hash = "sha256-6P+WK4t1/fSQNDiIxnc1ACtasgkUn5dyPZ6HDcbjOjI=";
-    };
-    aarch64-linux = {
-      asset = "linux-aarch64";
-      hash = "sha256-1OP2JTW8S8+5UkVLeiwaadV95E50JfPJBzK4OGu276E=";
-    };
-    aarch64-darwin = {
-      asset = "macosx-arm64";
-      hash = "sha256-tjjinLSWR/vivE3umwgRXH2Lq5X8wCJRKEYUAY4NOAM=";
-    };
+  supportedSystems = [
+    "x86_64-linux"
+    "aarch64-linux"
+    "aarch64-darwin"
+  ];
+
+  # 上游从 2026.12.20.1 起只发单一的多平台 openkal bundle（x86_64 / aarch64
+  # 镜像与各系统 runner 都在里面），不再有按平台的 tarball。
+  bundleSrc = fetchurl {
+    url = "https://github.com/mcpp-community/mcpp/releases/download/v${version}/mcpp-${version}-openkal-bundle.tar.gz";
+    hash = "sha256-bzOu5viy8Pz88VU1i9/ZU0ze2bu6SFzylduRgtVtFsM=";
   };
 
+  # 其余平台显式报错，别指望它悄悄退化到别的架构
   source =
-    sources.${stdenvNoCC.hostPlatform.system} or (throw ''
-      mcpp-m: 上游未发布 ${stdenvNoCC.hostPlatform.system} 的预编译包
-      可用平台：linux-x86_64 / linux-aarch64 / macosx-arm64
-      见 https://github.com/mcpp-community/mcpp/releases
-    '');
+    if builtins.elem stdenvNoCC.hostPlatform.system supportedSystems then
+      bundleSrc
+    else
+      throw ''
+        mcpp-m: 上游未发布 ${stdenvNoCC.hostPlatform.system} 的预编译包
+        可用平台：${lib.concatStringsSep " / " supportedSystems}
+        见 https://github.com/mcpp-community/mcpp/releases
+      '';
 
-  # bundle 必须保持 bin/ 与 registry/ 同级（mcpp 以自身路径反推 PREFIX），故整体
-  # 落在 libexec/ 下，再由 wrapper 暴露 $out/bin/mcpp——不能把 bin/mcpp 摊到顶层
+  # openkal bundle 是自包含目录，启动脚本按自身位置反推顶层路径，故整体落在
+  # libexec/mcpp 下，再由 wrapper 暴露 $out/bin/mcpp——不能把 bin/mcpp 摊到顶层
   bundle = stdenvNoCC.mkDerivation {
     pname = "mcpp-m-bundle";
     inherit version;
 
-    src = fetchurl {
-      url = "https://github.com/mcpp-community/mcpp/releases/download/v${version}/mcpp-${version}-${source.asset}.tar.gz";
-      inherit (source) hash;
-    };
+    src = source;
 
     # 预编译产物：不 configure / 不 build，也别让 stdenv 的 fixup 去动它。
     # 尤其不能 strip——macOS 侧 Mach-O 的 ad-hoc 签名靠原样保留才有效。
@@ -83,13 +78,13 @@ let
     dontStrip = true;
     dontPatchELF = true;
 
-    # tarball 里套了一层 mcpp-<ver>-<asset>/
-    setSourceRoot = "sourceRoot=$(echo mcpp-*/)";
+    # tarball 里套了一层 mcpp-<ver>-openkal-bundle/
+    setSourceRoot = "sourceRoot=$(echo mcpp-*-openkal-bundle/)";
 
     installPhase = ''
       runHook preInstall
-      mkdir -p $out/libexec
-      cp -r bin registry LICENSE README.md $out/libexec/
+      mkdir -p $out/libexec/mcpp
+      cp -r bin lib libexec share LICENSE README.md mcpp-package.json $out/libexec/mcpp/
       runHook postInstall
     '';
   };
@@ -99,7 +94,7 @@ let
     if [ -z "''${MCPP_HOME:-}" ]; then
       export MCPP_HOME="''${HOME:?MCPP_HOME 与 HOME 均为空，无法确定 mcpp 沙箱目录}/.mcpp"
     fi
-    exec ${bundle}/libexec/bin/mcpp "$@"
+    exec ${bundle}/libexec/mcpp/bin/mcpp "$@"
   '';
 in
 symlinkJoin {

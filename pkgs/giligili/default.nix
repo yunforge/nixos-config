@@ -55,15 +55,15 @@
   zlib,
 }:
 let
-  tag = "v0.1.22";
-  version = "0.1.22";
+  tag = "v0.1.24";
+  version = "0.1.24";
 
   extracted = appimageTools.extract {
     pname = "giligili";
     inherit version;
     src = fetchurl {
       url = "https://github.com/mengdehong/GiliGili/releases/download/${tag}/giligili-linux-x64.AppImage";
-      hash = "sha256-6TmW+D8UEe077U58nUiAUfC0djyCee306PdLsnABpyU=";
+      hash = "sha256-ImBgRzI0whMTBnttDq3jHdHCWsMxXKrMbf4u7ROPaM4=";
     };
   };
 
