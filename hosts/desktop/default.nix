@@ -81,8 +81,9 @@
     # sessionPackages）。默认会话仍是 Plasma：plasma.nix 用普通赋值
     # 覆盖了 niri 模块与自己各自的 mkDefault "niri"/"plasma"。
     desktop.niri.enable = true;
-    # 与 laptop 的真实差异：这台是游戏机，开 Steam
+    # 与 laptop 的真实差异：这台是游戏机，开 Steam 与原神启动器
     desktop.steam.enable = true;
+    desktop.animeGames.enable = true;
     # NVIDIA 由主机显式开启（hardware 域的聚合默认值不含它）
     hardware.nvidia.enable = true;
     # WCH USB Single Serial（1a86:55d4，宿主 /dev/ttyACM0）：RDPWindows 启动时

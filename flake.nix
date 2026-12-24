@@ -43,6 +43,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+
+    # 动漫游戏启动器（原神等，an-anime-team 套件）：仅 NixOS，接入层在
+    # modules/nixos/desktop/anime-games.nix。跟踪 main：本仓库 nixpkgs 跟
+    # master，超前于上游最新的 release 分支。
+    aagl = {
+      url = "github:ezKEa/aagl-gtk-on-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

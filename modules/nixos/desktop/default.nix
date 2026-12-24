@@ -67,6 +67,7 @@ in
     ./plasma.nix
     ./distrobox.nix
     ./steam.nix
+    ./anime-games.nix
   ];
 
   config = lib.mkIf cfg.enable {
