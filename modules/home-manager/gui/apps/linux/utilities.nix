@@ -79,7 +79,7 @@ myLib.guiAppModule config "utilities" "启用系统工具和实用程序" {
           magpie-bun = "magpie"; # magpie 的 bun 插件宿主
           ".clion-wrapped" = "clion";
           zen = "zen-browser"; # 条目 Exec=zen-beta，运行时是 zen
-          typora-beta = "typora"; # Typora 2.0 的 exe 叫 typora-beta，条目 Exec=typora
+          Typora = "typora"; # 条目 Exec=typora，运行时大小写不同
           wemeetapp = "wemeet"; # 条目 Exec=wemeet
           ".ghostty-wrapped" = "com.mitchellh.ghostty";
         }

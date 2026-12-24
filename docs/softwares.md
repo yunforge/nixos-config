@@ -58,7 +58,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | 软件 | 用途 |
 |------|------|
 | Obsidian / 思源笔记 | 笔记 |
-| Typora | Markdown 写作（`pkgs/typora` 自维护包） |
+| Typora | Markdown 写作 |
 | Zotero | 文献管理 |
 | Folo | RSS 阅读器（`pkgs/folo`） |
 | Dalibre | calibre 书库管理器（原生 Go 程序，直接读写 calibre 库；`pkgs/dalibre`。书内网页预览依赖已移除的 WebKitGTK 4.0，不可用） |

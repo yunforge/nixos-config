@@ -47,7 +47,6 @@
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202612192043` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1`（`f7d901b`） | `modules/home-manager/gui/apps/linux/utilities.nix`；Niri 动作见 `modules/home-manager/gui/desktop/linux/niri/default.nix` |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `modules/home-manager/gui/apps/linux/utilities.nix` |
-| `typora` | [Typora v2](https://v2.typora.io) | 官网 beta apt 仓库（deb） | `2.0.0~beta5`（derivation 用 `2.0.0-beta5`） | `modules/home-manager/gui/apps/linux/productivity.nix`；overlay 仅在 Linux 覆盖 nixpkgs |
 | `windows-vm-media` | nixpkgs `virtio-win` + WinApps `oem/` | 跟随 flake 输入 | — | `hosts/desktop/default.nix`（desktop 系统闭包），其他主机按需构建并保留独立 GC root（见 [winapps.md](winapps.md)） |
 
 ### Overlay 内的其它本地变体
@@ -105,7 +104,7 @@ nix build --dry-run \
   .#magpie .#magpie-cli .#mcpp-m .#flclash .#dalibre .#pulse \
   .#misterdownloadmanager .#whitesur-kde .#whitesur-plasma-splash .#whitesur-sddm-theme \
   .#pingfang-sc .#windows-vm-media .#moonlight-qt-video-input .#bibata-cursors .#fcitx5 \
-  .#brave .#folo .#geetree .#giligili .#bennu .#godwit .#winc .#rscode .#tty7 .#transel .#disktree .#typora
+  .#brave .#folo .#geetree .#giligili .#bennu .#godwit .#winc .#rscode .#tty7 .#transel .#disktree
 
 # 5. 受影响主机的 toplevel
 nix build --dry-run .#nixosConfigurations.desktop.config.system.build.toplevel
@@ -302,17 +301,6 @@ nix hash convert --hash-algo sha256 --to sri <hex>
 ```
 
 改 `version` / `hash`，然后 `nix build .#winc`。
-
-**`typora`**：2.0 只在官方 beta 仓库发布。
-
-```bash
-curl -fsSL https://download.typora.io/v2/linux/apt/dists/beta/main/binary-amd64/Packages \
-  | awk 'BEGIN{RS=""} /^Package: typora-beta$/{print}'
-```
-
-从输出取 `Version`、`Filename`、`SHA256`。`upstreamVersion` 保留上游的 `~`，derivation 的
-`version` 同步改成 `-` 形式（store 路径不允许 `~`）。下载源同时列官方主站与国内镜像，
-镜像在前。
 
 **`brave`**：Linux 官方渠道是 apt 仓库，stable 以仓库 `Packages` 为准。
 

@@ -40,7 +40,7 @@ myLib.guiAppModule config "productivity" "启用生产力应用（笔记、文�
     # 固定到实测通过的 Electron 43。根因与移除条件见 docs/quirks.md。
     (siyuan.override { electron = pkgs.electron_43; }) # 笔记软件
     obsidianNoUpdater # 笔记软件（pkgs.obsidian 关掉内置更新器，见上方 let 块）
-    typora # markdown 编辑器（自维护 2.0 beta，见 pkgs/typora）
+    typora # markdown 编辑器
   ];
 
   # 思源是 Electron 应用，Wayland app_id 为 org.b3log.siyuan；nixpkgs 的桌面

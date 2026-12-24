@@ -106,9 +106,6 @@ final: prev:
 # 上游在绝对鼠标模式下鼠标位于窗口内即抓系统键（含 letterbox 黑边）；
 # 补丁把抓取限制在视频区域（见 pkgs/moonlight-qt/video-keyboard.patch）。
 // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {
-  # typora：Linux 用官方 2.0 beta deb；macOS 继续用 nixpkgs。
-  typora = prev.callPackage ../pkgs/typora { };
-
   # pname 只影响 store 路径；postPatch 只改 QSettings 默认值，不写用户配置。
   moonlight-qt-video-input = prev.moonlight-qt.overrideAttrs (previous: {
     pname = "moonlight-qt-video-input";
