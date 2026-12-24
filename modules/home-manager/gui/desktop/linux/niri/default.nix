@@ -44,7 +44,10 @@ let
     backdrop = "#FFFFFF";
   };
 
-  # 生成的 layout.kdl：只留结构（间距、焦点环宽度、标签指示器几何、阴影参数）。
+  # 生成的 layout.kdl：结构（间距、焦点环宽度、标签指示器几何、阴影参数）
+  # + 固定工作区底色。底色复用 shell.backdrop（暗色 #242424）而不随亮暗切换：
+  # 登录后 niri 先出画面，Noctalia 壁纸 layer 创建前透明底会露出黑/白空窗；
+  # 亮暗切换仍只翻 overview.kdl。
   mkLayout = ''
     // niri 窗口布局配置
     // https://niri-wm.github.io/niri/Configuration%3A-Layout.html
@@ -52,7 +55,7 @@ let
         // 窗口间距 8（逻辑像素），与 windowrules.kdl 的窗口圆角 8 同档：
         // 间距小于圆角半径时，相邻窗口的圆角看起来会被“掐住”。
         gaps 8
-        background-color "transparent"  // 工作区透明
+        background-color "${shell.backdrop}"  // 固定工作区底色，垫在 Noctalia 壁纸层前
         center-focused-column "never"   // 无特殊居中效果
         // 单列工作区居中：有意为之的“专注模式”；要铺满用 Mod+Alt+F。
         always-center-single-column

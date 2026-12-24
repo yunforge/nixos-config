@@ -40,6 +40,41 @@ stdenvNoCC.mkDerivation {
     # 改为指向本主题的真实目录，否则图标全丢。
     sed -i "s|/usr/share/sddm/themes/WhiteSur-dark|$dest|g" "$dest/Main.qml"
 
+    # screenModel 每个 view 只保留一项并铺满父视图，避免缩放后 geometry 过期；
+    # 改用静态遮罩并直接绑定 uiVisible，保留原空闲隐藏与唤醒行为。
+    substituteInPlace "$dest/Main.qml" \
+      --replace-fail \
+        'x: geometry.x; y: geometry.y; width: geometry.width; height: geometry.height' \
+        'anchors.fill: parent' \
+      --replace-fail '        WallpaperFader {
+                visible: config.type === "image"
+                anchors.fill: parent
+                state: loginScreenRoot.uiVisible ? "on" : "off"
+                source: wallpaper
+                mainStack: mainStack
+                footer: footer
+                clock: clock
+            }' \
+        '        Rectangle {
+                anchors.fill: parent
+                visible: config.type === "image"
+                color: "#80000000"
+            }' \
+      --replace-fail '            id: mainStack' \
+        '            id: mainStack
+                opacity: loginScreenRoot.uiVisible ? 1 : 0' \
+      --replace-fail '            id: footer' \
+        '            id: footer
+                opacity: loginScreenRoot.uiVisible ? 1 : 0' \
+      --replace-fail '            id: clock
+                property Item shadow: clockShadow' \
+        '            id: clock
+                opacity: loginScreenRoot.uiVisible ? 1 : 0
+                property Item shadow: clockShadow' \
+      --replace-fail '            id: clockShadow' \
+        '            id: clockShadow
+                opacity: 0'
+
     # 本地 QML 类型：补上 Plasma 6.8 已移除的 VirtualKeyboardLoader
     install -m644 ${../sddm-virtualkeyboard}/VirtualKeyboardLoader.qml \
       ${../sddm-virtualkeyboard}/VirtualKeyboard_wayland.qml "$dest/"

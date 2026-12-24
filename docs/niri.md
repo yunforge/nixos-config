@@ -17,8 +17,8 @@
 - `config/noctalia.kdl` 是被 `.gitignore` 忽略的可选运行时产物，仓库不提供该文件，
   HM 默认模板为空；运行时启用后由 `config.kdl` 以
   `include "noctalia.kdl" optional=true` 引入，存在时才覆盖焦点环、边框、标签指示器、
-  插入提示与最近窗口高亮的默认颜色。`niri-colors/layout.kdl` 只负责间距、焦点环宽度、
-  标签几何与阴影等结构项。
+  插入提示与最近窗口高亮的默认颜色。`niri-colors/layout.kdl` 负责间距、焦点环宽度、
+  标签几何与阴影等结构项及固定工作区底色。
 - 光标主题与逻辑尺寸从 `config/visual/cursor.kdl` 读取。
 
 按 `Mod+K` 打开 Noctalia 的快捷键查看器。

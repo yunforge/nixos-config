@@ -62,7 +62,8 @@ Nix 值。因此这里只声明“Nix 默认不渲染应用主题”，不能假
 | Qt（Plasma） | Kvantum + `WhiteSur` | `kde-appearance.nix` 写 `widgetStyle=kvantum`；全局 `qt.style.name = null`，不导出 `QT_STYLE_OVERRIDE` |
 | SDDM | `WhiteSur-dark` | Wayland greeter；主题与 QML 依赖见 `modules/nixos/desktop/sddm.nix` |
 | Noctalia Shell | 自定义调色板 `mactahoe` | 只影响 bar/面板；界面字体 PingFang SC |
-| niri 装饰 | niri 内置默认色 | `layout.kdl` 只保留结构与尺寸 |
+| niri 装饰 | niri 内置默认色 | `layout.kdl` 负责结构与固定工作区底色 |
+| niri 工作区底色 | 固定 `#242424` | 由 `layout.kdl` 写死（`shell.backdrop`），不随亮暗切换 |
 | niri 概览 | 暗 `#242424` / 亮 `#FFFFFF` | 由 `theme-apply` 翻 `overview.kdl` |
 
 ### 字体
@@ -129,6 +130,9 @@ noctalia msg color-scheme-get
 ```
 
 壁纸不入 git、不由 Nix 管理，用 Noctalia 面板或 `Mod+Ctrl+W` 手动更换。
+Nix 设 `wallpaper.transition_on_startup = false` 关闭启动过渡，保留手动切换动画；
+运行时 state 的同名键会覆盖，若已为 `true`，执行
+`noctalia msg config-set wallpaper.transition_on_startup false`。
 
 niri 自绘的浮层（快捷键提示、截图 UI、退出确认）没有配色入口；锁屏默认跟随桌面壁纸；
 Windows / Steam 等应用内部 UI 不归仓库管理。

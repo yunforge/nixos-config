@@ -18,13 +18,21 @@ in
     # 启用 niri
     programs.niri.enable = true;
 
-    # 修补 niri-session 脚本，静默 systemd/dbus 弃用警告
+    # 修补 niri-session：静默 systemd/dbus 弃用警告；
+    # SDDM 下 fish 已由 wayland-session 登录 shell 导入环境，跳过二次 login shell。
     programs.niri.package = pkgs.niri.overrideAttrs (prev: {
-      postPatch = (prev.postPatch or "") + ''
-        substituteInPlace resources/niri-session \
-          --replace-fail 'systemctl --user import-environment' 'systemctl --user import-environment >/dev/null 2>&1' \
-          --replace-fail 'dbus-update-activation-environment --all' 'dbus-update-activation-environment --all >/dev/null 2>&1'
-      '';
+      postPatch =
+        (prev.postPatch or "")
+        + ''
+          substituteInPlace resources/niri-session \
+            --replace-fail 'systemctl --user import-environment' 'systemctl --user import-environment >/dev/null 2>&1' \
+            --replace-fail 'dbus-update-activation-environment --all' 'dbus-update-activation-environment --all >/dev/null 2>&1'
+        ''
+        + lib.optionalString config.services.displayManager.sddm.enable ''
+          substituteInPlace resources/niri-session \
+            --replace-fail 'if [ -n "$SHELL" ] &&' 'if [ -n "$SHELL" ] &&
+            [ "''${XDG_SESSION_DESKTOP:-}:''${XDG_SESSION_CLASS:-}:''${XDG_SESSION_TYPE:-}:''${SHELL##*/}" != "niri:user:wayland:fish" ] &&'
+        '';
     });
 
     # 触控板

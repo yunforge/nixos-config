@@ -35,10 +35,13 @@
 - **Sunshine 系统托盘导致 RTSP 启动死锁**：`system_tray = "disabled"` 规避上游 #2778。**移除条件**：上游修复该 issue。
 - **SPICE 3D 在本机 NVIDIA 专有驱动上必然黑屏**：QEMU 无法把客户机 virgl 的 dma-buf 导入 NVIDIA 专有 EGL，SPICE display 通道不建立；`cgroup_device_acl` 不是解药。可行路径只有客户机内抓屏（如 wayvnc）、Mesa/nouveau、VFIO，或普通 `virtio-vga` + 软件渲染。spice-gtk 客户端在 NVIDIA EGL Wayland 上还会崩溃，`omarchy-vm` 只给 viewer 设置 `__EGL_VENDOR_LIBRARY_FILENAMES=${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json`（只用于客户端，QEMU 服务端不能用）。**移除条件**：NVIDIA EGL 支持该 dma-buf 导入，且 spice-gtk 修复客户端崩溃。
 - **niri 下 KDE/Qt 应用字体与 UI 偏小**：niri 会话使用 `QT_QPA_PLATFORMTHEME=gtk3`，由 qtbase 自带的 `libqgtk3.so` 读取 GTK 的 12pt 字体与 WhiteSur；不要改成 adwaita，nixpkgs 的 adwaita-qt 只有 QStyle，Qt 会静默回退到 Sans Serif 9pt。**移除条件**：adwaita-qt 提供 platformtheme 插件（非必需）。
+- **niri 登录首帧空窗与 Noctalia 首张壁纸过渡**：`layout.kdl` 固定 `background-color` 为 `#242424`（`shell.backdrop`）垫底，`overview.kdl` 仍由 `theme-apply` 按亮暗切换；Noctalia 设 `wallpaper.transition_on_startup = false`（运行时 state 会覆盖，必要时执行 `noctalia msg config-set wallpaper.transition_on_startup false`）。**移除条件**：Noctalia/Niri 启动顺序能保证首帧无空窗，且不再需要禁用启动过渡。
+- **SDDM+fish 登录时 niri-session 二次启动 login shell**：SDDM 已用 fish 登录 shell 导出会话环境，`niri-session` 又 exec 一次；`niri/default.nix` 仅在 SDDM 启用、会话标记为 `niri:user:wayland` 且 `SHELL` 为 fish 时跳过，TTY 和其它 shell/会话保持原行为。**移除条件**：niri 上游在显示管理器已准备环境时不再重跑 login shell。
 
 ## Plasma 与输入法
 
 - **SDDM WhiteSur 主题缺 KDE QML 依赖**：主题 import `org.kde.plasma.components/extras`、`org.kde.breeze.components`、`plasma5support`、`kirigami` 与 `Qt5Compat.GraphicalEffects`；`sddm.nix` 把它们放进 `extraPackages`，由 wrapper 拼进 greeter 的 `NIXPKGS_QT6_QML_IMPORT_PATH`。上游把电源/重启图标写死为 `/usr/share/sddm/themes/WhiteSur`，`pkgs/whitesur-sddm-theme` 打包时 sed 到 store 路径；Plasma 6.8 删除的 `VirtualKeyboardLoader` 由 `pkgs/sddm-virtualkeyboard` 以本地 QML 类型补回。**移除条件**：上游改用标准资源路径、精简依赖并适配新版 Breeze 组件。
+- **SDDM WhiteSur 跨屏壁纸与启动模糊**：`Main.qml` 每屏 `Repeater` 的固定 `geometry` 与视图不同步（旧主题在 4K 缩放 1.6→1.5 实测露白），`WallpaperFader` 动态模糊拖慢首帧；`pkgs/whitesur-sddm-theme` 保留每屏一项，改 `anchors.fill: parent` 并换成静态深色遮罩（新版铺满；跨屏输入卡顿未在真机验证）。**移除条件**：上游修复 `screenModel` 布局并移除动态壁纸模糊。
 - **SDDM 登录光标**：`GreeterEnvironment` 按逗号拆分，不能用空格拼接；`sddm.nix` 由 `[Theme]` 提供光标名称与尺寸，并在额外变量中单独传 `XCURSOR_PATH` 与 KWin 的 layer-shell 设置。**移除条件**：默认搜索路径能找到 Bibata 后可去掉显式路径。
 - **Plasma 注销后 XDG autostart 抢跑导致会话恢复崩溃**：`plasma-shutdown` 未停 `graphical-session.target`，下一次登录的 autostart 在 KWin 建出 Wayland socket 前启动；`plasma.nix` 给 `graphical-session.target` 加 `PartOf=plasma-workspace.target`，注销时随 workspace target 一起停。**移除条件**：KDE bug 527660 修复。
 

@@ -52,6 +52,9 @@ in
             directory = "~/Pictures/screenshots";
           };
         };
+        # 登录首张壁纸不播放过渡，避免与 Niri/壁纸首帧叠加拖慢显示；
+        # 手动切换壁纸动画仍保留。运行时 settings.toml 同键会覆盖本默认值。
+        wallpaper.transition_on_startup = false;
         theme = {
           # 桌面整体亮色。真源是 Noctalia theme mode，theme-apply 按它切换
           # GTK/Qt/图标/niri；壳层调色板用下面 customPalettes.mactahoe.light。
