@@ -67,6 +67,7 @@
 - **KDE/Niri 光标尺寸与 Bibata 36 档**：KDE 以 `kcminputrc` 为真源（`kde-appearance.nix` 写 24 逻辑像素，1.5× 下物理 36），NixOS 不再全局注入 `XCURSOR_*`；niri 从 `cursor.kdl` 导出 24。Bibata 上游没有 36px，`overlays/default.nix` 给 `bibata-cursors` 补 36 档。微信在 Plasma 下固定 `XCURSOR_SIZE=36`，在 Niri 下继承 24。**移除条件**：Bibata 自带 36px 档位且微信改用 Wayland 后端。
 - **微信窗口内光标退回原始箭头**：xwayland-satellite 的 XSETTINGS 没有 `Gtk/CursorThemeName`，Qt5 把空主题交给 libXcursor 后回落到字面量 `default`；`themes/default.nix` 把 Bibata 目录软链到 `~/.local/share/icons/default`。**移除条件**：satellite 写 `Gtk/CursorThemeName`，或微信改用 Wayland。
 - **GTK4 主题 switch 告警**：WhiteSur 的 `switch { font-size: 0 }` 让 GtkImage 基线算出 `G_MININT`；`themes/variants.nix` 在 `gtk4UserCss` 末尾把字号覆盖为 `1px`。**移除条件**：WhiteSur 改掉该规则。
+- **MyGo 隐藏标题栏的窗口按钮带白底边框**：MyGo 应用（如 MyGo Music）给 overlay headerbar 清背景 / 边框 / 阴影的 CSS 是 APPLICATION 优先级，被 USER 优先级的 WhiteSur `gtk.css` 盖回；`themes/variants.nix` 在 `gtk4UserCss` 末尾按 `headerbar.mygo-window-controls` 重新清掉。**移除条件**：MyGo 以 USER 优先级（用户 `gtk.css` 之后）加载这段 CSS。
 
 ## 应用与窗口
 

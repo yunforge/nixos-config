@@ -143,6 +143,21 @@ let
         switch {
           font-size: 1px;
         }
+
+        /* MyGo 应用（如 MyGo Music）的隐藏标题栏把 GTK 自己的窗口按钮放在
+           透明的 overlay headerbar 里，并以 APPLICATION 优先级清掉它的背景 /
+           边框 / 阴影；本文件是 USER 优先级，会把 WhiteSur 的 headerbar 白底和
+           底边线盖回去，右上角按钮区看起来像浮起一块。这里按 MyGo 的本意重新
+           清掉；.mygo-sized 是应用指定标题栏高度时的配套规则。 */
+        headerbar.mygo-window-controls,
+        headerbar.mygo-window-controls:backdrop {
+          background: none;
+          border: none;
+          box-shadow: none;
+        }
+        headerbar.mygo-window-controls.mygo-sized {
+          min-height: 0;
+        }
         CSS
 
           # 窗口四角直角覆盖；与 GTK3 主题包末尾追加的是同一份文件。
