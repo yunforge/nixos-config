@@ -7,6 +7,7 @@
 - **国内 Nix 镜像使用 USTC**：`modules/shared/nix.nix` 的 `substituters` 指向
   `mirrors.ustc.edu.cn/nix-channels/store`，`modules/nixos/networking/proxy.nix` 的
   `no_proxy` 同步放行该域名。**移除条件**：更换镜像时两处同步修改。
+- **D-Bus 重复服务注册日志**：`makeDBusConf` 把默认含 `system.path` 的 `services.dbus.packages` 与各模块重复追加的包逐个写成 `<servicedir>`，会话总线又经 `<standard_session_servicedirs/>` 扫描同一 `system-path` 与 HM profile，启动时报上百条 `Ignoring duplicate name`（同一文件多目录发现，非名字冲突）。`modules/nixos/core/default.nix` 的 overlay 在生成后按 system-path 覆盖关系裁剪/去重 `<servicedir>` 且原样保留 `<includedir>` 策略（会话侧依赖 PAM 注入的 `XDG_DATA_DIRS` 含 `/run/current-system/sw/share`）。**移除条件**：nixpkgs 的 `makeDBusConf` 自行去重/裁剪。
 - **自动升级固定走本机 flake**：定时任务先固定本机仓库当前 HEAD 提交，按 `git+file` 指向该 rev，目标主机名必须与 `nixosConfigurations` 属性同名。工作树有未提交改动或未跟踪且未忽略的文件时记日志跳过本次，Git 命令失败则服务失败，检查后工作树再变化不影响本次构建。`flags = [ "--no-update-lock-file" ]`、`upgrade = false`、`allowReboot = false`，锁仍由维护者手动更新并提交，手动升级行为不变。
 - **nixpkgs 已移除 brave**：`pkgs/brave` 从官方 apt deb 自维护；Chromium 的字体 broker 只允许 `/usr/share/fonts`，包内把字体 buildEnv 整体 ro-bind 到该路径并配专用 fontconfig，不能拆。**移除条件**：nixpkgs 重新收录有维护者的 brave，且该 Chromium 版本不再限制字体目录。
 - **nixpkgs 已移除 flclash**：`pkgs/flclash` 从上游 deb 自维护，GUI 与 core 必须同目录；store 不允许 setuid，故 TUN 模式不可用，代理走系统代理模式（客户机透明转发用 redsocks + mihomo，不依赖 TUN）。**移除条件**：nixpkgs 重新收录可用版本。

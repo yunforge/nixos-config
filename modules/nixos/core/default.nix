@@ -228,6 +228,31 @@ in
           in
           msimePkgs.msime-fcitx5;
       })
+
+      # NixOS 的 dbus 模块把 services.dbus.packages（默认含 system.path，且同一
+      # 包常被多个模块重复追加）逐个写成 <servicedir>；会话总线又通过
+      # <standard_session_servicedirs/> 扫描同一 system-path / HM profile，
+      # 造成启动时大量 "Ignoring duplicate name"（同一文件被多目录发现，非名字
+      # 冲突）。仅在包含 system-path 的调用上对 makeDBusConf 产物裁剪/去重
+      # <servicedir>；策略 <includedir> 原样保留。见 dbus-conf-cleanup.py 与
+      # docs/quirks.md，上游去重后整段可删。
+      (_final: prev: {
+        makeDBusConf = prev.lib.makeOverridable (
+          args:
+          let
+            base = prev.makeDBusConf.override args;
+            dirs = args.serviceDirectories or [ ];
+            hasSystemPath = prev.lib.any (d: prev.lib.hasSuffix "-system-path" (toString d)) dirs;
+          in
+          if hasSystemPath then
+            prev.runCommand "dbus-1" { nativeBuildInputs = [ prev.python3Minimal ]; } ''
+              mkdir -p "$out"
+              python3 ${./dbus-conf-cleanup.py} ${base} "$out"
+            ''
+          else
+            base
+        ) { };
+      })
     ];
 
     # nixos-upgrade.service 以 root 运行且 HOME=/root，读不到用户 ~/.gitconfig，
