@@ -11,7 +11,8 @@
 #   - 配色方案：WhiteSur（整份 [Colors:*] 写入 kdeglobals）
 #   - Plasma 桌面主题：WhiteSur-alt（黑字浅色变体；默认 WhiteSur 是白字，
 #     配浅色面板时系统菜单/弹窗不可读，见 docs/quirks.md）
-#   - 应用风格：Kvantum + WhiteSur 主题（上游的 kvantum 键）
+#   - 应用风格：Kvantum + WhiteSur 主题（上游的 kvantum 键）；打包时关闭上游
+#     的窗口半透明与窗口背景模糊，只保留弹窗模糊（见下方 installPhase）
 #   - 图标主题：WhiteSur-light（与 GTK 侧同款，见 themes/variants.nix）
 #   - 启动画面：WhiteSur（系统级包 whitesur-plasma-splash）
 #   - 注销界面：WhiteSur（本模块在用户级构造 shell 包副本）
@@ -96,6 +97,22 @@ let
         find "$out/share/plasma/desktoptheme" -mindepth 1 -maxdepth 1 \
           ! -name WhiteSur-alt -exec rm -rf {} +
       fi
+
+      # 上游 WhiteSur 的 Kvantum 主题是 macOS Mojave 风格半透明窗口：
+      # translucent_windows=true、reduce_window_opacity=25、blurring=true。
+      # 系统设置的窗口主体是 QWidget：内容区自铺不透明背景，底部
+      # QDialogButtonBox 没铺背景，于是露出窗口的半透明底色并被 KWin Blur
+      # 模糊成一条毛玻璃。仓库窗饰已是 opaque + 直角，这里把全部 WhiteSur*
+      # kvconfig 的窗口半透明与窗口背景模糊关掉；popup_blurring（菜单/弹窗）
+      # 保持不变。
+      for f in "$out"/share/Kvantum/WhiteSur/*.kvconfig; do
+        chmod u+w "$f"
+        sed -i \
+          -e 's/^translucent_windows=.*/translucent_windows=false/' \
+          -e 's/^reduce_window_opacity=.*/reduce_window_opacity=0/' \
+          -e 's/^blurring=.*/blurring=false/' \
+          "$f"
+      done
 
       runHook postInstall
     '';

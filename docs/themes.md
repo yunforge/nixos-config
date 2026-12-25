@@ -100,7 +100,9 @@ Nix 值。因此这里只声明“Nix 默认不渲染应用主题”，不能假
   直角（菜单与提示气泡保留圆角）
 - 窗口按钮：`ButtonsOnLeft=`、`ButtonsOnRight=IAX`（最小化 / 最大化 / 关闭在右）
 - 配色：`plasma-apply-colorscheme WhiteSur`；桌面主题：`plasma-apply-desktoptheme WhiteSur-alt`（黑字浅色变体）
-- 应用风格：`kdeglobals [KDE] widgetStyle=kvantum`，Kvantum 主题 `WhiteSur`
+- 应用风格：`kdeglobals [KDE] widgetStyle=kvantum`，Kvantum 主题 `WhiteSur`；
+  仓库打包时关闭窗口半透明与窗口背景模糊（保留菜单/弹窗模糊），避免系统设置
+  底部按钮栏露出毛玻璃（见 `docs/quirks.md`）
 - 图标 / 光标：`WhiteSur-light`、`Bibata-Modern-Ice` 24
 - 启动画面：`whitesur-plasma-splash`；注销界面：仓库修补过遮罩的 WhiteSur shell 包
 - 快速平铺间距：`kwin-tile-gaps.nix` 设为 8px（外缘 8，相邻合计 8）
