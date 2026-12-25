@@ -66,6 +66,16 @@ in
       InputMethod=/run/current-system/sw/share/applications/org.fcitx.Fcitx5.desktop
     '';
 
+    # niri 会话给子进程注入 QT_QPA_PLATFORMTHEME=gtk3（见 gui/desktop/linux/niri）。
+    # 该变量若经 systemd user manager 跨会话残留到 Plasma，startplasma 会在 KWin
+    # 建出 Wayland socket 前把它同步给 plasma-kwin_wayland：KWin 的 Qt 加载
+    # libqgtk3.so，gtk_init 找不到 display 直接退出，wrapper 重启 10 次后登录失败。
+    # startplasma 的环境脚本无法 unset 继承变量，必须显式导出空值：syncDBusEnvironment
+    # 会把空值覆盖到 systemd/D-Bus，Qt 对空值回退到 KDE 平台主题。
+    environment.etc."xdg/plasma-workspace/env/10-qt-platform-theme.sh".text = ''
+      export QT_QPA_PLATFORMTHEME=
+    '';
+
     # 输入法（fcitx5）在 KDE Wayland 下必须由 KWin 亲自拉起：KWin 只在 startSession
     # 时按 kwinrc `[Wayland] InputMethod` 用 QProcess 启动配置的命令，并给它一条专用
     # Wayland 连接（WAYLAND_SOCKET）；只有承担 input-method-v2 角色的那条连接，
@@ -109,6 +119,9 @@ in
       enableDefaultPath = false;
       environment = {
         KWIN_DRM_NO_DIRECT_SCANOUT = "1";
+        # 兜底：即使会话环境被其它会话污染，KWin 也不加载 libqgtk3（见上方
+        # plasma-workspace/env 脚本的说明）。
+        QT_QPA_PLATFORMTHEME = "";
       };
     };
 

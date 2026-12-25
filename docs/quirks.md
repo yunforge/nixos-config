@@ -44,6 +44,7 @@
 - **SDDM WhiteSur 跨屏壁纸与启动模糊**：`Main.qml` 每屏 `Repeater` 的固定 `geometry` 与视图不同步（旧主题在 4K 缩放 1.6→1.5 实测露白），`WallpaperFader` 动态模糊拖慢首帧；`pkgs/whitesur-sddm-theme` 保留每屏一项，改 `anchors.fill: parent` 并换成静态深色遮罩（新版铺满；跨屏输入卡顿未在真机验证）。**移除条件**：上游修复 `screenModel` 布局并移除动态壁纸模糊。
 - **SDDM 登录光标**：`GreeterEnvironment` 按逗号拆分，不能用空格拼接；`sddm.nix` 由 `[Theme]` 提供光标名称与尺寸，并在额外变量中单独传 `XCURSOR_PATH` 与 KWin 的 layer-shell 设置。**移除条件**：默认搜索路径能找到 Bibata 后可去掉显式路径。
 - **Plasma 注销后 XDG autostart 抢跑导致会话恢复崩溃**：`plasma-shutdown` 未停 `graphical-session.target`，下一次登录的 autostart 在 KWin 建出 Wayland socket 前启动；`plasma.nix` 给 `graphical-session.target` 加 `PartOf=plasma-workspace.target`，注销时随 workspace target 一起停。**移除条件**：KDE bug 527660 修复。
+- **Plasma 登录时 KWin 反复重启（`cannot open display`）**：niri 子进程的 `QT_QPA_PLATFORMTHEME=gtk3` 被导入 systemd user manager 后跨会话残留，`startplasma` 再同步给 `plasma-kwin_wayland`，KWin 加载 `libqgtk3.so` 因无 display 退出；`plasma.nix` 用 `/etc/xdg/plasma-workspace/env/10-qt-platform-theme.sh` 导出空值覆盖，并在 KWin 单元兜底清空。**移除条件**：会话间不再共享 systemd user manager 环境，或 KWin 忽略该变量。
 
 - **多会话默认会话冲突**：niri 与 Plasma 模块都以 `mkDefault` 声明 `services.displayManager.defaultSession`；`plasma.nix` 在启用 Plasma 时用普通赋值 `"plasma"` 覆盖。**移除条件**：上游改为可合并声明，或不再同时启用两个会话。
 - **Plasma 下 fcitx5 只剩英文**：KWin 只承认由自己 `startSession` 拉起、带专用 `WAYLAND_SOCKET` 的输入法实例；`plasma.nix` 覆盖 `/etc/xdg/autostart/org.fcitx.Fcitx5.desktop`，KDE 会话退出 0 交给 KWin，其他会话 `exec fcitx5`。重新登录后由 KWin 拉起。**移除条件**：KWin 允许外部 autostart 绑定 input-method-v2。
