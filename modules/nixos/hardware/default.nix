@@ -11,6 +11,7 @@ in
     ./network.nix
     ./mcu.nix
     ./nvidia-base.nix
+    ./storage.nix
   ];
 
   config = lib.mkIf cfg.enable {
@@ -18,6 +19,7 @@ in
     mySystem.hardware.bluetooth.enable = lib.mkDefault true;
     mySystem.hardware.network.enable = lib.mkDefault true;
     mySystem.hardware.mcu.enable = lib.mkDefault true;
+    mySystem.hardware.storage.enable = lib.mkDefault true;
     # nvidia 需要主机显式开启（WSL 不需要）
 
     # 硬件加速（Mesa/Vulkan 用户态驱动）：曾在 core 里无条件开启，
