@@ -120,9 +120,9 @@ in
     #
     # `KWIN_DRM_NO_DIRECT_SCANOUT=1`：KWin 6.8 在 NVIDIA 上反复尝试 direct scanout，
     # 交换链缓冲区分配失败时会在「直扫」与「合成」两条管线之间来回切换，表现为外接屏
-    # 亮度/伽马快速闪烁，日志同步刷 `Failed to allocate a graphics buffer for a
-    # swapchain`（KDE bug 527184）。关掉直扫强制走合成管线可同时消除闪烁与报错，
-    # 代价是少一条省电路径。
+    # 亮度/伽马快速闪烁（KDE bug 527184）。关掉直扫强制走合成管线可消除闪烁，
+    # 代价是少一条省电路径。已验证该变量生效时仍偶发 `Failed to allocate a graphics
+    # buffer for a swapchain`，不能宣称消除全部同类日志，也不能单凭此日志断定走了直扫。
     #
     # 注意：必须同时关掉 enableDefaultPath —— 它会注入 NixOS 的最小 PATH，而 KWin
     # 单元靠继承会话 PATH 找 `/run/current-system/sw/bin/Xwayland`；用最小 PATH
