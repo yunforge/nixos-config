@@ -40,11 +40,16 @@
     # 2026-12-21：620.73.04 open 模块在 S3 唤醒时卡死（nv_pm_notifier →
     # nv_drm_suspend_resume → fbcon_switch → DP InfoFrame → GSP RPC 永不返回），
     # systemd-sleep 持锁无法退出、整屏黑；挂起时还报 _memdescAllocInternal
-    # NV_ERR_NO_MEMORY。暂时显式关闭，改回 /proc + systemd 服务路径，见 docs/quirks.md。
+    # NV_ERR_NO_MEMORY。2026-12-25：620.85.02 仍复现，且发现只设 false 并未真正
+    # 关闭——nixpkgs 只在 true 时注入 NVreg_UseKernelSuspendNotifiers=1，false 时
+    # 不写任何参数，而驱动默认值仍是 1，内核 notifier 继续生效（表现为
+    # /proc/driver/nvidia/suspend 不存在、nvidia-sleep.sh 直接 exit 0）。必须再用
+    # moduleParams 显式写 0。改回 /proc + systemd 服务路径，见 docs/quirks.md。
     # nixpkgs 对 open 且 >=595 的默认值就是 true，必须写 false，删行不会关闭。
-    # 盯住 NVIDIA 修复：上游修复后改回 true 并实测 S3 唤醒正常，同时删除
+    # 盯住 NVIDIA 修复：上游修复后同时去掉这两行并实测 S3 唤醒正常，同时删除
     # docs/quirks.md 对应条目。RTX 3060 Ti（Ampere）支持 open。
     open = true;
     powerManagement.kernelSuspendNotifier = false;
+    moduleParams.nvidia.NVreg_UseKernelSuspendNotifiers = 0;
   };
 }
