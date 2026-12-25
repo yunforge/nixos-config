@@ -30,7 +30,7 @@ let
   # nixpkgs 因两个 CVE（#590447）把 clion 标记为 insecure，纯求值即失败。
   # Linux 包已把 .NET runtime / JDK 换成 nixpkgs 的修复版本，原生库也链接
   # 修复后的 brotli，实际不受影响；这里只从 meta 剔除这两条。上游撤销标记后删除。
-  clion = pkgs.jetbrains.clion.overrideAttrs (old: {
+  clion = pkgs.clion.overrideAttrs (old: {
     meta = old.meta // {
       knownVulnerabilities = builtins.filter (
         v: !(lib.hasInfix "CVE-2026-111497" v) && !(lib.hasInfix "CVE-2026-114938" v)
