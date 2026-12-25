@@ -48,6 +48,10 @@ GLFW_IM_MODULE = "fcitx";
 NIXOS_OZONE_WL = "1";
 ```
 
+`environment.sessionVariables` 会写入 `/etc/pam/environment`，其中 `XMODIFIERS`
+的 `@` 需按 pam_env 规则写成 `\@im=fcitx` 才不触发展开告警；`environment.variables`
+用 `mkForce` 保持上面的真值（见 `docs/quirks.md`）。
+
 XWayland 下的 Qt 应用（微信、欧陆词典等）由 `lib/default.nix` 的
 `wrapQtXWayland` 按应用注入 `GTK_IM_MODULE` / `QT_IM_MODULE` / `XMODIFIERS`。
 Qt5 没有 XIM 支持，`XMODIFIERS` 兜不住，必须按应用 wrap。其它 X11 GTK 应用若

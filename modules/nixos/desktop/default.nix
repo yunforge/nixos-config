@@ -136,12 +136,19 @@ in
     # text-input-v3 → niri → fcitx5；XWayland 的 Qt 应用由 lib.wrapQtXWayland
     # 注入，其余 X11 应用靠 XIM。nixpkgs 的 fcitx5 模块只把 XMODIFIERS 写进
     # environment.variables（到不了图形会话），故在此补齐。
+    #
+    # XMODIFIERS 的 @ 是字面量，但 pam_env 把 @ 当变量展开前缀，未包在 {} 里
+    # 会报 "Expandable variables must be wrapped in {}"（见 docs/quirks.md）。
+    # sessionVariables 会写进 /etc/pam/environment，故这里写 pam_env 的转义
+    # 形式 \@（解析后仍是 @im=fcitx），再在 environment.variables 用 mkForce
+    # 覆盖回未转义的真值供 shell 等非 PAM 路径使用。
     environment.sessionVariables = {
-      XMODIFIERS = "@im=fcitx";
+      XMODIFIERS = "\\@im=fcitx";
       SDL_IM_MODULE = "fcitx";
       GLFW_IM_MODULE = "fcitx";
       NIXOS_OZONE_WL = "1";
     };
+    environment.variables.XMODIFIERS = lib.mkForce "@im=fcitx";
 
     # GTK/Qt 主题包（运行时按名字解析，必须在系统 profile 里）
     environment.systemPackages = with pkgs; [

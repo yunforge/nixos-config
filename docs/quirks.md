@@ -49,6 +49,7 @@
 
 - **多会话默认会话冲突**：niri 与 Plasma 模块都以 `mkDefault` 声明 `services.displayManager.defaultSession`；`plasma.nix` 在启用 Plasma 时用普通赋值 `"plasma"` 覆盖。**移除条件**：上游改为可合并声明，或不再同时启用两个会话。
 - **Plasma 下 fcitx5 只剩英文**：KWin 只承认由自己 `startSession` 拉起、带专用 `WAYLAND_SOCKET` 的输入法实例；`plasma.nix` 覆盖 `/etc/xdg/autostart/org.fcitx.Fcitx5.desktop`，KDE 会话退出 0 交给 KWin，其他会话 `exec fcitx5`。重新登录后由 KWin 拉起。**移除条件**：KWin 允许外部 autostart 绑定 input-method-v2。
+- **pam_env 解析 XMODIFIERS 告警**：`environment.sessionVariables` 生成 `/etc/pam/environment`，`XMODIFIERS="@im=fcitx"` 的 `@` 未包在 `{}` 里，pam_env 记 `Expandable variables must be wrapped in {}` 并忽略该字符（值仍正确）；`desktop/default.nix` 在 sessionVariables 写转义的 `\@im=fcitx`，再用 `environment.variables.XMODIFIERS = mkForce "@im=fcitx"` 给 shell 恢复真值。**移除条件**：nixpkgs 生成 pam 环境时自动转义 `@`/`$`，或 pam_env 不再对字面量告警。
 - **fcitx5 候选窗 1px 缝**：classicui 使用 `pkgs/fcitx5/nine-slice-align.patch`，把 `sizeHint()` 宽高向上对齐 4 逻辑像素，使 resize/repaint 的逻辑→设备取整往返可逆。补丁不新增符号、ABI 不变，`inputs.msime` 的插件仍与系统 fcitx5 同源。**移除条件**：上游修复 fractional scaling 下九宫格切线。
 - **Plasma 与 Home Manager 争用 GTK2 配置**：Plasma 的 GTK 同步会替换 `~/.gtkrc-2.0`；`themes/default.nix` 在启用 Plasma 的主机将 `gtk.gtk2.enable` 设为 false。**移除条件**：Plasma 不再重写该文件。
 - **Plasma 注销界面读 shell 包，不是 LookAndFeel 包**：`logout-greeter` 读取 `Plasma/Shell` 的 `contents/logout`；`kde-appearance.nix` 构造 plasma-desktop 的完整 shell 副本并软链到 `~/.local/share/plasma/shells/org.kde.plasma.desktop`。不能把同名 logout 文件塞进系统 profile，`buildEnv` 的同名文件碰撞只会保留一个。**移除条件**：上游改从 LookAndFeel 读取或提供独立注销主题配置。
