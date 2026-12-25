@@ -65,6 +65,16 @@ let
       mkdir -p $out/doc
       name= ./install.sh --window opaque
 
+      # 上游 WhiteSur.svg / WhiteSurLiquid.svg 的 use2412 引用不存在的 #path2410，
+      # 前一个节点已重命名为 menubaritem-pressed-top（同偏移的
+      # menubaritem-pressed-bottom 也引用它）；精确改写以免 Qt SVG 反复警告。
+      for f in "$out/share/Kvantum/WhiteSur/WhiteSur.svg" \
+        "$out/share/Kvantum/WhiteSur/WhiteSurLiquid.svg"; do
+        chmod u+w "$f"
+        substituteInPlace "$f" \
+          --replace-fail 'xlink:href="#path2410"' 'xlink:href="#menubaritem-pressed-top"'
+      done
+
       # 上游 WhiteSur-opaque 四角是 12px 圆角（sharp 变体也只把底部两角改直角，
       # 顶部仍圆角）。KWin 6.8 的 Aurorae v2 直接加载 WhiteSur-opaque/decoration.svg
       # 并由 KSvg 按窗口缩放渲染，不会自动选 WhiteSur-opaque_x* 目录；这里把基础

@@ -25,6 +25,16 @@ final: prev:
     }
   );
 
+  # WhiteSur 图标主题的 preferences-system.svg 引用不存在的
+  # radialGradient2005（上游 minify 后无对应定义）；只改单一源码文件，
+  # 用 none 去掉该无效填充，不凭空补造颜色，保留其余变体与图标缓存。
+  whitesur-icon-theme = prev.whitesur-icon-theme.overrideAttrs (previous: {
+    postPatch = (previous.postPatch or "") + ''
+      substituteInPlace src/apps/scalable/preferences-system.svg \
+        --replace-fail 'fill="url(#radialGradient2005)"' 'fill="none"'
+    '';
+  });
+
   # WhiteSur-kde：换用含 Plasma 6 注销界面的源码快照。
   whitesur-kde = prev.callPackage ../pkgs/whitesur-kde {
     whitesur-kde = prev.whitesur-kde;
