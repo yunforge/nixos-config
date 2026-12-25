@@ -71,6 +71,7 @@
 
 ## 应用与窗口
 
+- **Spectacle 启动报 Tesseract 无语言数据**：nixpkgs 的 `spectacle` 默认 `tesseractLanguages = []`，内置 Tesseract 找不到 tessdata，日志反复报 `API returned no languages` / `No language data files found in tessdata directory`；`plasma.nix` 从 `environment.plasma6.excludePackages` 排除默认包，再用 `environment.systemPackages` 安装 `tesseractLanguages = [ "eng" "chi_sim" ]` 的 override，不改全局 `TESSDATA_PREFIX`。**移除条件**：nixpkgs 默认附带语言数据，或 Spectacle 无语言数据时不再调用 OCR。
 - **微信输入框文字偏细**：Qt 5.15 静态版不做 stem darkening，且 nixpkgs 的 Noto Sans CJK 是可变字体（Qt5 索引落到 Thin）；微信 wrapper 用专用 `FONTCONFIG_FILE` 指向 `noto-fonts-cjk-sans-static`，并 reject VF Noto 与 PingFang。重建后只需重开微信。**移除条件**：微信改用 Wayland，或 Qt5 修好 VF named-instance 索引。
 - **微信一登录就铺满整屏**：xwayland-satellite 把「尺寸等于某块输出」的窗口判成全屏；`windowrules.kdl` 给微信加 `open-fullscreen false`，保住浮动规则。satellite 日志仍会打印 `fullscreen: true`，那是客户端请求，不代表拦截失效。**移除条件**：satellite 去掉该启发式，或微信改用 Wayland。
 - **Noctalia 窗口截图在 niri 上不可用**：需要 `ext-image-copy-capture-v1` 与 `ext-foreign-toplevel-image-capture-source-manager-v1`，niri 26.04 未实现；`niri-screenshot-window` 先用 niri 自带 `screenshot-window` 截到临时文件，再交给 Noctalia 标注器。**移除条件**：niri 实现上述协议。

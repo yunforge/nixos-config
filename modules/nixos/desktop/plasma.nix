@@ -48,6 +48,19 @@ in
       discover # 软件中心（用 Nix，不需要；仅在 flatpak/fwupd 时才会装）
       plasma-workspace-wallpapers # 额外壁纸
       union # 实验性全局主题
+      spectacle # 截图 → 下方按 OCR 语言重装，排除默认无语言数据版本
+    ];
+
+    # 默认 spectacle 的 tesseractLanguages = []，没有 tessdata，启动时 Tesseract
+    # 报 “API returned no languages / No language data files found”。
+    # 排除默认包后只安装带中英文 OCR 数据的同一版本，D-Bus 服务仍来自该包。
+    environment.systemPackages = [
+      (pkgs.kdePackages.spectacle.override {
+        tesseractLanguages = [
+          "eng"
+          "chi_sim"
+        ];
+      })
     ];
 
     # plasma6 模块以 `mkDefault true` 打开 programs.kde-pim，会装进 KDE PIM 全家桶
