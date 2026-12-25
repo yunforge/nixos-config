@@ -10,6 +10,26 @@
 let
   cfg = config.myHome.gui.themes;
   desktopCfg = config.myHome.desktop;
+
+  # WhiteSur-GTK 的窗口是客户端装饰，圆角写在其 gtk-3.0 入口 CSS 导入的
+  # gresource 里；KWin 窗饰只影响服务端装饰窗口。这里在主题包的 gtk.css /
+  # gtk-dark.css 末尾追加 square-corners.css 覆盖窗口圆角（GTK4 的同一份覆盖
+  # 由 variants.nix 的 gtk4UserCss 追加）。
+  whitesurGtk = pkgs.whitesur-gtk-theme.overrideAttrs (old: {
+    postInstall = (old.postInstall or "") + ''
+      for f in $out/share/themes/*/gtk-3.0/gtk.css $out/share/themes/*/gtk-3.0/gtk-dark.css; do
+        [ -e "$f" ] || continue
+        # jdupes --link-soft 会让部分变体互为 symlink；指向已修补文件的路径跳过，
+        # 否则会读到刚追加过的内容再追加一次（_solid 变体曾因此出现两份覆盖）。
+        if grep -qF '仓库补丁：KDE 下所有窗口四角直角' "$f"; then
+          continue
+        fi
+        cp "$f" "$f.square-corners"
+        cat ${./square-corners.css} >> "$f.square-corners"
+        mv "$f.square-corners" "$f"
+      done
+    '';
+  });
 in
 {
   # 亮/暗两套变体与切换入口（真源：Noctalia 的 theme mode）
@@ -30,7 +50,7 @@ in
       # Plasma 的 GTK 同步服务会替换 ~/.gtkrc-2.0，交给它管理以免 HM 激活时冲突。
       gtk2.enable = !osConfig.services.desktopManager.plasma6.enable;
       theme = {
-        package = pkgs.whitesur-gtk-theme;
+        package = whitesurGtk;
         name = "WhiteSur-Light";
       };
       iconTheme = {

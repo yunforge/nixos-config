@@ -144,6 +144,9 @@ let
           font-size: 1px;
         }
         CSS
+
+          # 窗口四角直角覆盖；与 GTK3 主题包末尾追加的是同一份文件。
+          cat ${./square-corners.css}
         } > "$out/gtk.css"
       '';
 

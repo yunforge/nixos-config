@@ -1,0 +1,67 @@
+/* 仓库补丁：KDE 下所有窗口四角直角（themes/default.nix 与 variants.nix 引用）。
+ * 只改窗口外框与贴边容器；按钮、输入框、菜单与提示气泡的圆角保留。 */
+
+/* 外层窗口装饰：普通窗口与对话框；菜单/提示气泡（popup/tooltip）保持圆角。 */
+window:not(.popup):not(.tooltip) decoration,
+window:not(.popup):not(.tooltip) > decoration,
+window.csd:not(.popup):not(.tooltip),
+window.background.csd:not(.popup):not(.tooltip),
+window.background.csd.unified:not(.popup):not(.tooltip),
+window.background.csd.unified > decoration,
+window.background.csd.unified > decoration-overlay,
+messagedialog.csd decoration,
+terminal-window decoration {
+  border-radius: 0 !important;
+}
+
+/* 标题栏/头部栏与窗口顶部直角对齐。 */
+window headerbar,
+window headerbar:first-child,
+window headerbar:last-child,
+window headerbar:only-child,
+window stack headerbar,
+window stack headerbar:first-child,
+window stack headerbar:last-child,
+window stack headerbar:only-child,
+window separator:first-child + headerbar,
+window separator:first-child + headerbar:backdrop,
+.titlebar,
+.titlebar.background,
+workbench.csd > stack.titlebar:not(headerbar) headerbar,
+workbench.csd > stack.titlebar:not(headerbar) headerbar:first-child,
+workbench.csd > stack.titlebar:not(headerbar) headerbar:last-child {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+
+/* 窗口内容底部与窗口底角对齐（去掉 WhiteSur 为圆角装饰保留的 12px 底角）。 */
+window.background.csd > stack,
+window.background.csd > stack > grid.vertical > scrolledwindow,
+window.background.csd > stack > grid.vertical > scrolledwindow > viewport.frame list,
+window.background.csd > box.vertical > overlay > stack.background,
+window.background.csd > box.vertical > overlay > stack > box.vertical > actionbar > revealer > box,
+window.background.csd > grid.horizontal > paned.horizontal > scrolledwindow,
+window.background.csd > grid.horizontal > paned.horizontal > box.vertical > scrolledwindow,
+window.background.csd > overlay > stack.content-bg,
+window.background.csd > overlay > stack.content-bg > notebook.frame > stack,
+window.background.csd > overlay > notebook > stack > .tilix-background,
+window.background.csd > overlay > notebook > stack > .tilix-background > .tilix-background,
+window.background.csd > overlay > notebook > stack > .tilix-background > .tilix-background .tilix-terminal-scrolledwindow,
+window.background.csd > overlay > notebook > stack > .tilix-background > .tilix-background .tilix-terminal-scrolledwindow > vte-terminal,
+window.background.csd > box.vertical > notebook > stack > scrolledwindow.frame > textview > text,
+window.background.csd evview.view.content-view,
+window#gnome-system-monitor.background.csd > box.vertical > stack,
+.nautilus-window.background.csd,
+.nautilus-window.background.csd.unified,
+.nautilus-window notebook,
+.nautilus-window notebook > stack,
+window.background > box.vertical box.horizontal list.categories,
+window.background.csd list.tweak-categories,
+window.background.csd > leaflet > box > scrolledwindow > viewport > list.navigation-sidebar {
+  border-radius: 0 !important;
+}
+
+/* GTK4 WhiteSur 的 Chromium 标题栏。 */
+window.background.chromium headerbar.header-bar.titlebar {
+  border-radius: 0 !important;
+}

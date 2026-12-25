@@ -1,11 +1,12 @@
 # KDE 外观（仓库声明部分）
 #
 # 全部外观取自 WhiteSur-kde 的浅色变体（上游 KDE 侧名不带 -light 后缀；只有
-# GTK 叫 WhiteSur-Light）。窗饰为圆角 opaque，按钮布局在右侧。面板布局仍归
-# 系统设置；字体取自 myLib.theme.fontSans（与 GTK / fontconfig 同一处常量），
-# 这里声明 WhiteSur 外观的各个面，因为它们在系统设置里没有稳定的「一次配置」
-# 入口，或在应用 Global Theme 后会被覆盖：
-#   - 窗口外角：KWin 服务端装饰（KDE/Qt 窗口）走上游圆角 WhiteSur-opaque
+# GTK 叫 WhiteSur-Light）。窗饰为 WhiteSur-opaque 并改为四角直角，按钮布局在
+# 右侧。面板布局仍归系统设置；字体取自 myLib.theme.fontSans（与 GTK /
+# fontconfig 同一处常量），这里声明 WhiteSur 外观的各个面，因为它们在系统设置
+# 里没有稳定的「一次配置」入口，或在应用 Global Theme 后会被覆盖：
+#   - 窗口外角：KWin 服务端装饰（KDE/Qt 窗口）走 WhiteSur-opaque；仓库把其
+#     decoration.svg 的圆角路径替换为直角（见下方 installPhase）
 #   - 窗口按钮：右侧 IAX（最小化/最大化/关闭），左侧留空
 #   - 配色方案：WhiteSur（整份 [Colors:*] 写入 kdeglobals）
 #   - Plasma 桌面主题：WhiteSur-alt（黑字浅色变体；默认 WhiteSur 是白字，
@@ -27,7 +28,8 @@
 # 托管。不在每次登录时重写：在系统设置里应用 Global Theme 会清掉 kwinrc 的逐组件
 # 覆盖，直到下一次 rebuild 激活才恢复。
 #
-# GTK 应用自身的圆角由 WhiteSur-GTK 决定，不走 KWin 装饰；niri 不读 kwinrc，
+# GTK 应用自身的圆角由 WhiteSur-GTK 决定，不走 KWin 装饰；themes 模块在 GTK
+# CSS 末尾追加 square-corners.css 把其窗口圆角也改为直角。niri 不读 kwinrc，
 # 继续用 geometry-corner-radius 8 裁角。
 {
   config,
@@ -62,7 +64,14 @@ let
       mkdir -p $out/doc
       name= ./install.sh --window opaque
 
-      # 只保留 aurorae（圆角 opaque 窗饰）、color-schemes（WhiteSur）、
+      # 上游 WhiteSur-opaque 四角是 12px 圆角（sharp 变体也只把底部两角改直角，
+      # 顶部仍圆角）。KWin 6.8 的 Aurorae v2 直接加载 WhiteSur-opaque/decoration.svg
+      # 并由 KSvg 按窗口缩放渲染，不会自动选 WhiteSur-opaque_x* 目录；这里把基础
+      # 主题 SVG 的圆角路径换成直角（脚本里按路径 d 值做精确替换，上游变动会报错）。
+      ${pkgs.python3}/bin/python3 ${../../../../../pkgs/whitesur-kde/square-corners.py} \
+        "$out/share/aurorae/themes/WhiteSur-opaque/decoration.svg"
+
+      # 只保留 aurorae（直角 opaque 窗饰）、color-schemes（WhiteSur）、
       # plasma/desktoptheme（WhiteSur-alt）与 Kvantum（WhiteSur 应用风格）。
       if [ -d "$out/share" ]; then
         find "$out/share" -mindepth 1 -maxdepth 1 \
@@ -125,7 +134,7 @@ let
     # offscreen 平台插件让它们只写配置，DBus 仍照常通知运行中的 Plasma。
     export QT_QPA_PLATFORM=offscreen
 
-    # 窗饰与按钮：上游 WhiteSur-opaque 的圆角变体，按钮在右（IAX）。
+    # 窗饰与按钮：上游 WhiteSur-opaque 的直角变体，按钮在右（IAX）。
     ${kwriteconfig} --file "$HOME/.config/kwinrc" \
       --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
     ${kwriteconfig} --file "$HOME/.config/kwinrc" \
