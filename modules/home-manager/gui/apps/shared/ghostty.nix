@@ -122,5 +122,18 @@ in
     xdg.configFile = {
       "ghostty/shader/cursor_trail.glsl".source = ./ghostty-shader/cursor_trail.glsl;
     };
+
+    # HM 的 programs.ghostty 在 systemd.enable 时把 cfg.package 追加进
+    # dbus.packages，HM dbus 模块又会在 ~/.local/share/dbus-1/services 生成
+    # 同一包的服务文件，与 profile 的 share/dbus-1/services 重复，导致
+    # dbus-broker 报 "Ignoring duplicate name 'com.mitchellh.ghostty'"。
+    # 仅当 dbus.packages 只有 Ghostty 时禁用用户侧副本，保留 profile 的
+    # dbus 激活文件；以后加入其他服务时自动恢复 HM 生成的目录。
+    xdg.dataFile."dbus-1/services".enable = lib.mkIf (
+      pkgs.stdenv.hostPlatform.isLinux
+      && config.programs.ghostty.package != null
+      && config.programs.ghostty.systemd.enable
+      && config.dbus.packages == [ config.programs.ghostty.package ]
+    ) false;
   };
 }
