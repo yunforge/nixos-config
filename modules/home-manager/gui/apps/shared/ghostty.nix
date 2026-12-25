@@ -15,6 +15,53 @@
 let
   cfg = config.myHome.gui.apps.ghostty;
   guiCfg = config.myHome.gui;
+
+  # 仅 KDE 会话换成 GTK 暗色客户端标题栏（WhiteSur-opaque 窗饰 SVG 写死白色），
+  # 并用一行 CSS 维持直角（GTK4 忽略全局 square-corners.css）。其他会话不注入。
+  kdeSquareCorners = pkgs.writeText "ghostty-kde-square-corners.css" ''
+    window.background.csd { border-radius: 0; }
+  '';
+
+  ghosttyKdeDark = pkgs.symlinkJoin {
+    pname = "${pkgs.ghostty.pname}-kde-dark";
+    inherit (pkgs.ghostty) version meta;
+    paths = [ pkgs.ghostty ];
+    postBuild = ''
+      rm -f "$out/bin/ghostty"
+      install -m755 ${wrapperScript} "$out/bin/ghostty"
+
+      # D-Bus 与 systemd 服务文件里是原包的绝对路径，改为指向包装器入口。
+      for rel in \
+        share/dbus-1/services/com.mitchellh.ghostty.service \
+        share/systemd/user/app-com.mitchellh.ghostty.service; do
+        rm -f "$out/$rel"
+        substitute "${pkgs.ghostty}/$rel" "$out/$rel" \
+          --replace-fail "${pkgs.ghostty}/bin/ghostty" "$out/bin/ghostty"
+      done
+    '';
+  };
+
+  wrapperScript = pkgs.writeShellScript "ghostty-kde-dark-wrapper" ''
+    case ":''${XDG_CURRENT_DESKTOP:-}:" in
+      *:KDE:*) ;;
+      *) exec ${lib.getExe pkgs.ghostty} "$@" ;;
+    esac
+
+    for arg in "$@"; do
+      case "$arg" in
+        +* | --help | --version) exec ${lib.getExe pkgs.ghostty} "$@" ;;
+        -e | --) break ;;
+      esac
+    done
+
+    set -- \
+      --window-decoration=client \
+      --gtk-titlebar=true \
+      --window-theme=dark \
+      --gtk-custom-css=${kdeSquareCorners} \
+      "$@"
+    exec ${lib.getExe pkgs.ghostty} "$@"
+  '';
 in
 {
   options.myHome.gui.apps.ghostty.enable = lib.mkOption {
@@ -30,7 +77,8 @@ in
       # macOS 上程序由 modules/darwin/gui.nix 的 Homebrew cask 安装，
       # package = null 让本模块只生成 ~/.config/ghostty 而不装包——
       # 配置共享，安装方式按平台分开（HM 模块文档推荐的用法）。
-      package = lib.mkIf (!pkgs.stdenv.hostPlatform.isLinux) null;
+      # Linux 用包装器：仅在 KDE 会话加暗色 GTK 标题栏与直角 CSS。
+      package = if pkgs.stdenv.hostPlatform.isLinux then ghosttyKdeDark else null;
       settings = {
         # 固定暗色主题，ghostty 自带。与仓库工作区一族（Catppuccin Frappe）同源：
         # Noctalia 调色板的 dark.terminal 色槽填的就是这套 16 色。
@@ -105,6 +153,7 @@ in
         window-save-state = "always";
         # 窗口装饰交给 niri：本仓库走 prefer-no-csd + 自绘圆角/阴影（见 docs/themes.md），
         # 故这里不要 GTK 的完整标题栏，否则会多出一条标题栏。
+        # KDE 会话由包装器覆盖为暗色 GTK 标题栏并保持直角。
         window-decoration = "auto";
         gtk-titlebar = false;
         term = "xterm-ghostty";

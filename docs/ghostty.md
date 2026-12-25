@@ -30,6 +30,12 @@ Frappe / Latte 间切换），eza / fish 跟随终端 ANSI 色，yazi / btop 使
 
 - `window-decoration = auto` + `gtk-titlebar = false`：窗口装饰交给 niri
   （`prefer-no-csd` + 合成器圆角/阴影，见 `docs/themes.md`）。
+- **KDE 会话的暗色标题栏**：`ghostty.nix` 用 `symlinkJoin` 包装原包（不重编译，
+  D-Bus / systemd 服务改指包装器）；仅在 `XDG_CURRENT_DESKTOP` 含 `KDE` 时前置
+  `--window-decoration=client --gtk-titlebar=true --window-theme=dark`，由 GTK 画
+  暗色 WhiteSur 标题栏；GTK4 忽略全局 `square-corners.css`，故另加
+  `--gtk-custom-css` 保持直角。`+action` / `--help` / `--version` 原样透传，
+  `-e` / `--` 之后不再注入。其他会话与 macOS 不变。
 - 终端**自身**保持不透明（`background-opacity = 1.0`）；半透明与模糊由 niri 的
   window-rule 施加，见 `modules/home-manager/gui/desktop/linux/niri/config/visual/frosted-glass.kdl`：
   `opacity 0.80` + `blur`，匹配 `^(ghostty|com\.mitchellh\.ghostty)$`。
