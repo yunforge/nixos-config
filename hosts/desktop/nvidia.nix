@@ -9,7 +9,8 @@
   # 从不登记断开 → 上电后不自动重训练 DP 链路 → 黑屏。不覆盖即可恢复正常的
   # 断开/重连流程，显示器物理断电再上电后自动恢复，150Hz 亦由显示器 EDID 原生
   # 声明正常工作。DP-1 是例外：它是 Sunshine 的虚拟输出，没有物理面板，由
-  # sunshine.nix 用合成 EDID + video=DP-1:e 强制连接。
+  # sunshine.nix 配合成 EDID，并在 Sunshine 服务启动时写 sysfs 强制连接、
+  # 停止时断开。
   boot.kernelParams = [
     # 完全禁用动态电源管理。即使设为 0x01（细粒度模式），显示器断开/
     # 休眠后 DP 链路唤醒时 GPU 仍无法正确重新训练 DP 链路，导致黑屏。
@@ -21,8 +22,8 @@
     # 模式，显示器唤醒时被 NVIDIA 拒绝报 "User-defined mode not supported" →
     # 黑屏。显示器 EDID 的 DisplayID 块已原生声明 3840x2160@150Hz(1329MHz)，
     # 无需强制即可使用。物理屏也不使用 e 标志强制输出，否则会阻止连接器热插拔
-    # 事件，物理断电再上电后 DP 链路无法重新训练 → 黑屏。DP-1 的
-    # video=DP-1:e 只强制启用虚拟输出、不指定模式，见 sunshine.nix。
+    # 事件，物理断电再上电后 DP 链路无法重新训练 → 黑屏。DP-1 也不用
+    # video= 常开：由 sunshine.nix 在服务启动时写 status on、停止时写 off。
     # 禁止内核 VT 控制台超时熄屏，防止触发不必要的 DPMS 状态切换
     "consoleblank=0"
   ];

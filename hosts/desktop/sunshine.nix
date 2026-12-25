@@ -3,19 +3,21 @@
 # Niri 26.04 没有原生虚拟输出，这里用一块不接线的 DP-1 顶替：
 #   - drm.edid_firmware=DP-1:edid/sunshine-tablet.bin 给连接器一份合成 EDID
 #     （2800x1752@120，CVT-RBv2，641.09 MHz；生成器见 sunshine-edid.py）；
-#   - video=DP-1:e 强制启用该连接器，使 niri 能看到它；
+#   - 开机不用 video=DP-1:e 常开连接器：DP-1 平时保持断开、对桌面不可见，
+#     Sunshine 用户服务启动时向 /sys/class/drm/card*-DP-1/status 写 on 强制连接，
+#     停止时写 off 断开（udev 规则把 status 交给主用户，无需 sudo）；
 #   - Sunshine 固定 capture=wlr、encoder=nvenc、output_name=DP-1。
-# 物理屏 DP-2/DP-3 不受影响：本文件只给 DP-1 配 EDID/video，nvidia.nix 里
+# 物理屏 DP-2/DP-3 不受影响：本文件只给 DP-1 配 EDID，nvidia.nix 里
 # 不覆盖物理屏 EDID 的约束仍然成立。
 #
 # wlr 捕获走 niri 的 Wayland 会话（wlr-screencopy），不需要 CAP_SYS_ADMIN。
 # NVENC 需要 libcuda.so.1：NixOS 的 NVIDIA 驱动在 /run/opengl-driver/lib，
 # 不在默认 loader 路径里，因此只给 Sunshine 用户服务注入该目录。
 #
-# 防误捕：启动前用 ExecStartPre 要求 NIRI_SOCKET 可用的 Niri IPC 报告 DP-1
-# 已启用且当前模式正确，不满足就让服务失败；Desktop 应用在每次开流前用同一
-# 脚本再检查一次。目标分辨率/刷新率从主机声明的 mySystem.desktop.monitors
-# 派生（见下方 tabletMode），避免脚本里再写死一份。
+# 防误捕：启动前先确认处于可用的 Niri 会话，再强制连接 DP-1，最后要求
+# NIRI_SOCKET 可用的 Niri IPC 报告 DP-1 已启用且当前模式正确，不满足就让服务
+# 失败；Desktop 应用在每次开流前用同一脚本再检查一次。目标分辨率/刷新率从主机
+# 声明的 mySystem.desktop.monitors 派生（见下方 tabletMode），避免脚本里再写死一份。
 {
   config,
   lib,
@@ -71,6 +73,47 @@ let
   # ExecStartPre / prep-cmd 在用户服务里运行，而 Sunshine 模块把 PATH 设为 null，
   # 所以这里全部用绝对路径。
   #
+  # Niri 没有运行或 IPC 不可达时尽早失败，避免在 Plasma 等会话里启用虚拟屏。
+  requireNiri = pkgs.writeShellScript "sunshine-require-niri" ''
+    set -euo pipefail
+    if [ -z "''${NIRI_SOCKET:-}" ]; then
+      echo "sunshine: no active Niri session (NIRI_SOCKET unset); wlr capture requires Niri" >&2
+      exit 1
+    fi
+    if ! ${config.programs.niri.package}/bin/niri msg -j outputs >/dev/null 2>&1; then
+      echo "sunshine: cannot query active Niri via NIRI_SOCKET=$NIRI_SOCKET" >&2
+      exit 1
+    fi
+  '';
+
+  # DP-1 平时断开；服务启动/停止时写 status 动态强制连接/断开。DRM 核心在
+  # force on 后会走 EDID 固件回退加载合成 EDID，并发 hotplug 让 Niri 按
+  # outputs.kdl 启用输出。status 的写权限由下方 udev 规则授予主用户。
+  # off 时节点不存在或不可写不算失败，避免服务停止阶段反过来报错。
+  dp1Ctl = pkgs.writeShellScript "sunshine-dp1-ctl" ''
+    set -euo pipefail
+    action="$1"
+    case "$action" in
+      on|off) ;;
+      *) echo "sunshine-dp1-ctl: expected on|off, got '$action'" >&2; exit 2 ;;
+    esac
+
+    for status in /sys/class/drm/card*-${tabletOutput}/status; do
+      [ -e "$status" ] || continue
+      if [ -w "$status" ]; then
+        printf '%s' "$action" > "$status"
+        exit 0
+      fi
+      echo "sunshine: $status is not writable (udev rule missing?)" >&2
+    done
+
+    if [ "$action" = off ]; then
+      exit 0
+    fi
+    echo "sunshine: cannot enable ${tabletOutput}: no writable status node" >&2
+    exit 1
+  '';
+
   # wlr 捕获依赖正在运行的 Niri，因此只接受可用的 active Niri IPC：DP-1 必须
   # 已启用且当前模式是目标模式。没有 NIRI_SOCKET 或 niri msg 不可达时直接失败，
   # 不再回退到 sysfs（sysfs 看不到“当前模式”，也不代表 wlr 后端可用）。
@@ -104,6 +147,24 @@ let
       toString (refreshToleranceMhz / 1000)
     }Hz); refusing to start" >&2
     exit 1
+  '';
+
+  # force on 只触发 hotplug；Niri 需要一点时间把 DP-1 加进输出列表并应用
+  # outputs.kdl 的目标模式。轮询 requireDp1，超时后输出最后一次诊断。
+  waitForDp1 = pkgs.writeShellScript "sunshine-wait-dp1" ''
+    set -euo pipefail
+    deadline=$(($(${pkgs.coreutils}/bin/date +%s) + 10))
+    while :; do
+      if ${requireDp1} 2>/dev/null; then
+        exit 0
+      fi
+      if [ "$(${pkgs.coreutils}/bin/date +%s)" -ge "$deadline" ]; then
+        ${requireDp1} || true
+        echo "sunshine: timed out waiting for ${tabletOutput} at ${tabletMode} (10s)" >&2
+        exit 1
+      fi
+      ${pkgs.coreutils}/bin/sleep 0.2
+    done
   '';
 
   # 把 Niri 焦点切到指定输出。Niri 的新窗口开在当前聚焦的输出上，而串流只
@@ -144,16 +205,27 @@ let
 in
 {
   hardware.display.edid.packages = [ edid ];
+  # 只分配合成 EDID，不写 video=DP-1:e：开机时 DP-1 保持断开，不会作为
+  # 常驻虚拟屏出现在 Niri/Plasma；连接由 Sunshine 服务启动时动态强制。
   hardware.display.outputs.${tabletOutput} = {
     edid = "sunshine-tablet.bin";
-    mode = "e";
   };
-  # EDID 在 nvidia-drm 探测连接器时就要可读；同时放进 initrd 与 stage-2
-  # firmware 目录，避免早期加载时 firmware_class 还找不到文件。
+  # EDID 在连接器被强制连接时由 DRM 按固件回退读取；同时放进 initrd 与
+  # stage-2 firmware 目录，避免早期加载时 firmware_class 还找不到文件。
   boot.initrd.extraFirmwarePaths = [ "edid/sunshine-tablet.bin" ];
+
+  # DRM 连接器 status 默认仅 root 可写；把 DP-1 的 status 交给主用户，
+  # 用户级 Sunshine 服务才能在启动/停止时切换虚拟屏（无需 sudo）。
+  services.udev.extraRules = ''
+    SUBSYSTEM=="drm", KERNEL=="card*-${tabletOutput}", ACTION=="add", RUN+="${pkgs.coreutils}/bin/chown ${config.mySystem.primaryUser} /sys/class/drm/%k/status"
+  '';
 
   services.sunshine = {
     enable = true;
+    # 不随 graphical-session.target 自动启动：Plasma 会话没有 NIRI_SOCKET，
+    # 自动启动只会每 5 秒失败重试。需要串流时在 Niri 会话里手动
+    # `systemctl --user start sunshine`；服务停止时自动断开 DP-1。
+    autoStart = false;
     # wlr 捕获走 Niri 的 Wayland 协议，不需要 CAP_SYS_ADMIN。
     # openFirewall 会连带放行 TCP 47990（Web UI）；这里改为只开 Moonlight 的
     # 固定端口（base 47989），Web UI 仅本机访问。
@@ -221,6 +293,15 @@ in
   # 目录，不污染全局环境。
   systemd.user.services.sunshine = {
     environment.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
-    serviceConfig.ExecStartPre = [ "${requireDp1}" ];
+    # 顺序：确认 Niri 会话 → 强制连接 DP-1 → 等待 Niri 按目标模式启用。
+    # 启动失败（含未在 Niri 会话）时 ExecStopPost 也会把 DP-1 关掉。
+    serviceConfig = {
+      ExecStartPre = [
+        "${requireNiri}"
+        "${dp1Ctl} on"
+        "${waitForDp1}"
+      ];
+      ExecStopPost = [ "${dp1Ctl} off" ];
+    };
   };
 }

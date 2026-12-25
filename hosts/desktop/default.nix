@@ -47,8 +47,9 @@
       }
       {
         # Sunshine/Moonlight 的虚拟平板输出：DP-1 没有物理面板，由
-        # sunshine.nix 用合成 EDID + video=DP-1:e 强制连接。EDID 首选模式
-        # 即 2800x1752@120，这里显式钉住以免 niri 自动挑到别的模式。
+        # sunshine.nix 配合成 EDID，并在 Sunshine 服务启动时写 sysfs 强制连接、
+        # 停止时断开（平时不常驻）。EDID 首选模式即 2800x1752@120，这里显式
+        # 钉住以免 niri 自动挑到别的模式。
         # scale 2.0：2800x1752 按 2x 缩放后逻辑面积约 1400x876，界面大小与平板
         # 握持距离相称。xwayland-satellite 按所有输出里最小的 scale 给 X11 应用，
         # 最小值由 DP-3 的 1.2 决定，DP-1 取 2.0 不影响它。wlr 捕获的是输出缓冲

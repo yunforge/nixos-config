@@ -16,10 +16,13 @@ sudo reboot
 ```
 
 DP-1 的 EDID 由内核参数 `drm.edid_firmware=DP-1:edid/sunshine-tablet.bin` 指定，
-`video=DP-1:e` 强制启用连接器；同一份 EDID 文件也通过
-`boot.initrd.extraFirmwarePaths` 放进 initrd。两者都需要重启生效。
+同一份 EDID 文件也通过 `boot.initrd.extraFirmwarePaths` 放进 initrd，两者都需要重启
+生效。开机不再用 `video=DP-1:e` 常开连接器：DP-1 平时保持断开、对桌面不可见，
+只在 Sunshine 服务启动时由服务写 `/sys/class/drm/card*-DP-1/status` 强制连接，
+停止时写 `off` 断开；该 status 由 udev 规则交给主用户写入，不需要 sudo。
 
-只改 Sunshine 的捕获 / 编码配置不需要重启：`nixos-rebuild switch` 后重启用户服务：
+只改 Sunshine 的捕获 / 编码配置不需要重启：`nixos-rebuild switch` 后重启已运行的
+用户服务：
 
 ```bash
 systemctl --user restart sunshine
@@ -27,6 +30,20 @@ systemctl --user restart sunshine
 
 `capture=wlr`、`encoder=nvenc` 是固定配置；实际编码格式与帧率由客户端协商和主机
 负载决定。
+
+## 手动启动
+
+Sunshine 用户服务不随 `graphical-session.target` 自动启动：Plasma 会话没有
+`NIRI_SOCKET`，自动启动只会每 5 秒失败重试。需要串流时在 Niri 会话里手动启动：
+
+```bash
+systemctl --user start sunshine
+systemctl --user stop sunshine
+```
+
+启动前会先确认 Niri 会话与 IPC 可用，再强制连接 DP-1 并等待它按目标模式出现在
+Niri 中；停止或启动失败时会把 DP-1 断开。未在 Niri 会话中启动会立即失败，且不会
+留下虚拟屏。
 
 ## 会话与输出
 
@@ -36,9 +53,11 @@ systemctl --user restart sunshine
 - Sunshine 固定 `capture=wlr`、`encoder=nvenc`、`output_name=DP-1`。wlr 捕获不需要
   `CAP_SYS_ADMIN`；NVENC 需要 `libcuda.so.1`，用户服务注入
   `LD_LIBRARY_PATH=/run/opengl-driver/lib`。
-- 启动守卫读取 `NIRI_SOCKET` 指向的 Niri IPC（`niri msg -j outputs`）：DP-1 必须
-  已启用且当前模式为 2800x1752@120000（允许 ±1Hz），否则服务失败。Desktop 应用在
-  每次开流前再检查一次；IPC 不可用时直接失败，不回退 sysfs。
+- 服务启动时先写 `status=on` 强制连接 DP-1（DRM 按 `drm.edid_firmware` 回退加载
+  合成 EDID 并发出 hotplug），随后启动守卫读取 `NIRI_SOCKET` 指向的 Niri IPC
+  （`niri msg -j outputs`）并轮询等待：DP-1 必须已启用且当前模式为
+  2800x1752@120000（允许 ±1Hz），否则服务失败并断开 DP-1。Desktop 应用在每次
+  开流前再检查一次；IPC 不可用时直接失败，不回退 sysfs。
 
 ## 系统托盘
 
@@ -46,7 +65,8 @@ systemctl --user restart sunshine
 
 ## 首次设置
 
-1. 在 Niri 下执行 `niri msg outputs`，确认 DP-1 为 2800x1752@120Hz。
+1. 在 Niri 下执行 `systemctl --user start sunshine`，再运行 `niri msg outputs`，
+   确认 DP-1 为 2800x1752@120Hz。
 2. 本机打开 <https://localhost:47990>。Web UI 只允许本机
    （`origin_web_ui_allowed = "pc"`），防火墙未放行 47990。
 3. 设置 Web UI 用户名 / 密码。配对时 Moonlight 显示 PIN，在 Sunshine Web UI 的
