@@ -75,6 +75,41 @@ stdenvNoCC.mkDerivation {
         '            id: clockShadow
                 opacity: 0'
 
+    # 上游主题 QML 的 Qt 6 运行告警：未配置项直接赋值 undefined、Connections
+    # 旧信号语法、登录按钮作为布局子项却用 anchors、无键盘布局时取 longName；
+    # P5Support 的 keystate 引擎已废弃，改用 Breeze 同款 KeyboardIndicator。
+    substituteInPlace "$dest/Input.qml" \
+      --replace-fail 'font.family: config.font' \
+        'font.family: config.font || "Noto Sans"'
+
+    substituteInPlace "$dest/KeyboardButton.qml" \
+      --replace-fail \
+        'keyboard.layouts[currentIndex].longName' \
+        '(keyboard.layouts[currentIndex]?.longName ?? "")'
+
+    substituteInPlace "$dest/Login.qml" \
+      --replace-fail \
+        'config.PasswordFieldPlaceholderText == "Password" ?' \
+        'config.PasswordFieldPlaceholderText === undefined || config.PasswordFieldPlaceholderText == "Password" ?' \
+      --replace-fail \
+        'config.PasswordFieldCharacter == "" ?' \
+        'config.PasswordFieldCharacter === undefined || config.PasswordFieldCharacter == "" ?' \
+      --replace-fail 'onLoginFailed: {' \
+        'function onLoginFailed() {' \
+      --replace-fail 'id: loginButton' \
+        'id: loginButton''\n            parent: passwordBox'
+
+    substituteInPlace "$dest/Main.qml" \
+      --replace-fail \
+        'import org.kde.plasma.plasma5support 2.0 as P5Support' \
+        'import org.kde.plasma.private.keyboardindicator as KeyboardIndicator' \
+      --replace-fail \
+        '    P5Support.DataSource {''\n            id: keystateSource''\n            engine: "keystate"''\n            connectedSources: "Caps Lock"''\n        }' \
+        '    KeyboardIndicator.KeyState {''\n            id: capsLockState''\n            key: Qt.Key_CapsLock''\n        }' \
+      --replace-fail \
+        'keystateSource.data["Caps Lock"]["Locked"]' \
+        'capsLockState.locked'
+
     # 本地 QML 类型：补上 Plasma 6.8 已移除的 VirtualKeyboardLoader
     install -m644 ${../sddm-virtualkeyboard}/VirtualKeyboardLoader.qml \
       ${../sddm-virtualkeyboard}/VirtualKeyboard_wayland.qml "$dest/"
