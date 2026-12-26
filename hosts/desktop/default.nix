@@ -98,6 +98,9 @@
     ];
   };
 
+  # S4 使用 platform 写盘后无人操作会自行唤醒，暂未定位到具体设备，改用 shutdown（写盘后关机，保留原会话恢复）。
+  systemd.sleep.settings.Sleep.HibernateMode = "shutdown";
+
   # Plasma6 模块以 mkDefault 打开了 geoclue2，但本机不使用定位：
   # 系统 geoclue.service 从未被激活，只剩 geoclue-agent 用户单元空转。
   # 普通赋值覆盖上游 mkDefault；代价是依赖定位的部件（如天气）不可用。
