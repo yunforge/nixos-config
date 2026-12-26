@@ -352,3 +352,22 @@
              crate::shared::theme::opaque_panel(window.appearance())
          } else {
              transparent_black()
+--- a/src/features/popup/view.rs
++++ b/src/features/popup/view.rs
+@@ -1013,7 +1013,15 @@
+             .flex_col()
+             .gap(px(GAP))
+             .p(px(PAD))
+-            .rounded(px(crate::platform::CORNER_RADIUS as f32))
++            .rounded(px(
++                if std::env::var("XDG_CURRENT_DESKTOP")
++                    .is_ok_and(|desktop| desktop.split(':').any(|name| name == "KDE"))
++                {
++                    0.
++                } else {
++                    crate::platform::CORNER_RADIUS as f32
++                },
++            ))
+             .border_1()
+             .border_color(p.border)
+             .bg(p.card)

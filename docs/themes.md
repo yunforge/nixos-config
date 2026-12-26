@@ -97,7 +97,11 @@ Nix 值。因此这里只声明“Nix 默认不渲染应用主题”，不能假
 - 窗饰：`WhiteSur-opaque`（KWin `org.kde.kwin.aurorae`），四角直角（仓库修补
   `decoration.svg` 去掉上游圆角）、可见底边与原生投影
 - GTK 窗口（CSD）：`themes/square-corners.css` 把 WhiteSur-GTK 的窗口圆角覆盖为
-  直角（菜单与提示气泡保留圆角）
+  直角（菜单与提示气泡保留圆角）；文件不能使用 `!important`（GTK CSS 不支持，
+  会被解析器丢弃）。Plasma 主机另将同一文件部署到 `~/.config/gtk-3.0/`，激活时
+  向用户 `gtk-3.0/gtk.css` 末尾幂等追加 `@import "square-corners.css";`（原内容
+  保留、不跟随符号链接）——Zen、Zotero 实测只改主题包 CSS 无法覆盖其自绘上角，
+  追加后才四角全直角
 - 窗口按钮：`ButtonsOnLeft=`、`ButtonsOnRight=IAX`（最小化 / 最大化 / 关闭在右）
 - 配色：`plasma-apply-colorscheme WhiteSur`；桌面主题：`plasma-apply-desktoptheme WhiteSur-alt`（黑字浅色变体）
 - 应用风格：`kdeglobals [KDE] widgetStyle=kvantum`，Kvantum 主题 `WhiteSur`；

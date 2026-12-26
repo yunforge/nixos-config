@@ -1,5 +1,7 @@
 /* 仓库补丁：KDE 下所有窗口四角直角（themes/default.nix 与 variants.nix 引用）。
- * 只改窗口外框与贴边容器；按钮、输入框、菜单与提示气泡的圆角保留。 */
+ * 只改窗口外框与贴边容器；按钮、输入框、菜单与提示气泡的圆角保留。
+ * 注意：GTK CSS 不支持 !important（解析时整条声明被丢弃并报 Junk at end of value），
+ * 因此这里只用普通声明，靠更具体的选择器与追加在主题 CSS 末尾覆盖 WhiteSur。 */
 
 /* 外层窗口装饰：普通窗口与对话框；菜单/提示气泡（popup/tooltip）保持圆角。 */
 window:not(.popup):not(.tooltip) decoration,
@@ -11,7 +13,7 @@ window.background.csd.unified > decoration,
 window.background.csd.unified > decoration-overlay,
 messagedialog.csd decoration,
 terminal-window decoration {
-  border-radius: 0 !important;
+  border-radius: 0;
 }
 
 /* 标题栏/头部栏与窗口顶部直角对齐。 */
@@ -30,8 +32,8 @@ window separator:first-child + headerbar:backdrop,
 workbench.csd > stack.titlebar:not(headerbar) headerbar,
 workbench.csd > stack.titlebar:not(headerbar) headerbar:first-child,
 workbench.csd > stack.titlebar:not(headerbar) headerbar:last-child {
-  border-top-left-radius: 0 !important;
-  border-top-right-radius: 0 !important;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 /* 窗口内容底部与窗口底角对齐（去掉 WhiteSur 为圆角装饰保留的 12px 底角）。 */
@@ -58,10 +60,10 @@ window#gnome-system-monitor.background.csd > box.vertical > stack,
 window.background > box.vertical box.horizontal list.categories,
 window.background.csd list.tweak-categories,
 window.background.csd > leaflet > box > scrolledwindow > viewport > list.navigation-sidebar {
-  border-radius: 0 !important;
+  border-radius: 0;
 }
 
 /* GTK4 WhiteSur 的 Chromium 标题栏。 */
 window.background.chromium headerbar.header-bar.titlebar {
-  border-radius: 0 !important;
+  border-radius: 0;
 }

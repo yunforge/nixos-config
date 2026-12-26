@@ -10,6 +10,19 @@ let
   # nixpkgs 已固定 Electron 版本，无需 override。
   obsidian = pkgs.obsidian;
 
+  # 思源默认经 Electron 绘制窗口圆角，KDE 下改为直角；其他会话保持默认。
+  # 上游支持配置关闭圆角后移除本覆盖。
+  siyuanSquare = (pkgs.siyuan.override { electron = pkgs.electron_43; }).overrideAttrs (
+    _: previousAttrs: {
+      postInstall = (previousAttrs.postInstall or "") + ''
+        substituteInPlace $out/share/siyuan/resources/app/electron/main.js \
+          --replace-fail \
+            'new BrowserWindow({' \
+            'new BrowserWindow({ ...(process.env.XDG_CURRENT_DESKTOP?.split(":").includes("KDE") ? { roundedCorners: false } : {}),'
+      '';
+    }
+  );
+
   # 关闭 Obsidian 内置更新器：它会下载新版 asar 并优先加载，绕过 nixpkgs
   # 的打包改动。三处替换分别禁用更新开关与启动时的已下载 asar 优先分支；
   # 升级统一走 nixpkgs。
@@ -38,7 +51,7 @@ myLib.guiAppModule config "productivity" "启用生产力应用（笔记、文�
     xmind
     # Electron 45 的 clipboard.readText() 改为 Promise，思源 3.8.2 仍同步调用；
     # 固定到实测通过的 Electron 43。根因与移除条件见 docs/quirks.md。
-    (siyuan.override { electron = pkgs.electron_43; }) # 笔记软件
+    siyuanSquare # 笔记软件
     obsidianNoUpdater # 笔记软件（pkgs.obsidian 关掉内置更新器，见上方 let 块）
     typora # markdown 编辑器
   ];

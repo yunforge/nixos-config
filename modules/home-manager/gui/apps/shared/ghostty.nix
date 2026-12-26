@@ -17,7 +17,7 @@ let
   guiCfg = config.myHome.gui;
 
   # 仅 KDE 会话换成 GTK 暗色客户端标题栏（WhiteSur-opaque 窗饰 SVG 写死白色），
-  # 并用一行 CSS 维持直角（GTK4 忽略全局 square-corners.css）。其他会话不注入。
+  # 并保留一行 CSS 维持直角（GTK4 也会加载全局 square-corners.css）。其他会话不注入。
   kdeSquareCorners = pkgs.writeText "ghostty-kde-square-corners.css" ''
     window.background.csd { border-radius: 0; }
   '';

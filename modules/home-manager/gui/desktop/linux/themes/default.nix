@@ -10,6 +10,7 @@
 let
   cfg = config.myHome.gui.themes;
   desktopCfg = config.myHome.desktop;
+  plasmaEnabled = osConfig.services.desktopManager.plasma6.enable;
 
   # WhiteSur-GTK 的窗口是客户端装饰，圆角写在其 gtk-3.0 入口 CSS 导入的
   # gresource 里；KWin 窗饰只影响服务端装饰窗口。这里在主题包的 gtk.css /
@@ -93,6 +94,35 @@ in
       "gtk-4.0/gtk.css".force = true;
       "Kvantum/kvantum.kvconfig".force = true;
     };
+
+    # Plasma 下 Zen / Zotero 自绘窗口上角，仅主题包 CSS 覆盖不到；把它们也要
+    # 用的 square-corners.css 放到用户 GTK3 目录，并在激活时向用户 gtk.css
+    # 末尾追加导入。不把 gtk.css 交给 HM 接管（原文件内容与归属不变）。
+    xdg.configFile."gtk-3.0/square-corners.css" = lib.mkIf plasmaEnabled {
+      source = ./square-corners.css;
+    };
+
+    home.activation.gtk3SquareCorners = lib.mkIf plasmaEnabled (
+      lib.hm.dag.entryAfter [ "linkGeneration" "kdeAppearance" ] ''
+        gtkCss=${lib.escapeShellArg "${config.xdg.configHome}/gtk-3.0/gtk.css"}
+        importLine='@import "square-corners.css";'
+
+        # 不跟随符号链接（包括悬空链接）追加，避免写到别处或经悬空链接新建目标。
+        if [ -L "$gtkCss" ] || [ -d "$gtkCss" ]; then
+          echo "gtk3-square-corners: $gtkCss 是符号链接或目录，跳过追加" >&2
+        elif grep -qxF "$importLine" "$gtkCss" 2>/dev/null; then
+          :
+        elif [[ -v DRY_RUN ]]; then
+          echo "would append $importLine to $gtkCss"
+        else
+          mkdir -p "$(dirname "$gtkCss")"
+          if [ -s "$gtkCss" ] && [ -n "$(tail -c 1 "$gtkCss")" ]; then
+            printf '\n' >> "$gtkCss"
+          fi
+          printf '%s\n' "$importLine" >> "$gtkCss"
+        fi
+      ''
+    );
 
     # XWayland 应用（Steam 等）的光标查找路径是 ~/.local/share/icons，
     # gtk.cursorTheme 只写 gsettings、不落地主题文件到该路径，

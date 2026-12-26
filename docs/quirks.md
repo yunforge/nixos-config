@@ -60,8 +60,8 @@
 - **WhiteSur-kde 快照缺注销界面**：nixpkgs 钉的版本早于上游加入 `contents/logout` 的提交；`pkgs/whitesur-kde` 将 `src` 覆写为含该目录的 `cf4df59` 快照（`unstable-2026-08-07`）。**移除条件**：nixpkgs 的 whitesur-kde 升到该快照之后。
 - **WhiteSur 注销界面白字压浅色桌面**：上游 `Logout.qml` 用浅色壁纸且文字为 Kirigami 近白色；`kde-appearance.nix` 在背景 `Image` 后插入 `black`/0.62 遮罩。**移除条件**：上游自带可读的深色背景。
 - **WhiteSur 默认桌面主题是白字版**：默认 `WhiteSur` 是白字/深色变体，配浅色配色后系统菜单白字压白底；`kde-appearance.nix` 只应用黑字 `WhiteSur-alt`，配色仍用 `WhiteSur`。**移除条件**：上游默认主题跟随配色方案。
-- **KDE 下窗口四角直角**：上游 `WhiteSur-opaque` 四角是 12px 圆角（`sharp` 也只直底角），WhiteSur-GTK 的 CSD 圆角写在 gresource CSS 里；`kde-appearance.nix` 安装后用 `pkgs/whitesur-kde/square-corners.py` 替换 `WhiteSur-opaque/decoration.svg` 的圆角路径，`themes/square-corners.css` 追加到 GTK3 主题 CSS 与 GTK4 用户 CSS。**移除条件**：上游提供四角直角窗饰变体且 GTK 主题可由配置关闭窗口圆角。
-- **KDE 下 Ghostty 标题栏白底与圆角**：`WhiteSur-opaque` 窗饰 SVG 写死白色；`ghostty.nix` 包装原包，仅在 `XDG_CURRENT_DESKTOP` 含 `KDE` 时前置暗色 GTK 客户端标题栏参数，并用 `--gtk-custom-css` 单独给 `window.background.csd` 设 0 圆角（GTK4 忽略全局 `square-corners.css`）。**移除条件**：窗饰提供暗色变体且 GTK 主题可由配置关闭窗口圆角。
+- **KDE 下窗口四角直角**：上游 `WhiteSur-opaque` 四角是 12px 圆角（`sharp` 也只直底角），WhiteSur-GTK 的 CSD 圆角写在 gresource CSS 里；`kde-appearance.nix` 安装后用 `pkgs/whitesur-kde/square-corners.py` 替换 `WhiteSur-opaque/decoration.svg` 的圆角路径，`themes/square-corners.css` 追加到 GTK3 主题 CSS 与 GTK4 用户 CSS；Plasma 主机另将同文件放到 `~/.config/gtk-3.0/` 并在激活时向用户 `gtk.css` 末尾幂等追加 `@import "square-corners.css";`（Zen/Zotero 自绘上角实测仅靠主题包 CSS 覆盖不到；原内容保留，不跟随符号链接）。GTK CSS 不支持 `!important`（解析器报 `Junk at end of value` 并丢弃整条声明，导致 GTK3/4 窗口圆角失效），该文件只用普通声明覆盖。**移除条件**：上游提供四角直角窗饰变体且 GTK 主题可由配置关闭窗口圆角。
+- **KDE 下 Ghostty 标题栏白底与圆角**：`WhiteSur-opaque` 窗饰 SVG 写死白色；`ghostty.nix` 包装原包，仅在 `XDG_CURRENT_DESKTOP` 含 `KDE` 时前置暗色 GTK 客户端标题栏参数，并用 `--gtk-custom-css` 单独给 `window.background.csd` 设 0 圆角（GTK4 也会加载全局 `square-corners.css`，此前因 `!important` 被丢弃而失效，现仍保留独立覆盖）。**移除条件**：窗饰提供暗色变体且 GTK 主题可由配置关闭窗口圆角。
 - **Kvantum 全局样式让 Kirigami/QML 白字压白底**：HM 的 `qt.style.name` 会导出全局 `QT_STYLE_OVERRIDE=kvantum`；`themes/default.nix` 将其设为 `null`，niri 使用 `QT_QPA_PLATFORMTHEME=gtk3`。Plasma 侧由 `kde-appearance.nix` 写 `kdeglobals [KDE] widgetStyle=kvantum` 并配 WhiteSur 浅色。**移除条件**：Kvantum 修复 Kirigami 配色，或删除 Kvantum 主题栈。
 - **系统设置底部露出半透明毛玻璃**：上游 WhiteSur 的 Kvantum 主题默认 `translucent_windows=true`、`reduce_window_opacity=25`、`blurring=true`，Qt Widgets 窗口（系统设置底部未铺背景的按钮栏）会透出 KWin 模糊；`kde-appearance.nix` 安装时把全部 `WhiteSur*.kvconfig` 的这三项改为 `false`/`0`/`false`，保留 `popup_blurring`。**移除条件**：上游提供 opaque 的 Kvantum 变体，或仓库换掉 WhiteSur 应用风格。
 - **Qt SVG 反复告警无效引用**：上游 WhiteSur-kde 的 `Kvantum/WhiteSur/{WhiteSur,WhiteSurLiquid}.svg` 中 `use2412` 指向不存在的 `#path2410`（前一节点已改名 `#menubaritem-pressed-top`，同偏移的 `menubaritem-pressed-bottom` 也指向它），WhiteSur 图标主题 `src/apps/scalable/preferences-system.svg` 的椭圆填充引用不存在的 `radialGradient2005`（无对应渐变定义）；`kde-appearance.nix` installPhase 精确把前者改为 `#menubaritem-pressed-top`，`overlays/default.nix` 的 postPatch 把后者改为 `none`（不凭空造色，保留其余变体与图标缓存）。**移除条件**：上游修复这些 SVG 引用后删除补丁。
@@ -78,6 +78,7 @@
 - **Noctalia 窗口截图在 niri 上不可用**：需要 `ext-image-copy-capture-v1` 与 `ext-foreign-toplevel-image-capture-source-manager-v1`，niri 26.04 未实现；`niri-screenshot-window` 先用 niri 自带 `screenshot-window` 截到临时文件，再交给 Noctalia 标注器。**移除条件**：niri 实现上述协议。
 - **mpv 窗口被撑成视频宽高比**：默认 `keepaspect-window=yes` 会让 niri 按视频比例放大窗口；`mpv.conf` 设 `keepaspect-window=no`，窗口保持 niri 给的尺寸并在内部留黑边。**移除条件**：niri 约束窗口高度，或 mpv 提供仅收缩选项。
 - **思源 3.8.2 在 Electron 45 下网页粘贴无反应**：Electron 45 将 `clipboard.readText()` 改为 Promise，思源仍同步调用；网页同时提供 HTML+文本时正文 Ctrl+V 无反应。`productivity.nix` 包级 override 固定到实测通过的 `electron_43`。**移除条件**：思源适配 Electron 45 的异步剪贴板 API。
+- **思源在 KDE 下窗口四角仍是圆角**：圆角由思源/Electron 自绘，KDE 窗饰无法覆盖；`productivity.nix` 在 `main.js` 的 `new BrowserWindow` 注入仅在 `XDG_CURRENT_DESKTOP` 含 `KDE` 时的 `roundedCorners: false`。**移除条件**：思源提供配置关闭窗口圆角。
 - **Obsidian 内置更新器黑屏**：更新器下载的 asar 优先于 store 版本加载，绕过 nixpkgs 补丁并与旧 V8 Code Cache 混用，渲染进程报 `webFrame is not a function`；`productivity.nix` 关闭 `disable` 初值与赋值，并去掉启动时优先加载下载 asar 的分支。升级只走 nixpkgs。**移除条件**：nixpkgs 提供关闭更新器的打包开关。
 - **Pulse 的 App 图标按 `/proc/<pid>/exe` basename 查表**：Nix wrap 改名后 Ghostty、CLion、Zen、Typora、腾讯会议以及无桌面条目的 niri、Noctalia、FlClashCore、magpie-bun 全变成齿轮；`utilities.nix` 用 `NoDisplay=true` 的 `pulse-alias-*` 条目补齐查表。**移除条件**：Pulse 改按 `app_id` / `StartupWMClass` 或进程名回退。
 - **预编译 Go 包不能用默认 patchelf**：pulse 与 dalibre 使用 `patchelfUnstable`，否则 PHDR/DYNAMIC 被挪进只读 `PT_LOAD`，启动在 `dl_main` 段错误。**移除条件**：nixpkgs 默认 patchelf 升到 0.18+。
@@ -96,6 +97,7 @@
 - **Moonlight 在黑边仍捕获键盘**：绝对鼠标模式下上游把 letterbox 当捕获区；`pkgs/moonlight-qt/video-keyboard.patch` 将捕获限制在视频区域。**移除条件**：上游修复后可移除补丁并恢复 `pkgs.moonlight-qt`。
 - **Transel 原生 Wayland 窗口的快捷键失效**：应用内全局热键只有 X11 后端；`pkgs/transel/wayland-actions.patch` 提供 `transel --action translate|input|ocr|settings`，由 Niri 绑定调用。**移除条件**：上游支持 Wayland 热键或提供等效动作接口。
 - **Transel 翻译弹窗在 Niri 下偏移**：GPUI 会把 Floating 窗口附着到焦点设置窗口（隔离实测水平偏移 304px）；`pkgs/transel/wayland-actions.patch` 的 `window.rs` 部分对 Niri 会话改用 `WindowKind::Normal` 并保留专用标题 `Transel 翻译`，Niri 依据该标题浮动居中。**移除条件**：上游能让 Niri 独立识别无父窗口的翻译弹窗。
+- **Transel 翻译卡片在 KDE 下四角仍是圆角**：卡片圆角由 GPUI 按 `CORNER_RADIUS` 固定自绘 12px，KDE 窗饰无法覆盖；`pkgs/transel/wayland-actions.patch` 的 `view.rs` 部分仅在 `XDG_CURRENT_DESKTOP` 冒号列表含 `KDE` 时把该卡片圆角设为 0，其他会话维持原值。**移除条件**：Transel 提供关闭窗口圆角的配置或跟随桌面直角设置。
 
 ## 字体、工具链与嵌入式
 
