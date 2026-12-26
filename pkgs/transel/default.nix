@@ -45,7 +45,10 @@ rustPlatform.buildRustPackage {
   };
 
   cargoHash = "sha256-6+A6rOiol6YiDb6HYUpf0fFUWFwpBxh/LZpMJlBOOCA=";
-  patches = [ ./wayland-actions.patch ];
+  patches = [
+    ./wayland-actions.patch
+    ./onnxruntime-symlink.patch
+  ];
 
   # 字体单测在 fixup 前运行，preCheck 用 LD_LIBRARY_PATH 让测试程序找到 dlopen 的 fontconfig。
   preCheck = ''

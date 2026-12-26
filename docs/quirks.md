@@ -101,6 +101,7 @@
 - **Transel 原生 Wayland 窗口的快捷键失效**：应用内全局热键只有 X11 后端；`pkgs/transel/wayland-actions.patch` 提供 `transel --action translate|input|ocr|settings`，由 Niri 绑定调用。**移除条件**：上游支持 Wayland 热键或提供等效动作接口。
 - **Transel 翻译弹窗在 Niri 下偏移**：GPUI 会把 Floating 窗口附着到焦点设置窗口（隔离实测水平偏移 304px）；`pkgs/transel/wayland-actions.patch` 的 `window.rs` 部分对 Niri 会话改用 `WindowKind::Normal` 并保留专用标题 `Transel 翻译`，Niri 依据该标题浮动居中。**移除条件**：上游能让 Niri 独立识别无父窗口的翻译弹窗。
 - **Transel 翻译卡片在 KDE 下四角仍是圆角**：卡片圆角由 GPUI 按 `CORNER_RADIUS` 固定自绘 12px，KDE 窗饰无法覆盖；`pkgs/transel/wayland-actions.patch` 的 `view.rs` 部分仅在 `XDG_CURRENT_DESKTOP` 冒号列表含 `KDE` 时把该卡片圆角设为 0，其他会话维持原值。**移除条件**：Transel 提供关闭窗口圆角的配置或跟随桌面直角设置。
+- **Transel 下载本地 OCR 引擎报「解压后未找到 libonnxruntime.so」**：官方归档里 `libonnxruntime.so` 是指向 `libonnxruntime.so.1.24.2` 的符号链接，`ort_runtime.rs` 复制同目录库时按 `file_type` 过滤跳过了符号链接；`pkgs/transel/onnxruntime-symlink.patch` 在循环后直接跟随链接复制主库为目标文件名。**移除条件**：上游修复符号链接的复制逻辑。
 
 ## 字体、工具链与嵌入式
 
