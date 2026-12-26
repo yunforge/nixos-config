@@ -20,6 +20,21 @@ let
     fi
     exec ${config.i18n.inputMethod.package}/bin/fcitx5
   '';
+
+  # DrKonqi 6.8.4 的两个用户单元在默认依赖之外又写了反向 After：
+  # cleanup.timer 默认 Before=timers.target 却带 After=timers.target；
+  # sentry-postman.path 默认 Before=paths.target，却带 After=default.target
+  #（default.target → basic.target → paths.target），停机时形成排序环。
+  # drop-in 只能追加不能删依赖，故复制包内完整 unit 并只删掉该 After 行，
+  # 经 systemd.packages 放进 /etc/systemd/user（优先于 profile 的
+  # /run/current-system/sw/share/systemd/user）；PartOf/WantedBy 与
+  # plasma-core.target.wants 链接仍由原包提供。
+  drkonqiUserUnits = pkgs.runCommand "drkonqi-systemd-user-units" { } ''
+    install -Dm644 ${pkgs.kdePackages.drkonqi}/share/systemd/user/drkonqi-coredump-cleanup.timer $out/lib/systemd/user/drkonqi-coredump-cleanup.timer
+    sed -i '/^After=timers\.target$/d' $out/lib/systemd/user/drkonqi-coredump-cleanup.timer
+    install -Dm644 ${pkgs.kdePackages.drkonqi}/share/systemd/user/drkonqi-sentry-postman.path $out/lib/systemd/user/drkonqi-sentry-postman.path
+    sed -i '/^After=default\.target$/d' $out/lib/systemd/user/drkonqi-sentry-postman.path
+  '';
 in
 {
   options.mySystem.desktop.plasma.enable = lib.mkEnableOption "KDE Plasma 6 桌面环境";
@@ -152,5 +167,33 @@ in
       overrideStrategy = "asDropin";
       partOf = [ "plasma-workspace.target" ];
     };
+
+    # 覆盖 DrKonqi 的 timer/path 单元以消除关闭排序环（见 drkonqiUserUnits）。
+    systemd.packages = [ drkonqiUserUnits ];
+
+    # 上游 kde-portals.conf 未声明 Lockdown 实现，xdg-desktop-portal 匹配到
+    # gtk 时会记 last-resort fallback。保留上游文件全部设置，仅在缺少该键时
+    # 于 [preferred] 精确增补一行；不改全局默认后端，也不影响 niri。
+    environment.etc."xdg/xdg-desktop-portal/kde-portals.conf".source =
+      pkgs.runCommand "kde-portals.conf" { }
+        ''
+          src=${pkgs.kdePackages.plasma-workspace}/share/xdg-desktop-portal/kde-portals.conf
+          if grep -qE '^[[:space:]]*org\.freedesktop\.impl\.portal\.Lockdown[[:space:]]*=' "$src"; then
+            cp "$src" "$out"
+          else
+            awk '
+              /^\[/ {
+                if ($0 == "[preferred]" && !inserted) {
+                  print
+                  print "org.freedesktop.impl.portal.Lockdown=gtk"
+                  inserted = 1
+                  next
+                }
+              }
+              { print }
+              END { if (!inserted) exit 1 }
+            ' "$src" > "$out"
+          fi
+        '';
   };
 }

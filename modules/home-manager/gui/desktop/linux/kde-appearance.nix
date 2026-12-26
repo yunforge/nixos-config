@@ -143,10 +143,15 @@ let
     # store 里的文件是只读的，覆盖 logout 前先给副本加写权限。
     chmod -R u+w $out/contents/logout
     cp -r ${pkgs.whitesur-kde.src}/plasma/look-and-feel/com.github.vinceliuice.WhiteSur/contents/logout/. $out/contents/logout/
-    # WhiteSur 的 Logout.qml 把 Breeze 原本的 black 0.85 深色遮罩换成了浅色壁纸
-    # Image（opacity 0.6，且该相对路径在精简包里失效），注销/关机界面的 Complementary
-    # 近白文字就压在浅色模糊桌面上看不清。这里补回一层深色遮罩，保证任意壁纸下可读。
-    ${pkgs.perl}/bin/perl -0777 -i -pe 's/(\n        opacity: 0\.6\n    \}\n)(\n    MouseArea \{)/$1\n    \/\/ 仓库补丁(kde-appearance.nix)：WhiteSur 注销界面用 Complementary 配色(近白文字)，\n    \/\/ 实际背景是实时桌面的模糊截图，浅色壁纸下白字压浅底不清。加一层深色遮罩保证可读；\n    \/\/ 对应上游 Breeze Logout.qml 的 black 0.85 遮罩（WhiteSur 把它换成了浅色壁纸图）。\n    Rectangle {\n        anchors.fill: parent\n        color: "black"\n        opacity: 0.62\n    }\n$2/' $out/contents/logout/Logout.qml
+    # WhiteSur 的 Logout.qml 根项绑定了不存在的 screenGeometry（尺寸由 logout-greeter
+    # 控制），会反复报 ReferenceError；精确删掉这两行绑定。
+    substituteInPlace $out/contents/logout/Logout.qml \
+      --replace-fail $'    height: screenGeometry.height\n    width: screenGeometry.width\n' ""
+    # 上游把 Breeze 原本的 black 遮罩换成了浅色壁纸 Image（opacity 0.6，且该相对
+    # 路径在精简后的 shell 包里不存在），注销/关机界面的 Complementary 近白文字
+    # 就压在浅色模糊桌面上看不清。直接把无效 Image 整块替换为 black/0.62 遮罩。
+    substituteInPlace $out/contents/logout/Logout.qml \
+      --replace-fail $'    Image {\n        id: backgroundImage\n        height: parent.height\n        width: parent.width\n        fillMode: Image.PreserveAspectCrop\n        source: "../../../../../wallpapers/WhiteSur-light/contents/images/3840x2160.jpg"\n        opacity: 0.6\n    }' $'    // 仓库补丁(kde-appearance.nix)：WhiteSur 注销界面用 Complementary 配色（近白文字），\n    // 上游浅色壁纸 Image 的相对路径在 shell 包里不存在；这里换成深色遮罩，\n    // 对应 Breeze Logout.qml 的 black 遮罩（WhiteSur 改为 0.62 以保留桌面模糊感）。\n    Rectangle {\n        anchors.fill: parent\n        color: "black"\n        opacity: 0.62\n    }'
   '';
 
   # 仓库声明的 KDE 外观键。只在 rebuild 激活时写一次：
