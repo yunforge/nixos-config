@@ -58,8 +58,8 @@
   xdg-utils,
 }:
 let
-  tag = "v0.6.1";
-  version = "0.6.1";
+  tag = "v0.6.2";
+  version = "0.6.2";
 
   # DT_NEEDED 能解析到的库；autoPatchelfHook 用它们改 RPATH。
   libraries = [
@@ -113,7 +113,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/nsjsv/Bennu/releases/download/${tag}/bennu_${version}-1_amd64.deb";
-    hash = "sha256-s+JGGF9P6lcCZAxYz2+CK/vz7HFaJiMY01dsacL/XpM=";
+    hash = "sha256-kgv9eBM6cAPkT4EgMhq3ZH2eqjMx5zvvOcFslMxIrXs=";
   };
 
   # 没有源码可解包，deb 在 buildPhase 里展开。

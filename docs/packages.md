@@ -26,8 +26,8 @@
 
 | 属性名 | 上游 | 钉法 | 当前钉住 | 消费方 |
 |--------|------|------|----------|--------|
-| `magpie` / `magpie-cli` | [yetone/magpie](https://github.com/yetone/magpie) | tag | `0.1.7214` | `modules/home-manager/gui/apps/linux/utilities.nix`；`magpie-cli` 在 `hosts/wsl/default.nix` |
-| `mcpp-m` | [mcpp-community/mcpp](https://github.com/mcpp-community/mcpp) | release 资产（openkal-bundle tar.gz） | `2026.12.22.3` | `modules/home-manager/dev/languages/cpp.nix` |
+| `magpie` / `magpie-cli` | [yetone/magpie](https://github.com/yetone/magpie) | tag | `0.1.7766` | `modules/home-manager/gui/apps/linux/utilities.nix`；`magpie-cli` 在 `hosts/wsl/default.nix` |
+| `mcpp-m` | [mcpp-community/mcpp](https://github.com/mcpp-community/mcpp) | release 资产（openkal-bundle tar.gz） | `2026.12.26.1` | `modules/home-manager/dev/languages/cpp.nix` |
 | `flclash` | [concord-net/FlClash](https://github.com/concord-net/FlClash) | release 资产（deb） | `0.9.7` | `modules/home-manager/gui/apps/linux/media.nix` |
 | `dalibre` | [djyde/dalibre](https://github.com/djyde/dalibre) | release 资产（tar.gz） | `0.8.0` | `modules/home-manager/gui/apps/linux/productivity.nix` |
 | `pulse` | [egoist/pulse-feedback](https://github.com/egoist/pulse-feedback) | release 资产（tar.gz） | `0.1.31` | `modules/home-manager/gui/apps/linux/utilities.nix` |
@@ -38,13 +38,13 @@
 | `pingfang-sc` | [yunforge/Font-PingFang](https://github.com/yunforge/Font-PingFang) | commit（静态镜像） | `497d8df`（`unstable-2019-10-07`） | `modules/nixos/core/locale.nix`；微信 fontconfig 见 `modules/home-manager/gui/apps/linux/communication.nix` |
 | `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | apt deb | `1.101.68` | `modules/home-manager/gui/apps/linux/browsers.nix` |
 | `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.19.0` | `modules/home-manager/gui/apps/linux/productivity.nix` |
-| `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.11.0` | `modules/home-manager/gui/apps/linux/development.nix` |
+| `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.11.3` | `modules/home-manager/gui/apps/linux/development.nix` |
 | `giligili` | [mengdehong/GiliGili](https://github.com/mengdehong/GiliGili) | release 资产（AppImage，GitHub API digest） | `0.1.24` | `modules/home-manager/gui/apps/linux/media.nix` |
-| `bennu` | [nsjsv/Bennu](https://github.com/nsjsv/Bennu) | release 资产（deb） | `0.6.1` | `modules/nixos/desktop/default.nix` |
+| `bennu` | [nsjsv/Bennu](https://github.com/nsjsv/Bennu) | release 资产（deb） | `0.6.2` | `modules/nixos/desktop/default.nix` |
 | `godwit` | [godwit-email/godwit](https://github.com/godwit-email/godwit) | 官网 deb | `1.49.0` | `modules/home-manager/gui/apps/linux/communication.nix` |
 | `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | 官网 deb | `0.3.1030` | `modules/home-manager/gui/apps/linux/development.nix` |
 | `rscode` | [rokartur/rscode](https://github.com/rokartur/rscode) | release 资产（tar.gz，x64 / arm64） | `1.151.0.5` | `modules/home-manager/gui/apps/linux/development.nix` |
-| `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202612192043` | `modules/home-manager/gui/apps/linux/utilities.nix` |
+| `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202612242221` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1`（`f7d901b`） | `modules/home-manager/gui/apps/linux/utilities.nix`；Niri 动作见 `modules/home-manager/gui/desktop/linux/niri/default.nix` |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `windows-vm-media` | nixpkgs `virtio-win` + WinApps `oem/` | 跟随 flake 输入 | — | `hosts/desktop/default.nix`（desktop 系统闭包），其他主机按需构建并保留独立 GC root（见 [winapps.md](winapps.md)） |
