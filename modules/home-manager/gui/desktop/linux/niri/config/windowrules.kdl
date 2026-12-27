@@ -101,9 +101,9 @@ window-rule {
     match app-id="(?i)^qq$"
     match app-id="(?i)telegram"
     match app-id="(?i)discord"
-    // 查词 / 便签：gnome-text-editor 的实际 app-id 是 org.gnome.TextEditor。
+    // 查词 / 便签：KWrite 的实际 app-id 是 org.kde.kwrite。
     match app-id="(?i)eudic"
-    match app-id=r#"(?i)org\.gnome\.TextEditor"#
+    match app-id=r#"(?i)org\.kde\.kwrite"#
     // 其它：AI 模型选择器 / Anki / 代理 / 磁盘占用图 / 视频客户端。
     // 这些 app-id 需按实测值写，照 .desktop 文件名写会静默不命中。
     match app-id="(?i)magpie"

@@ -40,7 +40,6 @@ myLib.guiAppModule config "utilities" "启用系统工具和实用程序" {
     ddcutil
     file-roller
     papers
-    gnome-text-editor
     pulse # 系统活动监视器（进程 / CPU / 内存 / GPU / 磁盘 / 网络 / 能耗）
     foliate # eBook阅读器
     misterdownloadmanager # 下载管理器（Rust，自维护包，见 pkgs/misterdownloadmanager）
@@ -55,9 +54,9 @@ myLib.guiAppModule config "utilities" "启用系统工具和实用程序" {
     magpie # 各 AI agent 的模型选择器（托盘/窗口版；终端版见 hosts/wsl）
   ];
 
-  # `note <文件>`：用 GNOME 文本编辑器打开；无参数时直接开一个空文档。
+  # `note <文件>`：用 KWrite 记事本打开；无参数时直接开一个空文档。
   # 只在本模块（Linux 桌面工作站）里定义，server / wsl / macbook 不会继承。
-  home.shellAliases.note = "${pkgs.gnome-text-editor}/bin/gnome-text-editor";
+  home.shellAliases.note = "kwrite";
 
   # Pulse 的图标别名条目（为什么需要见上方 let 块注释）：
   # 键 = 运行时 exe 的 basename，值 = 该应用自己的图标名（绝对路径亦可）。

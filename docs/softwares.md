@@ -23,6 +23,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 > 只保留 KWin / plasmashell / systemsettings 等桌面本体，以及 fcitx5 依赖的虚拟键盘组件。
 > 文件管理器改用 Bennu（`Mod+Shift+F`），终端改用 Ghostty
 > （`modules/home-manager/gui/apps/shared/ghostty.nix`，Linux 走 HM 装包）。
+> `kate` 包同时提供 Kate 与 KWrite：排除默认包后重装裁剪版，仅移除 Kate 本体，保留 KWrite 记事本。
 > 要恢复某个 KDE 应用，从该列表里删掉即可。
 
 ## 终端
@@ -45,7 +46,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 
 | 类别 | 软件 |
 |------|------|
-| 编辑器 | Neovim、VSCode（**只装本体**，扩展由 VSCode 自带的 Settings Sync 管理）、RSCode（Rust 重写的 VS Code，`pkgs/rscode`）、Winc（原生 Rust 编辑器，`pkgs/winc`） |
+| 编辑器 | Neovim、VSCode（**只装本体**，扩展由 VSCode 自带的 Settings Sync 管理）、RSCode（Rust 重写的 VS Code，`pkgs/rscode`）、Winc（原生 Rust 编辑器，`pkgs/winc`）、KWrite（记事本） |
 | IDE | JetBrains CLion（打包时补 skiko 渲染库）、Qt Creator |
 | AI 编程 | Claude Code、pi-coding-agent、Codex、herdr |
 | Git | git、lazygit、GeeTree（大型仓库 Git 客户端，`pkgs/geetree`） |
@@ -86,7 +87,6 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | disktree | 磁盘占用树状图（`pkgs/disktree`） |
 | Transel | 划词翻译、截图 OCR 与多接口对照（`pkgs/transel`） |
 | 迅雷 UOS | 下载管理器（nixpkgs `xunlei-uos`，FHS 包装） |
-| gnome-text-editor | 轻量文本编辑器（`note` 别名打开便签） |
 | file-roller | 压缩包管理 |
 | Magpie | 各 AI agent 的模型选择器（带托盘的桌面版，链接 WebKitGTK；自维护包见 `pkgs/magpie`） |
 

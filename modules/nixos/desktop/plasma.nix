@@ -35,6 +35,18 @@ let
     install -Dm644 ${pkgs.kdePackages.drkonqi}/share/systemd/user/drkonqi-sentry-postman.path $out/lib/systemd/user/drkonqi-sentry-postman.path
     sed -i '/^After=default\.target$/d' $out/lib/systemd/user/drkonqi-sentry-postman.path
   '';
+
+  # KDE 的 kate 包同时提供 Kate（高级编辑器）与 KWrite（轻量记事本）。
+  # 只移除 Kate 本体，保留 KWrite 及其依赖的 ktexteditor。
+  kwritePackage = pkgs.kdePackages.kate.overrideAttrs (old: {
+    postInstall = (old.postInstall or "") + ''
+      rm -f "$out/bin/kate" \
+        "$out/share/applications/org.kde.kate.desktop" \
+        "$out/share/metainfo/org.kde.kate.appdata.xml" \
+        "$out"/share/man/man1/kate.1* \
+        "$out"/share/man/*/man1/kate.1*
+    '';
+  });
 in
 {
   options.mySystem.desktop.plasma.enable = lib.mkEnableOption "KDE Plasma 6 桌面环境";
@@ -52,6 +64,7 @@ in
       dolphin # 文件管理器 → Bennu（见 desktop/default.nix）
       dolphin-plugins # 随 Dolphin 一并移除
       baloo-widgets
+      kate # 默认含 Kate 与 KWrite；排除后仅重装 KWrite（见 kwritePackage）
       gwenview # 图片查看 → qView
       okular # 文档/PDF → Papers
       elisa # 音乐播放（仓库不装独立播放器）
@@ -69,6 +82,7 @@ in
     # 默认 spectacle 的 tesseractLanguages = []，没有 tessdata，启动时 Tesseract
     # 报 “API returned no languages / No language data files found”。
     # 排除默认包后只安装带中英文 OCR 数据的同一版本，D-Bus 服务仍来自该包。
+    # kwritePackage 为移除 Kate 后保留的 KWrite 记事本。
     environment.systemPackages = [
       (pkgs.kdePackages.spectacle.override {
         tesseractLanguages = [
@@ -76,6 +90,7 @@ in
           "chi_sim"
         ];
       })
+      kwritePackage
     ];
 
     # plasma6 模块以 `mkDefault true` 打开 programs.kde-pim，会装进 KDE PIM 全家桶

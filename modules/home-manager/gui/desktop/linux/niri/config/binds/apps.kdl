@@ -13,7 +13,7 @@ binds {
     Mod+Shift+S     hotkey-overlay-title="思源笔记"                 { spawn "siyuan"; }
     Mod+Shift+W     hotkey-overlay-title="Typora"                   { spawn "typora"; }
     Mod+Shift+E     hotkey-overlay-title="Godwit 邮件"              { spawn "godwit"; }
-    Mod+Shift+N     hotkey-overlay-title="文本编辑器"               { spawn "gnome-text-editor"; }
+    Mod+Shift+N     hotkey-overlay-title="文本编辑器"               { spawn "kwrite"; }
     Mod+Shift+T     hotkey-overlay-title="Pulse 活动监视器"         { spawn "pulse"; }
     Mod+Shift+M     hotkey-overlay-title="MyGo Music"               { spawn "mygo-music"; }
 
