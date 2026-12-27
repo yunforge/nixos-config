@@ -26,6 +26,7 @@ in
     ./themes
     ./kwin-tile-gaps.nix
     ./kde-appearance.nix
+    ./solid-mtp.nix
     ./winapps.nix
     ./omarchy.nix
   ];

@@ -11,6 +11,12 @@
 # `bennu-decoder` 链接 libjpeg-turbo 的旧 ABI `libjpeg.so.8`；当前 nixpkgs 只提供
 # libjpeg.so.62，故用 `libjpeg8`（同一包的 .8 ABI 变体）。
 #
+# MTP 传输 shim：Bennu 复制完成后用 `filetime::set_file_times` 恢复时间戳，
+# `utimensat` 失败即报 `FileError::PreserveTimes` 并中止操作，而 GVfs 的 MTP
+# FUSE 挂载对 `utimensat` 返回 ENOTSUP（`touch`/`cp -p` 同样失败）。构建时编译
+# `utimens-shim.c`，通过 wrapper 的 `LD_PRELOAD` 仅对 `/gvfs/mtp:host=` 路径把
+# ENOTSUP/ENOSYS 视为成功；见 docs/quirks.md。
+#
 # 升级步骤：
 #   1. 改 tag / version（deb 文件名里的 `-1` 是 Debian revision，若上游变了同步改 URL）；
 #   2. nix store prefetch-file --json --hash-type sha256 \
@@ -132,6 +138,7 @@ stdenv.mkDerivation {
     runHook preBuild
     mkdir -p extracted
     dpkg-deb -x $src extracted
+    $CC -shared -fPIC -O2 -Wall -Wextra -o libbennu-mtp-utimens.so ${./utimens-shim.c}
     runHook postBuild
   '';
 
@@ -141,6 +148,7 @@ stdenv.mkDerivation {
     # 保留上游的 /usr 布局，只把前缀换成 $out。
     mkdir -p $out
     cp -r extracted/usr/. $out/
+    install -Dm755 libbennu-mtp-utimens.so $out/lib/libbennu-mtp-utimens.so
 
     # D-Bus 与 systemd 单元里写死了 /usr 路径，改成 store 路径；残留即失败。
     substituteInPlace $out/share/dbus-1/services/io.github.nsjsv.Bennu.service \
@@ -165,10 +173,11 @@ stdenv.mkDerivation {
   # 必须用 makeBinPath 指向各包的 bin 输出：makeLibraryPath 给的是 lib 目录，
   # 里面没有这些命令，应用会找不到它们（上游 packaging/nix/package.nix 同）。
   postFixup = ''
-    for program in bennu bennu-portal; do
-      wrapProgram $out/bin/$program \
-        --suffix PATH : ${lib.makeBinPath runtimeTools}
-    done
+    wrapProgram $out/bin/bennu \
+      --suffix PATH : ${lib.makeBinPath runtimeTools} \
+      --prefix LD_PRELOAD : $out/lib/libbennu-mtp-utimens.so
+    wrapProgram $out/bin/bennu-portal \
+      --suffix PATH : ${lib.makeBinPath runtimeTools}
   '';
 
   meta = with lib; {
