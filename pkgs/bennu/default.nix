@@ -43,6 +43,7 @@
   dpkg,
   autoPatchelfHook,
   makeWrapper,
+  perl,
   acl,
   alsa-lib,
   dav1d,
@@ -129,6 +130,7 @@ stdenv.mkDerivation {
     autoPatchelfHook
     dpkg
     makeWrapper
+    perl
   ];
   buildInputs = libraries;
 
@@ -149,6 +151,16 @@ stdenv.mkDerivation {
     mkdir -p $out
     cp -r extracted/usr/. $out/
     install -Dm755 libbennu-mtp-utimens.so $out/lib/libbennu-mtp-utimens.so
+
+    # 窗口最小化图标（lucide minus，M5 12h14）在 12 逻辑像素图标、1.5× 缩放下
+    # 水平线落在半像素边界，抗锯齿后被摊到两行，显得比方框/叉浅。等长把 y=12
+    # 改成 y=11，让线落在整像素行上；未恰好命中一处即失败，避免升级后静默失效。
+    # 见 docs/quirks.md。
+    for bin in $out/bin/bennu $out/bin/bennu-portal; do
+      chmod u+w "$bin"
+      perl -0777 -pi -e '$n = s{<path d="M5 12h14"/></svg>}{<path d="M5 11h14"/></svg>}g; die "minimize icon pattern not found exactly once in $ARGV\n" unless $n == 1;' "$bin"
+      chmod 555 "$bin"
+    done
 
     # D-Bus 与 systemd 单元里写死了 /usr 路径，改成 store 路径；残留即失败。
     substituteInPlace $out/share/dbus-1/services/io.github.nsjsv.Bennu.service \
