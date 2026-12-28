@@ -78,7 +78,7 @@
 
 ## 应用与窗口
 
-- **Bennu 最小化按钮横线偏浅**：0.6.2 窗口按钮用 12 逻辑像素 lucide SVG（`MINUS_ICON` 路径 `M5 12h14`，`stroke-width=2`），1.5× 缩放下水平线落在半像素边界，抗锯齿后摊到两行，显得远浅于同色的最大化/关闭；`pkgs/bennu` 安装时等长把路径改成 `M5 11h14`（未恰好命中一处即构建失败）。**移除条件**：上游调整最小化图标尺寸或路径对齐（0.7 起图标改为 20 逻辑像素，升级后需实测确认）。
+- **Bennu 最小化按钮横线偏浅**：0.6.2 窗口按钮用 12 逻辑像素 lucide SVG（`MINUS_ICON` 路径 `M5 12h14`，`stroke-width=2`），1.5× 缩放下水平线落在半像素边界，抗锯齿后摊到两行，显得远浅于同色的最大化/关闭；`pkgs/bennu` 安装时等长把路径改成 `M5 11h14`（未恰好命中一处即构建失败）。**移除条件**：上游修复已合并（PR [#62](https://github.com/nsjsv/Bennu/pull/62)）并发了新版（stable 0.6.x 或 0.7+，0.7 起图标改为 20 逻辑像素），升级 Bennu 后删除本地替换与 `docs/quirks.md` 本条。
 - **Spectacle 启动报 Tesseract 无语言数据**：nixpkgs 的 `spectacle` 默认 `tesseractLanguages = []`，内置 Tesseract 找不到 tessdata，日志反复报 `API returned no languages` / `No language data files found in tessdata directory`；`plasma.nix` 从 `environment.plasma6.excludePackages` 排除默认包，再用 `environment.systemPackages` 安装 `tesseractLanguages = [ "eng" "chi_sim" ]` 的 override，不改全局 `TESSDATA_PREFIX`。**移除条件**：nixpkgs 默认附带语言数据，或 Spectacle 无语言数据时不再调用 OCR。
 - **微信输入框文字偏细**：Qt 5.15 静态版不做 stem darkening，且 nixpkgs 的 Noto Sans CJK 是可变字体（Qt5 索引落到 Thin）；微信 wrapper 用专用 `FONTCONFIG_FILE` 指向 `noto-fonts-cjk-sans-static`，并 reject VF Noto 与 PingFang。重建后只需重开微信。**移除条件**：微信改用 Wayland，或 Qt5 修好 VF named-instance 索引。
 - **微信一登录就铺满整屏**：xwayland-satellite 把「尺寸等于某块输出」的窗口判成全屏；`windowrules.kdl` 给微信加 `open-fullscreen false`，保住浮动规则。satellite 日志仍会打印 `fullscreen: true`，那是客户端请求，不代表拦截失效。**移除条件**：satellite 去掉该启发式，或微信改用 Wayland。

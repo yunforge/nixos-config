@@ -156,6 +156,9 @@ stdenv.mkDerivation {
     # 水平线落在半像素边界，抗锯齿后被摊到两行，显得比方框/叉浅。等长把 y=12
     # 改成 y=11，让线落在整像素行上；未恰好命中一处即失败，避免升级后静默失效。
     # 见 docs/quirks.md。
+    # 上游修复 PR：https://github.com/nsjsv/Bennu/pull/62
+    # 盯住它：合并后等上游发新版（stable 0.6.x 或 0.7+），升级 Bennu 后即可删掉
+    # 这段替换（以及 nativeBuildInputs 里的 perl）和 docs/quirks.md 的对应条目。
     for bin in $out/bin/bennu $out/bin/bennu-portal; do
       chmod u+w "$bin"
       perl -0777 -pi -e '$n = s{<path d="M5 12h14"/></svg>}{<path d="M5 11h14"/></svg>}g; die "minimize icon pattern not found exactly once in $ARGV\n" unless $n == 1;' "$bin"
