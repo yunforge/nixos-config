@@ -8,6 +8,12 @@ let
   cfg = config.myHome.gui.omarchy;
   desktopCfg = config.myHome.desktop;
 
+  # 官网品牌 Logo（omarchy.org/brand/omarchy-logo.svg），替代 Arch 图标。
+  omarchyIcon = pkgs.fetchurl {
+    url = "https://omarchy.org/brand/omarchy-logo.svg";
+    hash = "sha256-TQBAPqd5bB/NmhV0+AcgP40X+U18f+kARZY88VA0b3A=";
+  };
+
   omarchyVm = pkgs.writeShellApplication {
     name = "omarchy-vm";
     runtimeInputs = with pkgs; [
@@ -73,7 +79,7 @@ in
     xdg.desktopEntries.omarchy-vm = {
       name = "Omarchy";
       exec = "${omarchyVm}/bin/omarchy-vm";
-      icon = "distributor-logo-archlinux";
+      icon = "${omarchyIcon}";
       terminal = false;
       settings.StartupWMClass = "omarchy-vm";
     };
