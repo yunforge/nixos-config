@@ -37,7 +37,7 @@
   writeShellScriptBin,
 }:
 let
-  version = "2026.12.26.1";
+  version = "2026.12.27.3";
 
   supportedSystems = [
     "x86_64-linux"
@@ -49,7 +49,7 @@ let
   # 镜像与各系统 runner 都在里面），不再有按平台的 tarball。
   bundleSrc = fetchurl {
     url = "https://github.com/mcpp-community/mcpp/releases/download/v${version}/mcpp-${version}-openkal-bundle.tar.gz";
-    hash = "sha256-z5Ah2WjfxmPiyGKeb0k+GoqzUDKhplkR30v8HtEXBSM=";
+    hash = "sha256-VI/e8WV2piNE8FSUpzH+juPnjnZwxE91l75Ue1UL964=";
   };
 
   # 其余平台显式报错，别指望它悄悄退化到别的架构

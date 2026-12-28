@@ -53,8 +53,8 @@ deps@{
   zstd,
 }:
 let
-  tag = "v0.11.3";
-  version = "0.11.3";
+  tag = "v0.12.0";
+  version = "0.12.0";
 
   # GPUI 栈的运行时库（Wayland / X11 / GL / 字体），与 tty7 共用同一份清单
   libraries = ((import ../lib).libSets deps).gpui { afterGL = [ libglvnd ]; };
@@ -65,7 +65,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/cmzy/geetree/releases/download/${tag}/GeeTree_amd64.deb";
-    hash = "sha256-yKqDJMCyHWNDOXgUoau864SssPiK/Xqzem/PBJWvUcA=";
+    hash = "sha256-S3H28n7RPZAcuy3jEGNATSLFrZ3u/oVFs18t0iuz+9E=";
   };
 
   # 没有源码可解包，deb 在 buildPhase 里展开。

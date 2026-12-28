@@ -39,12 +39,12 @@
   libxrandr,
 }:
 let
-  version = "0.3.1030";
+  version = "0.4.0";
 
   # 上游只发 x86_64 与 aarch64 的 Linux 资产；本仓库只钉 x86_64。
   src = fetchurl {
     url = "https://winc.si/releases/Winc-${version}-linux-x64.deb";
-    hash = "sha256-071xUvAqCVmR6C9MLl006e6ah+T3Leqix1vZLuk+bv0=";
+    hash = "sha256-tB8vnRW3zwkChfindV8O4wkXcW4KDrfNOKapNwaKSDQ=";
   };
 
   # dlopen 取用的库：写进 RPATH，dlopen 才能从主程序找到。
