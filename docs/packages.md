@@ -47,6 +47,8 @@
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202612242221` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1`（`f7d901b`） | `modules/home-manager/gui/apps/linux/utilities.nix`；Niri 动作见 `modules/home-manager/gui/desktop/linux/niri/default.nix` |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `modules/home-manager/gui/apps/linux/utilities.nix` |
+| `libappindicator-gtk2` | [AyatanaIndicators/libayatana-appindicator](https://github.com/AyatanaIndicators/libayatana-appindicator) | 复用 nixpkgs 源码与哈希，GTK2 变体 | `0.5.92` | `pkgs/xunlei-uos/default.nix`（FHS targetPkgs） |
+| `xunlei-uos` | [迅雷 UOS](https://www.xunlei.com)（nixpkgs 同名包同源） | kylinos deb + main.js 托盘菜单补丁 | `1.0.0.5` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `windows-vm-media` | nixpkgs `virtio-win` + WinApps `oem/` | 跟随 flake 输入 | — | `hosts/desktop/default.nix`（desktop 系统闭包），其他主机按需构建并保留独立 GC root（见 [winapps.md](winapps.md)） |
 
 ### Overlay 内的其它本地变体
@@ -83,6 +85,11 @@
   只升级 `whitesur-kde`。
 - `windows-vm-media` 的 `oem/` 按 `flake.lock` 的 winapps rev 抓取。升级 winapps 后
   哈希失配会显式构建失败，这是同步机制，不是回归。
+- `xunlei-uos` 沿用 nixpkgs 的 deb 解包与 FHS 包装，额外把 `libappindicator-gtk2` 加入
+  FHS 并写入 `LD_LIBRARY_PATH`（Nix glibc 默认不搜索 FHS `/usr/lib64`），让 Electron 1.8.6
+  走 StatusNotifierItem/DBusMenu，由 Plasma 原生渲染托盘菜单；installPhase 仍用
+  `substituteInPlace` 把 Linux 托盘菜单改为 `Tray.setContextMenu()` 并在状态变化时重建；
+  升级 deb 后若 main.js 片段变化会构建失败，需按新代码更新替换串。
 - 升级后至少跑 `nix flake check`；它评估 `packages.*`，能暴露哈希失配和依赖 API 变更。
 
 ## 「更新系统」时的固定动作
@@ -104,7 +111,8 @@ nix build --dry-run \
   .#magpie .#magpie-cli .#mcpp-m .#flclash .#dalibre .#pulse \
   .#misterdownloadmanager .#whitesur-kde .#whitesur-plasma-splash .#whitesur-sddm-theme \
   .#pingfang-sc .#windows-vm-media .#moonlight-qt-video-input .#bibata-cursors .#fcitx5 \
-  .#brave .#folo .#geetree .#giligili .#bennu .#godwit .#winc .#rscode .#tty7 .#transel .#disktree
+  .#brave .#folo .#geetree .#giligili .#bennu .#godwit .#winc .#rscode .#tty7 .#transel .#disktree \
+  .#libappindicator-gtk2 .#xunlei-uos
 
 # 5. 受影响主机的 toplevel
 nix build --dry-run .#nixosConfigurations.desktop.config.system.build.toplevel

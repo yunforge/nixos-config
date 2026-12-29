@@ -156,11 +156,16 @@
 
           # 裸 nixpkgs 实例没有系统级 allowUnfree；dalibre 上游无 LICENSE，
           # 不放行会让 nix flake check 与 nix build .#dalibre 求值失败。
+          # xunlei-uos 依赖被 nixpkgs 标 broken 的 gtk+，同
+          # modules/nixos/core/default.nix 只放行该项（见 docs/quirks.md）。
           importPkgs =
             system:
             import nixpkgs {
               inherit system;
-              config.allowUnfree = true;
+              config = {
+                allowUnfree = true;
+                problems.handlers."gtk+".broken = "ignore";
+              };
               overlays = [ customOverlay ];
             };
         in

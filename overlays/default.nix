@@ -116,6 +116,15 @@ final: prev:
 # 上游在绝对鼠标模式下鼠标位于窗口内即抓系统键（含 letterbox 黑边）；
 # 补丁把抓取限制在视频区域（见 pkgs/moonlight-qt/video-keyboard.patch）。
 // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {
+
+  # libappindicator-gtk2：Electron 1.8.6 的 SNI 托盘菜单需要 GTK2 SONAME
+  # 的 libappindicator；见 pkgs/libappindicator-gtk2/default.nix。
+  libappindicator-gtk2 = prev.callPackage ../pkgs/libappindicator-gtk2 { };
+
+  # xunlei-uos：Linux 托盘的 Electron 1.8.6 不支持 right-click/popUpContextMenu，
+  # 改为原生 setContextMenu 菜单并接入 Plasma SNI；见 pkgs/xunlei-uos/default.nix。
+  xunlei-uos = final.callPackage ../pkgs/xunlei-uos { };
+
   # pname 只影响 store 路径；postPatch 只改 QSettings 默认值，不写用户配置。
   moonlight-qt-video-input = prev.moonlight-qt.overrideAttrs (previous: {
     pname = "moonlight-qt-video-input";
