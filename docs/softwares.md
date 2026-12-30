@@ -86,7 +86,7 @@ CLI / TUI / 工具链见 `docs/environment.md`。
 | GiliGili | B 站桌面客户端（第三方，GPUI，自维护包见 `pkgs/giligili`） |
 | disktree | 磁盘占用树状图（`pkgs/disktree`） |
 | Transel | 划词翻译、截图 OCR 与多接口对照（`pkgs/transel`） |
-| 迅雷 UOS | 下载管理器（nixpkgs `xunlei-uos`，FHS 包装） |
+| 迅雷 UOS | 下载管理器（自维护包 `pkgs/xunlei-uos`，FHS 包装） |
 | file-roller | 压缩包管理 |
 | Magpie | 各 AI agent 的模型选择器（带托盘的桌面版，链接 WebKitGTK；自维护包见 `pkgs/magpie`） |
 

@@ -47,7 +47,7 @@
 | `tty7` | [l0ng-ai/tty7](https://github.com/l0ng-ai/tty7) | release 资产（nightly） | `26.10.1-nightly.202612242221` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `transel` | [pannanxu/transel](https://github.com/pannanxu/transel) | commit 源码 + `cargoHash` | `0.3.1`（`f7d901b`） | `modules/home-manager/gui/apps/linux/utilities.nix`；Niri 动作见 `modules/home-manager/gui/desktop/linux/niri/default.nix` |
 | `disktree` | [tobi/disktree](https://github.com/tobi/disktree) | tag 源码 | `1.5.0` | `modules/home-manager/gui/apps/linux/utilities.nix` |
-| `libappindicator-gtk2` | [AyatanaIndicators/libayatana-appindicator](https://github.com/AyatanaIndicators/libayatana-appindicator) | 复用 nixpkgs 源码与哈希，GTK2 变体 | `0.5.92` | `pkgs/xunlei-uos/default.nix`（FHS targetPkgs） |
+| `libappindicator-gtk2` | [AyatanaIndicators/libayatana-appindicator](https://github.com/AyatanaIndicators/libayatana-appindicator) | 复用 nixpkgs 源码与哈希，GTK2 变体（版本随 nixpkgs，无独立钉版） | 同 nixpkgs `libayatana-appindicator` | `pkgs/xunlei-uos/default.nix`（FHS targetPkgs） |
 | `xunlei-uos` | [迅雷 UOS](https://www.xunlei.com)（nixpkgs 同名包同源） | kylinos deb + main.js 托盘菜单补丁 | `1.0.0.5` | `modules/home-manager/gui/apps/linux/utilities.nix` |
 | `windows-vm-media` | nixpkgs `virtio-win` + WinApps `oem/` | 跟随 flake 输入 | — | `hosts/desktop/default.nix`（desktop 系统闭包），其他主机按需构建并保留独立 GC root（见 [winapps.md](winapps.md)） |
 

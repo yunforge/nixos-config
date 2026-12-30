@@ -87,6 +87,6 @@ nix fmt
 # 只格式化指定文件
 nix fmt path/to/file.nix
 
-# 进入开发环境（git + treefmt/nixfmt）
+# 进入开发环境（git + nixfmt-tree / nixfmt）
 nix develop
 ```

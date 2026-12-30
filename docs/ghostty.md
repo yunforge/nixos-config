@@ -23,8 +23,8 @@ Frappe / Latte 间切换），eza / fish 跟随终端 ANSI 色，yazi / btop 使
 **不由 Noctalia 渲染**：仓库已关闭 Noctalia 的应用主题模板（`settings.theme.templates`
 为空），终端配色只由 ghostty 自己的 `theme` 决定。
 
-⚠️ 已在运行的窗口不重读主题（ghostty 无外部 reload 入口）：按 `ctrl+shift+,`（reload config）
-或新开窗口/分屏即可。
+⚠️ 已在运行的窗口不重读主题：主题在窗口创建时写入 surface，运行中的实例即使 reload config
+也不换配色。按 `ctrl+shift+,`（reload config）只对新窗口/分屏生效，已开的窗口要关掉重开。
 
 ## 窗口装饰与磨砂玻璃
 

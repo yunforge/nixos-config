@@ -156,7 +156,8 @@ Transel 设置 → OCR 点击「下载本地 OCR 引擎」和「下载此模型�
 - **浮动打开，初始 1300×850**：Fcitx5 配置、PicGo、qView、LocalSend、QQ、Telegram、
   Discord、欧陆词典、KWrite、magpie、Anki、FlClash、disktree、giligili。
   客户端仍可自选尺寸，规则只保证初始尺寸。
-- **微信**：主窗口初始 1500×1000；X11 min_size（845×858）仍可能顶掉高度
+- **微信**：主窗口浮动，初始 1500×1000（专用规则，不走 1300×850 组）；
+  X11 min_size（845×858）仍可能顶掉高度
 - **微信禁止全屏**（`open-fullscreen false`）：避免 xwayland-satellite 把尺寸等于输出的
   窗口判成全屏，从而盖掉浮动规则
 - 全局默认平铺，窗口圆角 8px
