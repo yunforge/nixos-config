@@ -30,6 +30,15 @@
     omarchy.enable = config.mySystem.virtualization.enable;
   };
   hardware.i2c.enable = true;
+  # NVIDIA open 模块（620.85.02）下 PowerDevil 的 libddcutil 会常驻 watch_displays
+  # 线程，经 NVIDIA i2c 适配器轮询 DDC/CI；显示器休眠/断开瞬间该传输会卡在 GSP
+  # RPC 并一直持有 RM 全局写锁，KWin 的 modeset 随之阻塞、整屏黑（nvidia-smi 也
+  # 卡死）。Plasma 会话禁用 PowerDevil 的 DDC/CI 亮度控制；niri/Noctalia 按需
+  # 启动的 ddcutil 进程不受影响。见 docs/quirks.md。
+  systemd.user.services."plasma-powerdevil" = {
+    overrideStrategy = "asDropin";
+    environment.POWERDEVIL_NO_DDCUTIL = "1";
+  };
 
   mySystem = {
     # 两台外接屏：4K 的 ICD GX288UR 接在 DP-2，24" 1080p 的华为 SSN-24 接在 DP-3。
