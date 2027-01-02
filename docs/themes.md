@@ -24,7 +24,7 @@
 | dconf | 写 `color-scheme` / `gtk-theme` / `icon-theme` / 窗口按钮位置，供 libadwaita、Electron 与 XDG 设置门户读取 |
 | niri 概览底色 | 翻 `~/.config/niri-colors/overview.kdl` 软链（暗 `#242424` / 亮 `#FFFFFF`） |
 | GTK4 主题本体 | 模式无关的单一 `gtk-4.0/gtk.css`，亮色整份放在 `@media (prefers-color-scheme: light)` 里，不随切换换文件 |
-| fastfetch / nvim | 通过 `myHome.appearance.switchTargets` 翻各自的变体或 `mode.lua` |
+| fastfetch | 通过 `myHome.appearance.switchTargets` 翻各自的变体 |
 
 `theme-apply` 在登录时运行一次，之后由 path 单元监听 `~/.local/state/noctalia`
 目录（Noctalia 保存 state 使用 temp+rename，监听文件会漏事件）。运行时先读
@@ -45,7 +45,7 @@ Nix 值。因此这里只声明“Nix 默认不渲染应用主题”，不能假
 | btop | 自带 `Default` 主题（`theme_background = false`） |
 | yazi | 自带默认 flavor（未配置 `theme.flavor`） |
 | niri 装饰 | niri 内置默认色 |
-| nvim | 按 `theme-variants/nvim/mode.lua` 设置 `background`，catppuccin `flavour="auto"` |
+| nvim | 终端背景由 Neovim TUI 经 OSC 11 自动检测并设 `background`，catppuccin `flavour="auto"` 在 Frappe / Latte 间选 |
 | fastfetch | 由 `theme-apply` 翻亮/暗两份 jsonc；logo 为内置 Arch 字符图 |
 | tmux | 全部使用 ANSI 颜色名，跟随终端 |
 | ghostty | 固定内置 `Catppuccin Frappe`，不随亮/暗切换 |
