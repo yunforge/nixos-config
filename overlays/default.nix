@@ -72,7 +72,7 @@ final: prev:
   # 必须用 final 取。
   brave = final.callPackage ../pkgs/brave { };
 
-  # folo：AI RSS 阅读器，直接跟官方 release deb。
+  # folo：AI RSS 阅读器，从 yunforge/Folo fork 的 feat/local-magpie 分支源码构建。
   folo = prev.callPackage ../pkgs/folo { };
 
   # geetree：闭源 GPUI Git 客户端，官方只发 deb。

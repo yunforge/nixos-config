@@ -1,184 +1,147 @@
-# folo —— AI RSS 阅读器（上游 RSSNext/Folo）
+# folo —— AI RSS 阅读器（上游 RSSNext/Folo 的 fork：yunforge/Folo）
 #
-# 为什么自己打包：nixpkgs 虽已收录 folo，但这里直接跟上游官方 release deb，
-# 版本与上游发布对齐，不受 nixpkgs 更新节奏影响。
+# 为什么自己打包：桌面端要跑 fork 的 feat/local-magpie 分支（Folo 接入本地
+# Magpie AI），上游 release deb 不含这些改动，所以从源码构建。
 #
-# 为什么用 buildFHSEnv：Electron 的 deb 声明了 gtk3 / nss / atspi / gbm /
-# xcb-dri3 / notify / drm / xdg-utils，运行时还会 dlopen libsecret、pulse、
-# libva/mesa/vulkan 与整套 X/Wayland 栈。FHS 环境比逐一手工 patchelf 稳。
+# 构建流程对应上游 .github/workflows/build-desktop.yml：
+#   1. pnpm 过滤安装桌面端与两个 layer 工作区（跳过 mobile / web 的依赖）；
+#   2. build:packages（readability）→ update:main-hash → electron-vite build；
+#   3. electron-forge package 打 asar。Electron 用 nixpkgs 的 electron_44：
+#      zip 由 store 里的 electron 目录现场生成，绕过下载，也避开 store 只读权限
+#      （extract-zip 会按 555 建目录导致后续写文件失败）。
 #
-# 沙箱：deb 里的 chrome-sandbox 在用户目录下无法 SUID；本机内核允许非特权
-# user namespace，Chromium 自动使用 namespace 沙箱，无需 --no-sandbox。
+# 沙箱：nixpkgs electron 已 patchelf 好 RPATH，不再需要 deb 时代的 FHS 运行时。
 #
 # 升级步骤：
-#   1. 从 GitHub release 的 desktop/v<版本> 取 Folo-<版本>-linux-x64.deb；
-#   2. 用 GitHub API 的 asset digest（sha256:<hex>）核对，转 SRI：
-#      nix hash convert --hash-algo sha256 --to sri <hex>
+#   1. 改 rev 与 version（apps/desktop/package.json），重取 src hash：
+#      nix flake prefetch --json github:yunforge/Folo/<rev> | jq -r .hash
+#   2. lockfile 变化时重算 pnpmDeps hash：填 lib.fakeHash 跑构建取 got 值；
+#   3. 工作区包名变化时同步 pnpmWorkspaces。
 {
   lib,
-  stdenvNoCC,
-  fetchurl,
-  dpkg,
-  buildFHSEnv,
-  writeShellScriptBin,
-  writeShellScript,
-  alsa-lib,
-  at-spi2-atk,
-  at-spi2-core,
-  atk,
-  cairo,
-  cups,
-  dbus,
-  expat,
-  fontconfig,
-  freetype,
-  gdk-pixbuf,
-  glib,
-  gtk3,
-  harfbuzz,
-  libdrm,
-  libgbm,
-  libGL,
-  libnotify,
-  libpulseaudio,
-  libsecret,
-  libva,
-  libx11,
-  libxcb,
-  libxcomposite,
-  libxcursor,
-  libxdamage,
-  libxext,
-  libxfixes,
-  libxi,
-  libxkbcommon,
-  libxrandr,
-  libxscrnsaver,
-  libxshmfence,
-  mesa,
-  nspr,
-  nss,
-  pango,
-  systemd,
-  udev,
-  vulkan-loader,
-  wayland,
-  xdg-utils,
-}@deps:
+  stdenv,
+  fetchFromGitHub,
+  fetchPnpmDeps,
+  pnpm_12,
+  pnpmConfigHook,
+  nodejs_22,
+  electron_44,
+  zip,
+  writableTmpDirAsHomeHook,
+}:
 let
-  version = "1.20.0";
+  pnpm = pnpm_12;
+  version = "1.18.0";
+  rev = "94cf0f1143339c035afc30b42b5f9c1af0dc94cd";
 
-  src = fetchurl {
-    url = "https://github.com/RSSNext/Folo/releases/download/desktop/v${version}/Folo-${version}-linux-x64.deb";
-    hash = "sha256-M/vXQigcZExgvMN46xtBe5/NEd1cGtBGNmhvn1mwics=";
+  src = fetchFromGitHub {
+    owner = "yunforge";
+    repo = "Folo";
+    inherit rev;
+    hash = "sha256-emd41HaPW+hMuO9iahRc4H8/bqAK03kUAQqhMj/ejMo=";
   };
 
-  meta = {
-    description = "AI-powered RSS reader";
-    homepage = "https://github.com/RSSNext/Folo";
-    license = lib.licenses.agpl3Only;
-    platforms = [ "x86_64-linux" ];
-  };
-
-  app = (import ../lib).mkDebPayload deps {
-    pname = "folo";
-    inherit version src meta;
-
-    installPhase = ''
-      runHook preInstall
-      mkdir -p $out/usr/lib
-      cp -a usr/lib/folo $out/usr/lib/
-      mkdir -p $out/share
-      cp -a usr/share/icons $out/share/ 2>/dev/null || true
-      cp -a usr/share/pixmaps $out/share/ 2>/dev/null || true
-      runHook postInstall
-    '';
-
-  };
-
-  fhs = buildFHSEnv {
-    name = "folo-fhs";
-
-    targetPkgs =
-      pkgs: with pkgs; [
-        alsa-lib
-        at-spi2-atk
-        at-spi2-core
-        atk
-        cairo
-        cups
-        dbus
-        expat
-        fontconfig
-        freetype
-        gdk-pixbuf
-        glib
-        gtk3
-        harfbuzz
-        libdrm
-        libgbm
-        libGL
-        libnotify
-        libpulseaudio
-        libsecret
-        libva
-        libx11
-        libxcb
-        libxcomposite
-        libxcursor
-        libxdamage
-        libxext
-        libxfixes
-        libxi
-        libxkbcommon
-        libxrandr
-        libxscrnsaver
-        libxshmfence
-        mesa
-        nspr
-        nss
-        pango
-        systemd
-        udev
-        vulkan-loader
-        wayland
-        xdg-utils
-      ];
-
-    runScript = writeShellScript "folo-run" ''
-      exec ${app}/usr/lib/folo/Folo "$@"
-    '';
-  };
-
-  launcher = writeShellScriptBin "folo" ''
-    # Electron 从导出 ELECTRON_RUN_AS_NODE 的 agent shell 启动时会退化成 Node，
-    # 窗口不出现；清掉它。
-    unset ELECTRON_RUN_AS_NODE
-    if [ -n "''${WAYLAND_DISPLAY:-}" ]; then
-      exec ${fhs}/bin/folo-fhs --ozone-platform="''${FOLO_OZONE:-wayland}" "$@"
-    fi
-    exec ${fhs}/bin/folo-fhs "$@"
-  '';
+  # 桌面端本身、主进程与渲染层两个 layer 工作区及其依赖。
+  pnpmWorkspaces = [
+    "Folo..."
+    "@follow/electron-main..."
+    "@follow/web..."
+  ];
 in
-stdenvNoCC.mkDerivation {
+stdenv.mkDerivation {
   pname = "folo";
-  inherit version;
+  inherit version src;
 
-  dontUnpack = true;
+  pnpmDeps = fetchPnpmDeps {
+    inherit
+      pnpm
+      version
+      src
+      pnpmWorkspaces
+      ;
+    pname = "folo";
+    fetcherVersion = 5;
+    hash = "sha256-XB5r4lmQkVFQSENWBFIUtpB8tAGWAmhX5S8mvrk9LRw=";
+  };
+
+  inherit pnpmWorkspaces;
+
+  nativeBuildInputs = [
+    nodejs_22
+    pnpm
+    pnpmConfigHook
+    writableTmpDirAsHomeHook
+    zip
+  ];
+
+  env = {
+    ELECTRON_SKIP_BINARY_DOWNLOAD = "1";
+    VITE_WEB_URL = "https://app.folo.is";
+    VITE_API_URL = "https://api.follow.is";
+    NODE_OPTIONS = "--max-old-space-size=8192";
+    TURBO_TELEMETRY_DISABLED = "1";
+    pnpm_config_pm_on_fail = "ignore";
+  };
+
+  postPatch = ''
+    # 让 forge 从本地 zip 取 Electron，不访问网络。
+    substituteInPlace apps/desktop/forge.config.cts \
+      --replace-fail '  packagerConfig: {' \
+        '  packagerConfig: {
+    electronZipDir: process.env.FOLO_ELECTRON_ZIP_DIR || undefined,'
+  '';
+
+  buildPhase = ''
+    runHook preBuild
+
+    # 等价于上游 postinstall（pnpmConfigHook 以 --ignore-scripts 安装）
+    node scripts/link-cf-build-tools.mjs
+    pnpm run build:packages
+
+    pushd apps/desktop
+    pnpm update:main-hash
+    pnpm build:electron-vite
+
+    electronDist=$(mktemp -d)
+    cp -rL ${electron_44.unwrapped}/libexec/electron/. "$electronDist"/
+    chmod -R u+w "$electronDist"
+    find "$electronDist" -type d -exec chmod 755 {} +
+    electronVersion=$(node -p "require('../../node_modules/electron/package.json').version")
+    mkdir -p "$TMPDIR/electron-zip"
+    (cd "$electronDist" && zip -qr "$TMPDIR/electron-zip/electron-v''${electronVersion}-linux-x64.zip" .)
+
+    FOLO_ELECTRON_ZIP_DIR="$TMPDIR/electron-zip" \
+      pnpm exec electron-forge package --platform=linux --arch=x64
+    popd
+
+    runHook postBuild
+  '';
 
   installPhase = ''
     runHook preInstall
 
-    install -Dm755 ${launcher}/bin/folo $out/bin/folo
-    cp -a ${app}/share $out/share
-    chmod -R u+w $out/share
+    mkdir -p $out/lib $out/bin $out/share/applications
+    cp -a apps/desktop/out/Folo-linux-x64 $out/lib/folo
 
-    # deb 只把图标放在 share/pixmaps；补一份 hicolor，桌面按名字查找更可靠。
-    install -Dm644 ${app}/share/pixmaps/folo.png \
+    install -Dm644 apps/desktop/resources/icon.png \
       $out/share/icons/hicolor/512x512/apps/folo.png
 
-    # deb 自带的桌面项指向 /usr/lib/folo/Folo；改走包装器，并保留图标。
-    mkdir -p $out/share/applications
+    cat > $out/bin/folo <<'EOF'
+    #!${stdenv.shell}
+    # Electron 从导出 ELECTRON_RUN_AS_NODE 的 agent shell 启动时会退化成 Node，
+    # 窗口不出现；清掉它。
+    unset ELECTRON_RUN_AS_NODE
+    # nixpkgs electron 包装器会设这个变量；脱离包装器直接跑 Electron 时缺了它
+    # 会立刻 SIGILL。
+    export CHROME_DEVEL_SANDBOX="@out@/lib/folo/chrome-sandbox"
+    if [ -n "''${WAYLAND_DISPLAY:-}" ]; then
+      exec @out@/lib/folo/Folo --ozone-platform="''${FOLO_OZONE:-wayland}" "$@"
+    fi
+    exec @out@/lib/folo/Folo "$@"
+    EOF
+    substituteInPlace $out/bin/folo --subst-var out
+    chmod +x $out/bin/folo
+
     cat > $out/share/applications/folo.desktop <<'EOF'
     [Desktop Entry]
     Name=Folo
@@ -195,7 +158,11 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  meta = meta // {
+  meta = {
+    description = "AI-powered RSS reader (yunforge/Folo fork with local Magpie AI)";
+    homepage = "https://github.com/yunforge/Folo";
+    license = lib.licenses.agpl3Only;
+    platforms = [ "x86_64-linux" ];
     mainProgram = "folo";
   };
 }

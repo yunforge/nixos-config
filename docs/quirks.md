@@ -106,6 +106,7 @@
 - **magpie 托盘白鸟/发虚**：KDE 下 `xdg-desktop-portal` 可能晚于 `magpie tray` 启动，启动时一次性读取 `color-scheme` 失败会画成白图标且 portal 不会补发变更；`pkgs/magpie` 注入 `nixportalwait.go`，portal 上线后重读并重设图标。**移除条件**：上游自行处理 portal 晚起。
 - **VSCode 内置 Copilot 的 tgrep 段错误**：static-PIE 被 nixpkgs 的 auto-patchelf 注入 RPATH 后自举重定位失效；Linux 下 `vscode.nix` 用 `--disable-extension GitHub.copilot-chat`，不使用 HM `userSettings`（会与 Settings Sync 冲突）。**移除条件**：auto-patchelf 识别 `ET_DYN`，或 VSCode 修复该二进制。
 - **Electron 应用从 agent shell 启动会退化成 Node**：harness 导出 `ELECTRON_RUN_AS_NODE=1`；`pkgs/folo` 的启动器在 exec 前 `unset`。**移除条件**：不需要，这是 Electron 的环境变量语义。
+- **脱离 nixpkgs Electron 包装器直接运行会 SIGILL**：`pkgs/folo` 复制 nixpkgs `electron_44` 的完整发行目录并改名二进制，缺少包装器导出的 `CHROME_DEVEL_SANDBOX` 时启动即 `Illegal instruction`；启动器自行导出指向包内 `chrome-sandbox`。**移除条件**：Electron 不再依赖该环境变量定位沙箱。
 - **Moonlight 在黑边仍捕获键盘**：绝对鼠标模式下上游把 letterbox 当捕获区；`pkgs/moonlight-qt/video-keyboard.patch` 将捕获限制在视频区域。**移除条件**：上游修复后可移除补丁并恢复 `pkgs.moonlight-qt`。
 - **Transel 原生 Wayland 窗口的快捷键失效**：应用内全局热键只有 X11 后端；`pkgs/transel/wayland-actions.patch` 提供 `transel --action translate|input|ocr|settings`，由 Niri 绑定调用。**移除条件**：上游支持 Wayland 热键或提供等效动作接口。
 - **Transel 翻译弹窗在 Niri 下偏移**：GPUI 会把 Floating 窗口附着到焦点设置窗口（隔离实测水平偏移 304px）；`pkgs/transel/wayland-actions.patch` 的 `window.rs` 部分对 Niri 会话改用 `WindowKind::Normal` 并保留专用标题 `Transel 翻译`，Niri 依据该标题浮动居中。**移除条件**：上游能让 Niri 独立识别无父窗口的翻译弹窗。

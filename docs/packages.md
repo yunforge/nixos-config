@@ -14,7 +14,7 @@
 
 - `libSets`：图形库依赖清单；`libSets.winit` 给 `disktree`、`transel`，
   `libSets.gpui` 给 `geetree`、`tty7`；
-- `mkDebPayload`：`brave`、`folo`、`godwit` 的 deb 解包；
+- `mkDebPayload`：`brave`、`godwit` 的 deb 解包；
 - `mkMygoBinary`：`dalibre`、`pulse` 的 MyGo 预编译包；
 - `linuxReleaseSources`：把 `amd64` / `arm64` 映射到 `x86_64-linux` / `aarch64-linux`。
 
@@ -37,7 +37,7 @@
 | `whitesur-sddm-theme` | 同上（`sddm/WhiteSur-6.2`） | 跟随 `whitesur-kde` | 同上 | `modules/nixos/desktop/sddm.nix` |
 | `pingfang-sc` | [yunforge/Font-PingFang](https://github.com/yunforge/Font-PingFang) | commit（静态镜像） | `497d8df`（`unstable-2019-10-07`） | `modules/nixos/core/locale.nix`；微信 fontconfig 见 `modules/home-manager/gui/apps/linux/communication.nix` |
 | `brave` | [brave/brave-browser](https://github.com/brave/brave-browser) | apt deb | `1.101.68` | `modules/home-manager/gui/apps/linux/browsers.nix` |
-| `folo` | [RSSNext/Folo](https://github.com/RSSNext/Folo) | release 资产（deb） | `1.20.0` | `modules/home-manager/gui/apps/linux/productivity.nix` |
+| `folo` | [yunforge/Folo](https://github.com/yunforge/Folo)（上游 RSSNext/Folo 的 fork） | 源码（fork 分支 commit + pnpm 离线依赖） | `1.18.0`（`94cf0f11`，`feat/local-magpie`） | `modules/home-manager/gui/apps/linux/productivity.nix` |
 | `geetree` | [cmzy/geetree](https://github.com/cmzy/geetree) | release 资产（deb） | `0.12.0` | `modules/home-manager/gui/apps/linux/development.nix` |
 | `giligili` | [mengdehong/GiliGili](https://github.com/mengdehong/GiliGili) | release 资产（AppImage，GitHub API digest） | `0.1.25` | `modules/home-manager/gui/apps/linux/media.nix` |
 | `bennu` | [nsjsv/Bennu](https://github.com/nsjsv/Bennu) | release 资产（deb） | `0.6.2` | `modules/nixos/desktop/default.nix` |
@@ -80,7 +80,12 @@
   扩展由 `bun` 扩展宿主运行；删除 `product.json` 的 `updateUrl` 关闭应用内更新
   （store 只读）。上游 `nix/release.json` 常滞后一版，以 release 资产名和校验值为准。
 - `brave` 的 Chromium 沙箱只认 `/usr/share/fonts`，字体桥接不能拆；Linux 只打
-  `x86_64`。`folo`、`godwit` 也使用 FHS 运行时。
+  `x86_64`。`godwit` 也使用 FHS 运行时。
+- `folo` 从 fork `yunforge/Folo` 的 `feat/local-magpie` 分支源码构建（Folo 接入本地
+  Magpie AI），不再解包上游 deb：pnpm 只装桌面端与两个 layer 工作区，
+  `electron-forge package` 用 nixpkgs `electron_44` 现场生成 zip（目录要 `chmod` 可写，
+  否则 extract-zip 按 555 建目录后写文件失败）；启动器需导出 `CHROME_DEVEL_SANDBOX`，
+  否则脱离 nixpkgs Electron 包装器直接运行会 SIGILL。
 - `whitesur-plasma-splash`、`whitesur-sddm-theme` 继承 `whitesur-kde` 的 `version` / `src`，
   只升级 `whitesur-kde`。
 - `windows-vm-media` 的 `oem/` 按 `flake.lock` 的 winapps rev 抓取。升级 winapps 后
@@ -207,6 +212,20 @@ nix build .#transel
 `LD_LIBRARY_PATH` 找到 dlopen 的 fontconfig，`postFixup` 给安装后的程序补 RUNPATH；
 升级后可用 `patchelf --print-rpath` 核对。
 
+**`folo`**：从 fork `yunforge/Folo` 的 `feat/local-magpie` 分支源码构建。
+
+```bash
+# 取分支当前 commit
+git ls-remote https://github.com/yunforge/Folo refs/heads/feat/local-magpie
+
+# src 哈希
+nix flake prefetch --json github:yunforge/Folo/<rev> | jq -r .hash
+```
+
+改 `rev` 与 `version`（取 `apps/desktop/package.json`）；`pnpm-lock.yaml` 变化时重算
+`pnpmDeps.hash`（填 `lib.fakeHash` 跑 `nix build .#folo` 取 got）。fork 分支落后上游时
+先同步再构建；Electron 用 nixpkgs `electron_44`，版本差异只在补丁号内即可。
+
 ### GitHub Release：带校验文件
 
 升级只改 `version` 和对应平台的哈希。`flclash`、`dalibre` 使用
@@ -269,7 +288,7 @@ nix store prefetch-file --json --hash-type sha256 \
 
 ### GitHub Release：asset digest
 
-`folo`、`geetree`、`giligili` 从 GitHub API 读取资产 `digest`（`sha256:<hex>`）。API 需要
+`geetree`、`giligili` 从 GitHub API 读取资产 `digest`（`sha256:<hex>`）。API 需要
 `User-Agent`：
 
 ```bash
@@ -280,7 +299,6 @@ curl -sS -H 'User-Agent: nixos-config-maintainer' \
 nix hash convert --hash-algo sha256 --to sri <hex>
 ```
 
-- `folo`：tag 形如 `desktop/v<版本>`，资产 `Folo-<版本>-linux-x64.deb`。
 - `geetree`：资产 `GeeTree_amd64.deb`，再用上游 `SHA256SUMS` 交叉核对。
 - `giligili`：资产 `giligili-linux-x64.AppImage`（Linux x64 只有 AppImage）。
 - `rscode`：资产 `RSCode-<版本>-linux-<arch>.tar.gz`（`x64` / `arm64` 槽位）；标题里的
