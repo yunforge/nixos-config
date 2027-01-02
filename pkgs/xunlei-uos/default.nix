@@ -115,10 +115,14 @@ in
 buildFHSEnv {
   inherit (xunlei-unwrapped) pname version meta;
   runScript = writeShellScript "xunlei-launcher" ''
+    # 迅雷是纯国内服务，强制直连：Node 侧 request 库会读 http_proxy 等环境变量，
+    # Chromium 还会读 KDE 系统代理；清掉环境变量并用 --no-proxy-server 覆盖。
+    unset http_proxy https_proxy ftp_proxy all_proxy \
+      HTTP_PROXY HTTPS_PROXY FTP_PROXY ALL_PROXY
     export LD_LIBRARY_PATH=${
       lib.makeLibraryPath ([ libappindicator-gtk2 ] ++ libappindicator-gtk2.passthru.runtimeLibs)
     }:$LD_LIBRARY_PATH
-    exec ${xunlei-unwrapped}/lib/xunlei/thunder -start $1 "$@"
+    exec ${xunlei-unwrapped}/lib/xunlei/thunder -start $1 "$@" --no-proxy-server
   '';
   extraInstallCommands = ''
     mkdir -p $out
